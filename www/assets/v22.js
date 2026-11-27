@@ -1661,3 +1661,32 @@
     } catch (e) {}
     return r; };
 })();
+
+// Nov 27 (Joe): Cup draw — a PLAY bar at the bottom (who you face, what winning this round gets you), tighter rounds
+(function cupDrawV22() {
+  const st = document.createElement('style'); st.textContent = `
+  #cupDraw .cdPages{padding-bottom:118px}
+  .cdGo{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(rgba(18,10,46,0),#120a2e 22%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'Lilita One',sans-serif}
+  .cdGo .vs{display:flex;align-items:center;gap:8px;font-size:15px;color:#cfc4ff}
+  .cdGo .vs b{font-weight:400;color:#fff}
+  .cdGo .vs em{font-style:normal;color:#FFC93A}
+  .cdGo button{width:100%;max-width:400px;height:62px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#a56cff,#5a24c8);box-shadow:0 0 0 2px #ffd24a inset,0 5px 0 #050A14;color:#fff;font:24px/1 'Lilita One',sans-serif;text-shadow:0 2px 0 #2a0c6a}
+  .cdGo button:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffd24a inset,0 2px 0 #050A14}`;
+  document.head.appendChild(st);
+  const _o = window.openCupDraw; if (typeof _o !== 'function') return;
+  window.openCupDraw = function () { const r = _o.apply(this, arguments);
+    try { const el = document.getElementById('cupDraw'), run = cupState().run; if (!el || !run) return r;
+      el.querySelectorAll('.cdGo').forEach(x => x.remove());
+      if (run.out || run.champ) return r;
+      const C = GAME_CONFIG.season.cup, R = cupBracket(run), m = R[run.round] && R[run.round].find(x => x.a === 0 || x.b === 0);
+      const opp = m ? (m.a === 0 ? m.b : m.a) : null, oName = opp == null ? 'TBD' : run.names[opp], E = cupEntry(run.li);
+      const fin = run.round === C.rounds.length - 1, nx = fin ? C.champion : C.prize[run.round + 1];
+      const win = fin ? 'THE CUP' : nx ? [nx.e ? (E * nx.e).toLocaleString() + ' COINS' : '', nx.bag ? bagNm(nx.bag) + ' BAG' : ''].filter(Boolean).join(' + ') : 'A PLACE IN THE ' + cupShort(run.round + 1);
+      const g = document.createElement('div'); g.className = 'cdGo';
+      g.innerHTML = `<div class="vs">NEXT: <b></b> · WIN: <em></em></div><button>PLAY ${fin ? 'THE FINAL' : C.rounds[run.round]}</button>`;
+      g.querySelector('b').textContent = oName; g.querySelector('em').textContent = win;
+      g.querySelector('button').onclick = () => { try { playUiTap(); } catch (e) {} el.classList.remove('show'); try { playCup(); } catch (e) {} };
+      el.appendChild(g);
+    } catch (e) {}
+    return r; };
+})();
