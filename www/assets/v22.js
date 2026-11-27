@@ -1557,3 +1557,33 @@
   #v2deck .v2pz2 .row img{height:36px!important}
   #v2deck .v2pz2 .row span{font-size:13px!important;display:flex;flex-direction:column;align-items:center;gap:1px}`;
   document.head.appendChild(st); })();
+// Nov 27 (Joe): Duel VS gets the 2.2 treatment — bigger players standing lower, big gold VS, a proper prize plate
+(function duelVsV22() {
+  const st = document.createElement('style'); st.textContent = `
+  #duelVs:not(.cupVs){grid-template-rows:auto 1fr auto!important;padding-top:calc(max(var(--insT,6px), 50px) + 14px)!important}
+  #duelVs:not(.cupVs) .vsSide,#duelVs:not(.cupVs) .vsMid{align-self:end;margin-bottom:1vh}
+  #duelVs:not(.cupVs){align-content:stretch!important}#duelVs:not(.cupVs) .dvPrize{margin-bottom:0!important}#duelVs:not(.cupVs){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important}#duelVs:not(.cupVs) .vsSide canvas{max-width:225px!important}
+  #duelVs:not(.cupVs) .vsSide canvas{max-width:205px!important}
+  #duelVs:not(.cupVs) .vsSide.me{transform:translateX(16px)}
+  #duelVs:not(.cupVs) .vsSide.them{transform:translateX(-16px)}
+  #duelVs:not(.cupVs) .vsMid{align-self:end!important;margin:0 0 calc(1vh + 104px)!important;position:relative;z-index:3}
+  #duelVs:not(.cupVs) .vsMid span{font-size:66px}
+  #duelVs:not(.cupVs) .vsHead{font-size:17px!important;padding:8px 20px!important}
+  .dvPrize{grid-column:1/-1;justify-self:center;margin:10px 0 calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;align-items:center;animation:vsDrop .5s .35s cubic-bezier(.3,1.5,.5,1) both;font-family:'Lilita One',sans-serif}
+  .dvPrize .hd{position:relative;z-index:2;margin-bottom:-14px;padding:4px 18px;border-radius:12px;background:linear-gradient(#ef4136,#b31b1f);border:3px solid #050A14;box-shadow:0 3px 0 #050A14;color:#FFE27A;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 0 #5a0a0a}
+  .dvPrize .pl{display:flex;align-items:center;gap:14px;padding:18px 22px 10px;border-radius:20px;background:linear-gradient(#ffe08a,#ffb020);border:3px solid #050A14;box-shadow:0 6px 0 #8a5a00,0 10px 16px rgba(0,0,0,.4)}
+  .dvPrize .it{display:flex;flex-direction:column;align-items:center;color:#2a1600;font-size:20px;line-height:1}
+  .dvPrize .it img{height:54px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+  .dvPrize .plus{font-size:26px;color:#8a5a00}
+  .dvPrize em{margin-top:8px;font-style:normal;font-size:13px;color:#cfe0ff;letter-spacing:.06em;text-shadow:0 2px 0 #050A14}`;
+  document.head.appendChild(st);
+  const _dv = window.duelVersus; if (typeof _dv !== 'function') return;
+  window.duelVersus = function (rival, extra) { const r = _dv.apply(this, arguments);
+    try { if (!extra || extra.cup) return r; const el = document.getElementById('duelVs'), f = el && el.querySelector('.vsFoot'); if (!f) return r;
+      const li = window._activeLeagueIdx || 1, bag = duelBag(li), A = (typeof ART !== 'undefined' && ART) || {};
+      const coin = (typeof REWARD_HEAP_ART !== 'undefined' && REWARD_HEAP_ART.coins_s) || A.coin || '', bimg = (typeof CHEST_IMG_SRC !== 'undefined' && CHEST_IMG_SRC[bag]) || '';
+      const w = document.createElement('div'); w.className = 'dvPrize';
+      w.innerHTML = `<span class="hd">WINNER TAKES</span><div class="pl"><span class="it"><img alt="" src="${coin}">${(extra.pot || 0).toLocaleString()}</span><span class="plus">+</span><span class="it"><img alt="" src="${bimg}">${bagNm(bag)}</span></div><em>${GAME_CONFIG.season.duel.balls} BALLS EACH · SAME BALLS</em>`;
+      f.replaceWith(w); } catch (e) {}
+    return r; };
+})();
