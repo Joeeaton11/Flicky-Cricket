@@ -1686,12 +1686,23 @@
   #cupDraw .cdR.you .av:before{background:linear-gradient(#ffd34d,#f0a21a)}
   #cupDraw .cdR .av canvas{position:absolute;left:50%;top:-8%;height:400%;transform:translateX(-50%)}
   #cupDraw .cdM.now:before{content:'YOUR MATCH';position:absolute;left:10px;top:-12px;z-index:2;padding:1px 9px;border-radius:8px;background:linear-gradient(#ffd34d,#f0a21a);border:2px solid #050A14;font:11px 'Lilita One';color:#4a2a0c;letter-spacing:.06em}
+  #cupDraw .cdDot.cupFin{position:relative}
+  #cupDraw .cdDot.cupFin img{display:block;height:30px;width:auto;margin:0 auto -2px;filter:drop-shadow(0 2px 0 #050A14)}
+  #cupDraw .cdDot.cupFin i{display:none!important}
+  .cdShareB{position:absolute;left:50%;transform:translateX(-50%);bottom:130px;padding:8px 18px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#4b8ef0,#2a62c4);box-shadow:0 4px 0 #050A14;color:#fff;font:15px 'Lilita One',sans-serif}
   .cdGo button:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffd24a inset,0 2px 0 #050A14}`;
   document.head.appendChild(st);
   const _o = window.openCupDraw; if (typeof _o !== 'function') return;
   window.openCupDraw = function () { const r = _o.apply(this, arguments);
     try { const el = document.getElementById('cupDraw'), run = cupState().run; if (!el || !run) return r;
       el.querySelectorAll('.cdGo').forEach(x => x.remove());
+      // Joe: no DRAW tab — the trophy goes on the FINAL step, share lives on the final's page
+      try { const cupTab = el.querySelector('.cdRoad .cdDot.cup'), full = el.querySelector('.cdPage.full');
+        if (cupTab) { const img = cupTab.querySelector('img'); cupTab.remove();
+          const fd = el.querySelector(`.cdRoad .cdDot[data-cdpage="${GAME_CONFIG.season.cup.rounds.length - 1}"]`);
+          if (fd && img && !fd.querySelector('img')) { fd.classList.add('cupFin'); fd.insertBefore(img, fd.firstChild); } }
+        if (full) full.remove();
+        const fp = el.querySelector('.cdPage.fin'); if (fp && !fp.querySelector('[data-cdshare]')) { const b = document.createElement('button'); b.className = 'cdShareB'; b.dataset.cdshare = '1'; b.textContent = 'SHARE THE DRAW'; fp.appendChild(b); } } catch (e) {}
       // personal touch: each player's own face (painted from a look seeded on their name; yours is your own)
       { const SH = ['navy', 'maroon', 'green', 'sky', 'black', 'orange', 'purple', 'red'], HR = ['black', 'brown', 'blonde', 'red'];
         el.querySelectorAll('#cupDraw .cdR:not(.tbd)').forEach(row => { if (row.querySelector('.av')) return; const sp = row.querySelector('span'); if (!sp) return;
