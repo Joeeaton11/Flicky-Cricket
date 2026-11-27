@@ -437,7 +437,7 @@
     else if (nx) { lbl = `0 / ${nx.unlock}`; } else lbl = 'TOP LEAGUE';
     const R = rival(i), fr = finalReward(i), wins = nx && open && !won && !ready ? Math.ceil(Math.max(0, nx.unlock - trophyState.count) / (wT + 1)) : 0;
     let body = `<div class="v2stk"><div class="w">WIN<b>+${won || ready ? 0 : wT}🏆</b></div><div class="v2bar ${cls}"><i style="width:${pct}%"></i><span>${lbl}</span></div><div class="l">LOSS<b>${lossT ? '−' + lossT : '0'}🏆</b></div></div>
-      <div class="v2prz v2pz2"><button class="v2info2" data-info="${i}">i</button><div class="g"><h5>EVERY WIN</h5><div class="row"><span><img src="${ART.coin}">${kfmt(lg.winCoins)}</span><span><img src="${ART.bag(lg.winChest || 'bronze')}">${bagNm(lg.winChest || 'bronze')}</span></div></div>${nx ? `<div class="g f"><h5>WIN THE FINAL</h5><div class="row"><span><img src="${ART.coin}">${kfmt(fr.coins)}</span><span><img src="${ART.gem || ART.gemS}">${fr.gems}</span><span><img src="${ART.bag(fr.bag)}">${bagNm(fr.bag)}</span><span><img src="${P.trophy || ART.trophy}">CUP</span></div></div>` : ''}</div>`;
+      <div class="v2prz v2pz2"><button class="v2info2" data-info="${i}">i</button><div class="g"><h5>EVERY WIN</h5><div class="row"><span><img src="${ART.coin}">${kfmt(lg.winCoins)}</span><span><img src="${ART.bag(lg.winChest || 'bronze')}">${bagNm(lg.winChest || 'bronze')}</span></div></div>${nx ? `<div class="g f"><h5>WIN THE FINAL</h5><div class="row"><span><img src="${ART.coin}">${kfmt(fr.coins)}</span><span><img src="${ART.bag(fr.bag)}">${bagNm(fr.bag)}</span><span><img src="${P.trophy || ART.trophy}">CUP</span></div></div>` : ''}</div>`;
     if (false) body += `<div class="v2road"><div class="tx">${ready ? `<b style="font-weight:400;color:#ff8a65">THE FINAL IS ON!</b><small>Beat ${esc(R.n)} to lift the ${esc(lg.name)}</small>` : `THE ROAD TO THE FINAL<small>About ${wins} more win${wins === 1 ? '' : 's'} to face ${esc(R.n)}</small>`}</div><div class="v2face" data-face="${i}"></div></div>`;
     if (won) body += `<div class="v2road"><span class="donepill">🏆 CUP WON</span><div class="tx"><small>Beat ${esc(R.n)} · no trophies lost here · play any time for coins and bags</small></div></div>`;
     const isCur = open && !won && i === cur, short = open && !ready && (career.coins || 0) < (lg.entry || 0);
@@ -1548,11 +1548,10 @@
 // Nov 27 (Joe): Leagues — bigger centred card, next league peeking, bigger prize icons
 (function () { const st = document.createElement('style');
   st.textContent = `
-  #v2deck .v2rail{gap:10px!important;padding-left:calc(11vw + min(13px, var(--insT) * .225))!important;padding-right:calc(11vw + min(13px, var(--insT) * .225))!important}
-  #v2deck .tcard.pt{flex-basis:calc(78vw - min(26px, var(--insT) * .45))!important;max-width:400px!important}
-  #v2deck .v2pz2 .g.f .row{gap:0!important}
-  #v2deck .v2pz2 .g:not(.f){flex:0 0 33%!important}#v2deck .v2pz2 .g.f{flex:1 1 0!important}
-  #v2deck .v2pz2 .g.f .row img{height:31px!important}#v2deck .v2pz2 .g.f .row span{font-size:12px!important;flex:1 1 0}
+  #v2deck .v2rail{gap:-6px!important;column-gap:0!important;padding-left:calc(8vw + min(13px, var(--insT) * .225))!important;padding-right:calc(8vw + min(13px, var(--insT) * .225))!important}
+  #v2deck .v2rail > .tcard + .tcard{margin-left:-8px!important}
+  #v2deck .tcard.pt{flex-basis:calc(84vw - min(26px, var(--insT) * .45))!important;max-width:400px!important}
+  #v2deck .v2pz2 .g:not(.f){flex:0 0 38%!important}#v2deck .v2pz2 .g.f{flex:1 1 0!important}
   #v2deck .v2pz2{padding:6px 4px 8px!important}
   #v2deck .v2pz2 h5{font-size:13px!important}
   #v2deck .v2pz2 .row img{height:36px!important}
