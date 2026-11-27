@@ -1690,12 +1690,25 @@
   #cupDraw .cdDot.cupFin img{display:block;height:30px;width:auto;margin:0 auto -2px;filter:drop-shadow(0 2px 0 #050A14)}
   #cupDraw .cdDot.cupFin i{display:none!important}
   .cdShareB{position:absolute;left:50%;transform:translateX(-50%);bottom:130px;padding:8px 18px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#4b8ef0,#2a62c4);box-shadow:0 4px 0 #050A14;color:#fff;font:15px 'Lilita One',sans-serif}
+  #cupDraw .cdPage.cdGrow .cdSlot:not(.cdCupTop){margin-top:calc(-6px - 42px * (var(--ck) - 1))}
+  #cupDraw .cdPage.cdGrow .cdM{zoom:var(--ck);width:100%!important;box-sizing:border-box}
+  #cupDraw .cdPage.fin{display:flex!important;flex-direction:column;align-items:stretch;padding-right:16px!important;height:auto!important;min-height:100%}
+  #cupDraw .cdPage.fin > *{order:5}
+  #cupDraw .cdPage.fin .cdNav{order:0}
+  #cupDraw .cdPage.fin .cdSlot{position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin:0 0 14px!important}
+  #cupDraw .cdPage.fin .cdSlot.cdCupTop{order:1;display:flex;flex-direction:column;align-items:center;margin:4px 0 6px!important}
+  #cupDraw .cdPage.fin .cdSlot.cdCupTop .cdCup{width:120px!important;height:auto!important}
+  #cupDraw .cdPage.fin .cdSlot:not(.cdCupTop):nth-of-type(2){order:2}
+  #cupDraw .cdPage.fin .cdM{width:100%!important}
+  #cupDraw .cdPage.fin .cdShareB{position:relative;order:9;left:auto;bottom:auto;transform:none;align-self:center;margin:4px 0 120px}
   .cdGo button:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffd24a inset,0 2px 0 #050A14}`;
   document.head.appendChild(st);
   const _o = window.openCupDraw; if (typeof _o !== 'function') return;
   window.openCupDraw = function () { const r = _o.apply(this, arguments);
     try { const el = document.getElementById('cupDraw'), run = cupState().run; if (!el || !run) return r;
       el.querySelectorAll('.cdGo').forEach(x => x.remove());
+      // Joe: cards grow as the rounds go on (fewer matches, bigger moment)
+      try { const K = [1, 1, 1.1, 1.25, 1.45]; el.querySelectorAll('.cdPage:not(.full)').forEach((pg, r) => { const k = K[r] || 1; if (k === 1) return; pg.style.setProperty('--ck', k); pg.classList.add('cdGrow'); }); } catch (e) {}
       // Joe: no DRAW tab — the trophy goes on the FINAL step, share lives on the final's page
       try { const cupTab = el.querySelector('.cdRoad .cdDot.cup'), full = el.querySelector('.cdPage.full');
         if (cupTab) { const img = cupTab.querySelector('img'); cupTab.remove();
