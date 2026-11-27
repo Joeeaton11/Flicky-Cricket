@@ -1562,7 +1562,7 @@
   const st = document.createElement('style'); st.textContent = `
   #duelVs:not(.cupVs){grid-template-rows:auto 1fr auto!important;padding-top:calc(max(var(--insT,6px), 50px) + 14px)!important}
   #duelVs:not(.cupVs) .vsSide,#duelVs:not(.cupVs) .vsMid{align-self:end;margin-bottom:1vh}
-  #duelVs:not(.cupVs){align-content:stretch!important}#duelVs:not(.cupVs) .dvPrize{margin-bottom:0!important}#duelVs:not(.cupVs){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important}#duelVs:not(.cupVs) .vsSide canvas{max-width:225px!important}
+  #duelVs:not(.cupVs){align-content:stretch!important}#duelVs:not(.cupVs) .dvPrize{margin-bottom:0!important}#duelVs:not(.cupVs){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important}#duelVs:not(.cupVs) .dvPrize{margin-top:24px!important}#duelVs:not(.cupVs) .vsSide canvas{max-width:225px!important}
   #duelVs:not(.cupVs) .vsSide canvas{max-width:205px!important}
   #duelVs:not(.cupVs) .vsSide.me{transform:translateX(16px)}
   #duelVs:not(.cupVs) .vsSide.them{transform:translateX(-16px)}
@@ -1575,15 +1575,27 @@
   .dvPrize .it{display:flex;flex-direction:column;align-items:center;color:#2a1600;font-size:20px;line-height:1}
   .dvPrize .it img{height:54px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
   .dvPrize .plus{font-size:26px;color:#8a5a00}
-  .dvPrize em{margin-top:8px;font-style:normal;font-size:13px;color:#cfe0ff;letter-spacing:.06em;text-shadow:0 2px 0 #050A14}`;
+  #duelVs:not(.cupVs) .vsMid img{display:none!important}
+  #duelVs:not(.cupVs) .vsSide b{margin-top:16px!important}
+  .dvTro{margin-top:8px;display:flex;gap:14px;font-size:15px;text-shadow:0 2px 0 #050A14}
+  .dvTro .w{color:#7CE07C}.dvTro .l{color:#ff9a8a}
+  #duelVs .vsSide.them{position:relative}.dvForm{position:absolute;left:0;right:0;bottom:-22px;transform:scale(.9);display:flex;gap:4px;justify-content:center}
+  .dvForm i{width:20px;height:20px;border-radius:50%;border:2px solid #050A14;font:11px/16px 'Lilita One';font-style:normal;text-align:center;color:#fff}
+  .dvForm i.W{background:#2bb24c}.dvForm i.L{background:#c8191d}
+  .dvTap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);text-align:center;font:12px 'Lilita One';color:rgba(255,255,255,.6);letter-spacing:.08em}
+  .dvPrize em{margin-top:6px;font-style:normal;font-size:13px;color:#cfe0ff;letter-spacing:.06em;text-shadow:0 2px 0 #050A14}`;
   document.head.appendChild(st);
   const _dv = window.duelVersus; if (typeof _dv !== 'function') return;
   window.duelVersus = function (rival, extra) { const r = _dv.apply(this, arguments);
     try { if (!extra || extra.cup) return r; const el = document.getElementById('duelVs'), f = el && el.querySelector('.vsFoot'); if (!f) return r;
-      const li = window._activeLeagueIdx || 1, bag = duelBag(li), A = (typeof ART !== 'undefined' && ART) || {};
+      const D = GAME_CONFIG.season.duel, li = window._activeLeagueIdx || 1, bag = duelBag(li), A = (typeof ART !== 'undefined' && ART) || {};
       const coin = (typeof REWARD_HEAP_ART !== 'undefined' && REWARD_HEAP_ART.coins_s) || A.coin || '', bimg = (typeof CHEST_IMG_SRC !== 'undefined' && CHEST_IMG_SRC[bag]) || '';
       const w = document.createElement('div'); w.className = 'dvPrize';
-      w.innerHTML = `<span class="hd">WINNER TAKES</span><div class="pl"><span class="it"><img alt="" src="${coin}">${(extra.pot || 0).toLocaleString()}</span><span class="plus">+</span><span class="it"><img alt="" src="${bimg}">${bagNm(bag)}</span></div><em>${GAME_CONFIG.season.duel.balls} BALLS EACH · SAME BALLS</em>`;
-      f.replaceWith(w); } catch (e) {}
+      w.innerHTML = `<span class="hd">WINNER TAKES</span><div class="pl"><span class="it"><img alt="" src="${coin}">${(extra.pot || 0).toLocaleString()}</span><span class="plus">+</span><span class="it"><img alt="" src="${bimg}">${bagNm(bag)}</span></div><div class="dvTro"><b class="w">WIN +${D.win} 🏆</b><b class="l">LOSE −${D.lose} 🏆</b></div><em>${D.balls} BALLS EACH · SAME BALLS</em>`;
+      f.replaceWith(w);
+      { let h = 0; for (const ch of String(rival.name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        const fm = [0, 1, 2].map(k => ((h >> (k * 3)) % 5) < 3 ? 'W' : 'L'), t = el.querySelector('.vsSide.them');
+        if (t) { const d = document.createElement('div'); d.className = 'dvForm'; d.innerHTML = fm.map(x => `<i class="${x}">${x}</i>`).join(''); t.appendChild(d); } }
+      { const tp = document.createElement('div'); tp.className = 'dvTap'; tp.textContent = 'TAP TO START'; el.appendChild(tp); } } catch (e) {}
     return r; };
 })();
