@@ -1697,16 +1697,36 @@
   #cupDraw .cdPage.fin .cdNav{order:0}
   #cupDraw .cdPage.fin .cdSlot{position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin:0 0 14px!important}
   #cupDraw .cdPage.fin .cdSlot.cdCupTop{order:1;display:flex;flex-direction:column;align-items:center;margin:4px 0 6px!important}
-  #cupDraw .cdPage.fin .cdSlot.cdCupTop .cdCup{width:120px!important;height:auto!important}
+  #cupDraw .cdPage.fin .cdSlot.cdCupTop .cdCup{width:84px!important;height:auto!important}
   #cupDraw .cdPage.fin .cdSlot:not(.cdCupTop):nth-of-type(2){order:2}
-  #cupDraw .cdPage.fin .cdM{width:100%!important}
+  #cupDraw .cdPage.fin .cdM{zoom:1!important;width:100%!important}
+  #cupDraw .cdPage.fin .cdR{height:54px!important;font-size:21px!important}
+  #cupDraw .cdPage.fin .cdR .av{zoom:1.4}
   #cupDraw .cdPage.fin .cdShareB{position:relative;order:9;left:auto;bottom:auto;transform:none;align-self:center;margin:4px 0 120px}
+  #cupDraw .cdPrizes{display:flex!important;gap:8px!important}
+  #cupDraw .pzBox{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border-radius:14px;background:rgba(20,8,52,.8);border:2px solid rgba(255,210,74,.45)}
+  #cupDraw .pzBox.w{flex:1.35;border-color:#ffd24a;box-shadow:0 0 12px rgba(255,210,74,.3)}
+  #cupDraw .pzBox small{font:12px 'Lilita One',sans-serif;color:#ffd24a;letter-spacing:.06em}
+  #cupDraw .pzBox.r small{color:#c9b6ff}
+  #cupDraw .pzRow{display:flex;gap:6px;justify-content:center}
+  #cupDraw .cdPrizes .pzBox{min-width:0}
+  #cupDraw .cdPrizes span.pzI{all:unset;display:flex;flex-direction:column;align-items:center;font:13px 'Lilita One',sans-serif;color:#fff}
+  #cupDraw .cdPrizes span.pzI b{font-weight:400}
+  #cupDraw .pzI img{height:40px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+  #cupDraw .pzBox.r .pzI img{height:32px}
+  #cupDraw .cdPage.fin{padding-bottom:150px!important}
   .cdGo button:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffd24a inset,0 2px 0 #050A14}`;
   document.head.appendChild(st);
   const _o = window.openCupDraw; if (typeof _o !== 'function') return;
   window.openCupDraw = function () { const r = _o.apply(this, arguments);
     try { const el = document.getElementById('cupDraw'), run = cupState().run; if (!el || !run) return r;
       el.querySelectorAll('.cdGo').forEach(x => x.remove());
+      // Joe: final prizes as pictures (coins, bag, gems) instead of text
+      try { const pz = el.querySelector('.cdPage.fin .cdPrizes'); if (pz && !pz.dataset.art) { pz.dataset.art = 1;
+          const C = GAME_CONFIG.season.cup, E = cupEntry(run.li), coin = (typeof REWARD_HEAP_ART !== 'undefined' && (REWARD_HEAP_ART.coins_m || REWARD_HEAP_ART.coins_s)) || '', gem = (typeof REWARD_HEAP_ART !== 'undefined' && REWARD_HEAP_ART.gems_s) || '';
+          const it = (src, v) => `<span class="pzI"><img alt="" src="${src}"><b>${v}</b></span>`;
+          const box = (lbl, p, cls) => `<div class="pzBox ${cls}"><small>${lbl}</small><div class="pzRow">${p.e ? it(coin, (E * p.e) >= 1000 ? (E * p.e / 1000).toFixed(E * p.e % 1000 ? 1 : 0) + 'K' : E * p.e) : ''}${p.bag ? it(CHEST_IMG_SRC[p.bag] || '', bagNm(p.bag)) : ''}${p.gems ? it(gem, p.gems) : ''}</div></div>`;
+          pz.innerHTML = box('WINNER', C.champion, 'w') + box('RUNNER-UP', C.prize[4], 'r'); } } catch (e) {}
       // Joe: cards grow as the rounds go on (fewer matches, bigger moment)
       try { const K = [1, 1, 1.1, 1.25, 1.45]; el.querySelectorAll('.cdPage:not(.full)').forEach((pg, r) => { const k = K[r] || 1; if (k === 1) return; pg.style.setProperty('--ck', k); pg.classList.add('cdGrow'); }); } catch (e) {}
       // Joe: no DRAW tab — the trophy goes on the FINAL step, share lives on the final's page
