@@ -74,7 +74,7 @@
   function F() { const f = sec('finals'); if (!f.won) { f.won = {}; f.ready = {}; const hi = highestLeagueIdx(); for (let i = 1; i < hi; i++) f.won[i] = 1; save(); } return f; }
   const finalWon = i => !!F().won[i], finalReady = i => !!F().ready[i] && !F().won[i];
   const cupsWon = () => Object.keys(F().won).filter(k => +k >= 1).length;
-  function finalReward(i) { const lg = LG[i]; return { coins: lg.winCoins * 10, gems: 25 + i * 5, bag: i < 4 ? 'silver' : i < 12 ? 'gold' : 'platinum' }; }
+  function finalReward(i) { const lg = LG[i]; return { coins: lg.winCoins * 10, gems: Math.max(50, 25 + i * 5), bag: i < 4 ? 'silver' : i < 12 ? 'gold' : 'platinum' }; }
   function finalTarget(i) { return Math.round(leagueTarget(LG[i]) * 1.25); }
   { const _tc = window.trophyChangeFor; window.trophyChangeFor = function (li, beat, by) {
       const d = _tc.apply(this, arguments);
