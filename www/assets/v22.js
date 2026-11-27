@@ -1671,12 +1671,30 @@
   .cdGo .vs b{font-weight:400;color:#fff}
   .cdGo .vs em{font-style:normal;color:#FFC93A}
   .cdGo button{width:100%;max-width:400px;height:62px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#a56cff,#5a24c8);box-shadow:0 0 0 2px #ffd24a inset,0 5px 0 #050A14;color:#fff;font:24px/1 'Lilita One',sans-serif;text-shadow:0 2px 0 #2a0c6a}
+  #cupDraw .cdPage{flex:0 0 100%!important;padding-right:16px!important}
+  #cupDraw .cdSlot{right:30px}
+  #cupDraw .cdR{height:40px;gap:7px}
+  #cupDraw .cdR span{display:flex;flex-direction:column;line-height:1.05;white-space:normal}
+  #cupDraw .cdR span small{font-size:10px;color:#a79bd8;letter-spacing:.04em}
+  #cupDraw .cdR .av{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #050A14;display:grid;place-items:center;font-size:13px;font-style:normal;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+  #cupDraw .cdR.you .av{background:linear-gradient(#ffd34d,#f0a21a)!important;color:#4a2a0c;text-shadow:none}
+  #cupDraw .cdM.now{position:relative;overflow:visible;margin-top:10px}
+  #cupDraw .cdM.now:before{content:'YOUR MATCH';position:absolute;left:10px;top:-12px;z-index:2;padding:1px 9px;border-radius:8px;background:linear-gradient(#ffd34d,#f0a21a);border:2px solid #050A14;font:11px 'Lilita One';color:#4a2a0c;letter-spacing:.06em}
   .cdGo button:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffd24a inset,0 2px 0 #050A14}`;
   document.head.appendChild(st);
   const _o = window.openCupDraw; if (typeof _o !== 'function') return;
   window.openCupDraw = function () { const r = _o.apply(this, arguments);
     try { const el = document.getElementById('cupDraw'), run = cupState().run; if (!el || !run) return r;
       el.querySelectorAll('.cdGo').forEach(x => x.remove());
+      // personal touch: an avatar in each player's kit colour and a playing style
+      { const K = ['#2457D6', '#c8191d', '#1f8a4c', '#7b3fe4', '#e07a12', '#0f8a9a', '#b0336b', '#4a5a7a'], ST = ['BIG HITTER', 'SPIN KING', 'PACE ACE', 'TIMING', 'POWER', 'NUDGER', 'SWITCH HITTER', 'SLOGGER', 'ANCHOR', 'FINISHER'];
+        el.querySelectorAll('#cupDraw .cdR:not(.tbd)').forEach(row => { if (row.querySelector('.av')) return; const sp = row.querySelector('span'); if (!sp) return;
+          const n = sp.textContent.trim(); let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+          const av = document.createElement('i'); av.className = 'av'; av.style.background = `linear-gradient(${K[h % K.length]},${K[(h >> 3) % K.length]})`;
+          av.textContent = row.classList.contains('you') ? '★' : n.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase();
+          row.insertBefore(av, row.firstChild);
+          if (!row.classList.contains('you')) { const sm = document.createElement('small'); sm.textContent = ST[(h >> 5) % ST.length]; sp.appendChild(sm); }
+          if (row.classList.contains('you')) { const em = row.querySelector('em'); if (em) em.textContent = ''; } }); }
       if (run.out || run.champ) return r;
       const C = GAME_CONFIG.season.cup, R = cupBracket(run), m = R[run.round] && R[run.round].find(x => x.a === 0 || x.b === 0);
       const opp = m ? (m.a === 0 ? m.b : m.a) : null, oName = opp == null ? 'TBD' : run.names[opp], E = cupEntry(run.li);
