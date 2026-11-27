@@ -1681,8 +1681,10 @@
   #cupDraw .cdR.you .av{background:linear-gradient(#ffd34d,#f0a21a)!important;color:#4a2a0c;text-shadow:none}
   #cupDraw .cdM.now{position:relative;overflow:visible}
   #cupDraw .cdR .av{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a5aa8,#1a2a5a)!important}
-  #cupDraw .cdR .av canvas{position:absolute;left:50%;top:-12%;height:560%;transform:translateX(-50%)}
-  #cupDraw .cdR .av{width:30px!important;height:30px!important}
+  #cupDraw .cdR .av{width:32px!important;height:32px!important;overflow:visible!important;clip-path:inset(-12px -2px 0 -2px round 0 0 18px 18px);background:none!important;border:0!important;box-shadow:none!important}
+  #cupDraw .cdR .av:before{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #050A14;background:radial-gradient(circle at 50% 30%,#3a5aa8,#1a2a5a);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+  #cupDraw .cdR.you .av:before{background:linear-gradient(#ffd34d,#f0a21a)}
+  #cupDraw .cdR .av canvas{position:absolute;left:50%;top:-22%;height:500%;transform:translateX(-50%)}
   #cupDraw .cdM.now:before{content:'YOUR MATCH';position:absolute;left:10px;top:-12px;z-index:2;padding:1px 9px;border-radius:8px;background:linear-gradient(#ffd34d,#f0a21a);border:2px solid #050A14;font:11px 'Lilita One';color:#4a2a0c;letter-spacing:.06em}
   .cdGo button:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffd24a inset,0 2px 0 #050A14}`;
   document.head.appendChild(st);
