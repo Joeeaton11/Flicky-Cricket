@@ -1539,3 +1539,8 @@
   };
   window.openOneOver = openScr;
 })();
+// Nov 27 (Joe): league card a bit bigger and the next/previous leagues poke in from the sides
+(function () { const s = document.createElement('style');
+  s.textContent = `#v2deck .v2rail{gap:14px!important;padding-left:10vw!important;padding-right:10vw!important}
+  #v2deck .tcard.pt{flex-basis:calc(80vw - min(26px, var(--insT) * .45))!important;max-width:380px!important}`;
+  document.head.appendChild(s); })();
