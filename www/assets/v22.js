@@ -1796,13 +1796,20 @@
   const st = document.createElement('style'); st.textContent = `
   .cupBack{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc(100% - 28px);max-width:400px;height:66px;margin-top:8px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#ffd34d,#f0a21a);box-shadow:0 0 0 2px #fff3c4 inset,0 5px 0 #050A14;color:#4a2a0c;font:22px/1 'Lilita One',sans-serif;justify-content:center}
   .cupBack small{font-size:12px;color:#7a4a00;letter-spacing:.04em}
+  #duelRes .cupBack.hero{position:relative;height:76px!important;font-size:25px!important;overflow:hidden;transition:opacity .35s,transform .35s}
+  #duelRes .cupBack.hero.gone{opacity:0;transform:scale(.9)}
+  #duelRes .cupBack .cbT{position:absolute;left:10px;right:10px;bottom:6px;height:5px;border-radius:3px;background:rgba(122,74,0,.3)}
+  #duelRes .cupBack .cbT i{display:block;height:100%;border-radius:3px;background:#c8191d}
+  #duelRes.hasBack .drAgain{height:46px!important;font-size:16px!important;opacity:.85;max-width:260px}
   #duelRes .cupBack,.cdGo .cupBack{height:66px!important;background:linear-gradient(#ffd34d,#f0a21a)!important;box-shadow:0 0 0 2px #fff3c4 inset,0 5px 0 #050A14!important;color:#4a2a0c!important;text-shadow:none!important;font:22px/1 'Lilita One',sans-serif!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px}`;
   document.head.appendChild(st);
   const can = () => { const run = cupState().run; return run && run.out && !run.champ && !run.revived; };
+  { const _ca = window.cupAfterDuel; if (typeof _ca === 'function') window.cupAfterDuel = function () { const before = career.coins; const r = _ca.apply(this, arguments);
+      try { const run = cupState().run; if (run && run.out) { run.outCoins = Math.max(0, career.coins - before); SAVE.save(); } } catch (e) {} return r; }; }
   function buyBack() {
     const price = typeof storePrice === 'function' ? storePrice('cup_reentry', 0.99) : '£0.99';
     buyRealMoney('cup_reentry', 0.99, () => { const cs = cupState(), run = cs.run; if (!run || !run.out) return '';
-      const lost = run.path.pop(); run.out = false; run.revived = Date.now(); if (lost) run.round = lost.round; SAVE.save();
+      const lost = run.path.pop(); run.out = false; run.revived = Date.now(); if (run.outCoins) { career.coins = Math.max(0, career.coins - run.outCoins); run.outCoins = 0; try { saveCareerStats(); } catch (e) {} } if (lost) run.round = lost.round; SAVE.save();
       try { track('cup_reentry', { round: run.round }); } catch (e) {}
       setTimeout(() => { try { document.getElementById('duelRes').className = ''; document.getElementById('cupDraw') && document.getElementById('cupDraw').classList.remove('show'); playCup(); } catch (e) {} }, 400);
       return 'BACK IN THE CUP!'; });
@@ -1811,9 +1818,20 @@
   const label = () => `BACK IN THE CUP · ${typeof storePrice === 'function' ? storePrice('cup_reentry', 0.99) : '£0.99'}<small>REPLAY THE ROUND · ONCE PER CUP</small>`;
   const _dr = window.showDuelResult; if (typeof _dr === 'function') window.showDuelResult = function (u) { const r = _dr.apply(this, arguments);
     try { if (u && u.cup && u.res === 'lose' && can()) { const el = document.getElementById('duelRes'), ag = el.querySelector('.drAgain');
-        if (ag && !el.querySelector('.cupBack')) { const b = document.createElement('button'); b.className = 'cupBack'; b.innerHTML = label(); b.onclick = e => { e.stopPropagation(); try { playUiTap(); } catch (er) {} buyBack(); }; ag.parentNode.insertBefore(b, ag); } } } catch (e) {}
+        if (ag && !el.querySelector('.cupBack')) { const b = document.createElement('button'); b.className = 'cupBack hero'; b.innerHTML = label() + '<i class="cbT"><i></i></i>'; b.onclick = e => { e.stopPropagation(); try { playUiTap(); } catch (er) {} buyBack(); }; ag.parentNode.insertBefore(b, ag);
+          el.classList.add('hasBack'); el.querySelectorAll('.drNote').forEach(n => n.remove());
+          const t0 = performance.now(), bar = b.querySelector('.cbT i'), tick = () => { if (!b.isConnected) return; const k = Math.min(1, (performance.now() - t0) / 10000); bar.style.width = (100 - k * 100) + '%';
+            if (k < 1) requestAnimationFrame(tick); else { b.classList.add('gone'); setTimeout(() => { b.remove(); el.classList.remove('hasBack'); }, 400); } }; requestAnimationFrame(tick); } } } catch (e) {}
     return r; };
+  const so = document.createElement('style'); so.textContent = `
+  #cupDraw.cdOut .cdBr2{opacity:.25!important;filter:grayscale(1)!important}
+  #cupDraw.cdOut .cdM:not(.mine){opacity:.6}
+  #cupDraw .cdM.outMe{position:relative;overflow:visible!important;border-color:#c8191d!important;filter:saturate(.6)}
+  #cupDraw .cdM.outMe:after{content:'OUT';position:absolute;right:46px;top:50%;transform:translateY(-50%) rotate(-12deg);padding:2px 12px;border:3px solid #ff4a3a;border-radius:8px;color:#ff4a3a;font:22px 'Lilita One',sans-serif;letter-spacing:.08em;background:rgba(40,6,10,.55)}
+  #cupDraw .cdM.outMe:before{display:none!important}`; document.head.appendChild(so);
   const _od = window.openCupDraw; if (typeof _od === 'function') window.openCupDraw = function () { const r = _od.apply(this, arguments);
+    try { const el0 = document.getElementById('cupDraw'), run0 = cupState().run; if (el0) { const out = !!(run0 && run0.out); el0.classList.toggle('cdOut', out);
+        if (out) el0.querySelectorAll('.cdM.mine').forEach(m => { if (m.querySelector('.cdR.you.l')) m.classList.add('outMe'); }); } } catch (e) {}
     try { const el = document.getElementById('cupDraw'); if (el && can() && !el.querySelector('.cdGo')) { const g = document.createElement('div'); g.className = 'cdGo';
         const lost = cupState().run.path.slice(-1)[0], rn = lost ? GAME_CONFIG.season.cup.rounds[lost.round] : '';
         g.innerHTML = `<div class="vs">KNOCKED OUT IN THE <em>${rn}</em></div><button class="cupBack" style="width:100%;margin:0">${label()}</button>`;
