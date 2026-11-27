@@ -1697,13 +1697,20 @@
   #cupDraw .cdPage.fin .cdNav{order:0}
   #cupDraw .cdPage.fin .cdSlot{position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin:0 0 14px!important}
   #cupDraw .cdPage.fin .cdSlot.cdCupTop{order:1;display:flex;flex-direction:column;align-items:center;margin:4px 0 6px!important}
-  #cupDraw .cdPage.fin .cdSlot.cdCupTop .cdCup{width:84px!important;height:auto!important}
+  #cupDraw .cdPage.fin .cdSlot.cdCupTop .cdCup{width:112px!important;height:auto!important}
   #cupDraw .cdPage.fin .cdSlot:not(.cdCupTop):nth-of-type(2){order:2}
   #cupDraw .cdPage.fin .cdM{zoom:1!important;width:100%!important}
   #cupDraw .cdPage.fin .cdR{height:54px!important;font-size:21px!important}
   #cupDraw .cdPage.fin .cdR .av{zoom:1.4}
   #cupDraw .cdPage.fin .cdShareB{position:relative;order:9;left:auto;bottom:auto;transform:none;align-self:center;margin:4px 0 120px}
   #cupDraw .cdPrizes{display:flex!important;gap:8px!important}
+  #cupDraw .cdNav{position:relative}
+  #cupDraw .cdShareI{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:2px solid #050A14;background:linear-gradient(#4b8ef0,#2a62c4);box-shadow:0 2px 0 #050A14;display:grid;place-items:center}
+  #cupDraw .cdR .av.q{display:grid;place-items:center;font:18px 'Lilita One',sans-serif;color:#ffd24a;clip-path:none}
+  #cupDraw .cdR .av.q:before{background:radial-gradient(circle at 50% 35%,#4a2a8a,#22104a)!important;border-color:#ffd24a!important}
+  #cupDraw .cdR .av.q:after{content:'?';position:relative;z-index:1}
+  .cdGo .here{font-size:12px;color:#a79bd8;letter-spacing:.06em;display:none;margin-bottom:-4px}
+  .cdGo.away .here{display:block}
   #cupDraw .pzBox{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border-radius:14px;background:rgba(20,8,52,.8);border:2px solid rgba(255,210,74,.45)}
   #cupDraw .pzBox.w{flex:1.35;border-color:#ffd24a;box-shadow:0 0 12px rgba(255,210,74,.3)}
   #cupDraw .pzBox small{font:12px 'Lilita One',sans-serif;color:#ffd24a;letter-spacing:.06em}
@@ -1736,7 +1743,10 @@
           const fd = el.querySelector(`.cdRoad .cdDot[data-cdpage="${GAME_CONFIG.season.cup.rounds.length - 1}"]`);
           if (fd && img && !fd.querySelector('img')) { fd.classList.add('cupFin'); fd.insertBefore(img, fd.firstChild); } }
         if (full) full.remove();
-        const fp = el.querySelector('.cdPage.fin'); if (fp && !fp.querySelector('[data-cdshare]')) { const b = document.createElement('button'); b.className = 'cdShareB'; b.dataset.cdshare = '1'; b.textContent = 'SHARE THE DRAW'; fp.appendChild(b); } } catch (e) {}
+        const fp = el.querySelector('.cdPage.fin'); if (fp && !fp.querySelector('[data-cdshare]')) { const b = document.createElement('button'); b.className = 'cdShareI'; b.dataset.cdshare = '1'; b.setAttribute('aria-label', 'Share the draw');
+          b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          const nv = fp.querySelector('.cdNav'); (nv || fp).appendChild(b); }
+        if (fp) fp.querySelectorAll('.cdR.tbd').forEach(row => { if (row.querySelector('.av')) return; const av = document.createElement('i'); av.className = 'av q'; row.insertBefore(av, row.firstChild); }); } catch (e) {}
       // personal touch: each player's own face (painted from a look seeded on their name; yours is your own)
       { const SH = ['navy', 'maroon', 'green', 'sky', 'black', 'orange', 'purple', 'red'], HR = ['black', 'brown', 'blonde', 'red'];
         el.querySelectorAll('#cupDraw .cdR:not(.tbd)').forEach(row => { if (row.querySelector('.av')) return; const sp = row.querySelector('span'); if (!sp) return;
@@ -1751,7 +1761,9 @@
       const fin = run.round === C.rounds.length - 1, nx = fin ? C.champion : C.prize[run.round + 1];
       const win = fin ? 'THE CUP' : nx ? [nx.e ? (E * nx.e).toLocaleString() + ' COINS' : '', nx.bag ? bagNm(nx.bag) + ' BAG' : ''].filter(Boolean).join(' + ') : 'A PLACE IN THE ' + cupShort(run.round + 1);
       const g = document.createElement('div'); g.className = 'cdGo';
-      g.innerHTML = `<div class="vs">NEXT: <b></b> · WIN: <em></em></div><button>PLAY ${fin ? 'THE FINAL' : C.rounds[run.round]}</button>`;
+      g.innerHTML = `<div class="here">YOU'RE IN THE ${C.rounds[run.round]}</div><div class="vs">NEXT: <b></b> · WIN: <em></em></div><button>PLAY ${fin ? 'THE FINAL' : C.rounds[run.round]}</button>`;
+      { const bx = el.querySelector('.cdPages'), upd = () => { const i = Math.round(bx.scrollLeft / Math.max(1, bx.children[0].offsetWidth)); g.classList.toggle('away', i !== run.round); };
+        bx.addEventListener('scroll', upd, { passive: true }); setTimeout(upd, 300); }
       g.querySelector('b').textContent = oName; g.querySelector('em').textContent = win;
       g.querySelector('button').onclick = () => { try { playUiTap(); } catch (e) {} el.classList.remove('show'); try { playCup(); } catch (e) {} };
       el.appendChild(g);
