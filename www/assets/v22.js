@@ -1625,7 +1625,16 @@
   .dr2Btns button{flex:1;height:64px;border-radius:16px!important;border:3px solid #050A14!important;font:22px/1 'Lilita One',sans-serif!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.4)}
   .dr2Btns .drBack{background:linear-gradient(#4b8ef0,#2a62c4)!important;box-shadow:0 5px 0 #050A14!important;opacity:1!important}
   .dr2Btns .drAgain{flex:1.3;margin:0!important;width:auto!important}
-  #duelRes.dr2 .drStreak{margin-top:8px}`;
+  #duelRes.dr2 .drStreak{margin-top:8px}
+  #duelRes.dr2 .drConf{bottom:auto!important;height:max(290px,calc(100dvh - 462px - env(safe-area-inset-bottom,0px)));overflow:hidden}
+  #duelRes.dr2 .dr2Hero canvas.rv{left:auto;right:6px;height:62%;bottom:16%;opacity:.8;filter:brightness(.7) saturate(.8) drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+  #duelRes.dr2 .dr2Hero .rb{z-index:3}
+  #duelRes.dr2 .drChatW{position:relative;width:100%;max-width:400px}
+  #duelRes.dr2 .drChatW:after{content:'';position:absolute;right:0;top:0;bottom:0;width:46px;background:linear-gradient(90deg,rgba(10,29,61,0),#0a1d3d);pointer-events:none}
+  #duelRes.dr2 .drChat{padding-right:40px}
+  .dr2Btns .drAgain{display:flex;align-items:center;justify-content:center;gap:4px;font-size:19px!important}
+  .dr2Btns .drAgain{white-space:nowrap}.dr2Btns .drAgain .hIco{width:24px;height:24px;flex:none}
+  .dr2Rank .bar i{transition:width 1s cubic-bezier(.3,1,.5,1)}`;
   document.head.appendChild(st);
   const _s = window.showDuelResult; if (typeof _s !== 'function') return;
   window.showDuelResult = function (u) { const r = _s.apply(this, arguments);
@@ -1633,17 +1642,21 @@
       el.classList.add('dr2'); const win = u.res === 'win', li = u.li || 1;
       el.style.backgroundImage = `linear-gradient(rgba(10,29,61,0) 0,rgba(10,29,61,0) 26%,rgba(10,29,61,.6) 36%,#0a1d3d 46%,#071530 100%),url(${sceneArt('vs', li)})`;
       const hero = document.createElement('div'); hero.className = 'dr2Hero';
-      hero.innerHTML = `<div class="rb">${win ? 'DUEL WON!' : u.res === 'lose' ? 'DUEL LOST' : 'DUEL TIED'}</div><canvas width="10" height="10"></canvas>`;
+      hero.innerHTML = `<canvas class="rv" width="10" height="10"></canvas><div class="rb">${win ? 'DUEL WON!' : u.res === 'lose' ? 'DUEL LOST' : 'DUEL TIED'}</div><canvas class="mn" width="10" height="10"></canvas>`;
       el.insertBefore(hero, el.querySelector('.drCard'));
-      try { const me = curLook(); paintPlayerTo(hero.querySelector('canvas'), win ? me : Object.assign({}, me, { shirt: u.rv.shirt || 'maroon', g: u.rv.g || 'm', name: u.rv.name })); } catch (e) {}
+      try { const me = curLook(), them = Object.assign({}, me, { shirt: u.rv.shirt || 'maroon', g: u.rv.g || 'm', name: u.rv.name });
+        paintPlayerTo(hero.querySelector('canvas.mn'), win ? me : them); paintPlayerTo(hero.querySelector('canvas.rv'), win ? them : me); } catch (e) {}
+      { const c = el.querySelector('.drChat'); if (c && !c.parentElement.classList.contains('drChatW')) { const w = document.createElement('div'); w.className = 'drChatW'; c.parentNode.insertBefore(w, c); w.appendChild(c); } }
       // duel rank progress
       try { const D = GAME_CONFIG.season.duel, t = duelState().trophies, k = duelRank(t), R = D.ranks, nx = R[k + 1];
         const rk = document.createElement('div'); rk.className = 'dr2Rank';
-        rk.innerHTML = nx ? `<b>${R[k].name}</b><span class="bar"><i style="width:${Math.max(3, Math.min(100, (t - R[k].at) / (nx.at - R[k].at) * 100))}%"></i></span><span>${t} / ${nx.at}</span><b>${nx.name}</b>` : `<b>${R[k].name}</b><span class="bar"><i style="width:100%"></i></span><span>${t}</span>`;
-        el.querySelector('.drCard').appendChild(rk); } catch (e) {}
+        const pc = v => Math.max(3, Math.min(100, (v - R[k].at) / (nx.at - R[k].at) * 100)), t0 = Math.max(R[k].at, t - (u.tg || 0));
+        rk.innerHTML = nx ? `<b>${R[k].name}</b><span class="bar"><i style="width:${pc(t0)}%"></i></span><span class="n">${t0} / ${nx.at}</span><b>${nx.name}</b>` : `<b>${R[k].name}</b><span class="bar"><i style="width:100%"></i></span><span>${t}</span>`;
+        el.querySelector('.drCard').appendChild(rk);
+        if (nx && t !== t0) setTimeout(() => { const i = rk.querySelector('.bar i'), n = rk.querySelector('.n'); if (i) i.style.width = pc(t) + '%'; const a = performance.now(), step = q => { const f = Math.min(1, (q - a) / 1000); if (n) n.textContent = `${Math.round(t0 + (t - t0) * f)} / ${nx.at}`; if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, 1300); } catch (e) {}
       // buttons side by side
       const ag = el.querySelector('.drAgain'), bk = el.querySelector('.drBack');
-      if (ag && bk) { const w = document.createElement('div'); w.className = 'dr2Btns'; bk.textContent = 'CONTINUE'; ag.textContent = String(ag.textContent).replace('DUEL AGAIN · ', 'AGAIN · ');
+      if (ag && bk) { const w = document.createElement('div'); w.className = 'dr2Btns'; bk.textContent = 'CONTINUE'; { const m = String(ag.textContent).match(/^(.*?)\s*·\s*([\d,]+)\s*$/); if (m) ag.innerHTML = `${m[1]} · <i class="hIco hi-coin"></i>${m[2]}`; }
         ag.parentNode.insertBefore(w, ag); w.appendChild(bk); w.appendChild(ag); }
     } catch (e) {}
     return r; };
