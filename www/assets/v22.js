@@ -1714,7 +1714,8 @@
   #cupDraw .cdPrizes span.pzI b{font-weight:400}
   #cupDraw .pzI img{height:40px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
   #cupDraw .pzBox.r .pzI img{height:32px}
-  #cupDraw .cdPage.fin{padding-bottom:150px!important}
+  #cupDraw .cdPage.fin{padding-bottom:0!important;overflow:hidden!important}
+  #cupDraw .cdPage.fin .cdAll,#cupDraw .cdPage.fin .cdMyRoad{display:none!important}
   .cdGo button:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffd24a inset,0 2px 0 #050A14}`;
   document.head.appendChild(st);
   const _o = window.openCupDraw; if (typeof _o !== 'function') return;
