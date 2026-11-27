@@ -1599,3 +1599,52 @@
       { const tp = document.createElement('div'); tp.className = 'dvTap'; tp.textContent = 'TAP TO START'; el.appendChild(tp); } } catch (e) {}
     return r; };
 })();
+// Nov 27 (Joe): Duel result in the 2.2 match-result style — painted scene with your player on top, the scores as two
+// plates, big rewards, duel-rank progress, one row of chat, CONTINUE | DUEL AGAIN side by side.
+(function duelResV22() {
+  const st = document.createElement('style'); st.textContent = `
+  #duelRes.dr2:not(.cupRes){justify-content:flex-start!important;gap:0!important;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 14px)!important;background-size:100% auto!important;background-position:center top!important;background-repeat:no-repeat!important;background-color:#0a1d3d!important}
+  #duelRes.dr2 .dr2Hero{position:relative;width:100%;height:max(290px,calc(100dvh - 462px - env(safe-area-inset-bottom,0px)));flex:none}
+  #duelRes.dr2 .dr2Hero canvas{position:absolute;left:8px;bottom:-6px;height:calc(100% - max(var(--insT,0px),6px) - 40px);filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
+  #duelRes.dr2 .dr2Hero .rb{position:absolute;right:14px;bottom:34%;transform:rotate(-4deg);white-space:nowrap;padding:8px 18px;font:32px/1 'Lilita One',sans-serif;color:#FFE27A;text-shadow:0 3px 0 #5a0a0a;background:linear-gradient(#ef4136,#b31b1f);border:3px solid #050A14;border-radius:8px;box-shadow:0 5px 0 #050A14;z-index:2}
+  #duelRes.dr2.lose .dr2Hero .rb{background:linear-gradient(#3a5590,#22386b);color:#fff;text-shadow:0 3px 0 #050A14}
+  #duelRes.dr2 .drCard{background:none!important;border:0!important;box-shadow:none!important;padding:0 14px!important;gap:10px!important;margin-top:-8px}
+  #duelRes.dr2 .drTitle{display:none!important}
+  #duelRes.dr2 .drScore{width:100%}
+  #duelRes.dr2 .drSub{margin-top:-4px}
+  #duelRes.dr2 .drRew{width:100%;gap:8px}
+  #duelRes.dr2 .drTile{padding-top:6px!important}
+  #duelRes.dr2 .drTile img{height:60px!important}
+  .dr2Rank{width:100%;max-width:400px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:rgba(6,12,28,.7);border:2px solid #050A14;font:13px 'Lilita One',sans-serif;color:#cfe0ff}
+  .dr2Rank b{font-weight:400;color:#FFC93A;white-space:nowrap}
+  .dr2Rank .bar{flex:1;height:14px;border-radius:7px;background:#1b2a4d;border:2px solid #050A14;overflow:hidden}
+  .dr2Rank .bar i{display:block;height:100%;background:linear-gradient(#ffd34d,#f0a21a)}
+  #duelRes.dr2 .drChat{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;width:100%;max-width:400px;scrollbar-width:none;margin-top:2px!important}
+  #duelRes.dr2 .drChat button{flex:none;font-size:13px!important;min-height:32px;padding:5px 12px!important}
+  .dr2Btns{display:flex;gap:10px;width:calc(100% - 28px);max-width:400px;margin-top:10px}
+  .dr2Btns button{flex:1;height:64px;border-radius:16px!important;border:3px solid #050A14!important;font:22px/1 'Lilita One',sans-serif!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .dr2Btns .drBack{background:linear-gradient(#4b8ef0,#2a62c4)!important;box-shadow:0 5px 0 #050A14!important;opacity:1!important}
+  .dr2Btns .drAgain{flex:1.3;margin:0!important;width:auto!important}
+  #duelRes.dr2 .drStreak{margin-top:8px}`;
+  document.head.appendChild(st);
+  const _s = window.showDuelResult; if (typeof _s !== 'function') return;
+  window.showDuelResult = function (u) { const r = _s.apply(this, arguments);
+    try { const el = document.getElementById('duelRes'); if (!el || (u && u.cup)) return r;
+      el.classList.add('dr2'); const win = u.res === 'win', li = u.li || 1;
+      el.style.backgroundImage = `linear-gradient(rgba(10,29,61,0) 0,rgba(10,29,61,0) 26%,rgba(10,29,61,.6) 36%,#0a1d3d 46%,#071530 100%),url(${sceneArt('vs', li)})`;
+      const hero = document.createElement('div'); hero.className = 'dr2Hero';
+      hero.innerHTML = `<div class="rb">${win ? 'DUEL WON!' : u.res === 'lose' ? 'DUEL LOST' : 'DUEL TIED'}</div><canvas width="10" height="10"></canvas>`;
+      el.insertBefore(hero, el.querySelector('.drCard'));
+      try { const me = curLook(); paintPlayerTo(hero.querySelector('canvas'), win ? me : Object.assign({}, me, { shirt: u.rv.shirt || 'maroon', g: u.rv.g || 'm', name: u.rv.name })); } catch (e) {}
+      // duel rank progress
+      try { const D = GAME_CONFIG.season.duel, t = duelState().trophies, k = duelRank(t), R = D.ranks, nx = R[k + 1];
+        const rk = document.createElement('div'); rk.className = 'dr2Rank';
+        rk.innerHTML = nx ? `<b>${R[k].name}</b><span class="bar"><i style="width:${Math.max(3, Math.min(100, (t - R[k].at) / (nx.at - R[k].at) * 100))}%"></i></span><span>${t} / ${nx.at}</span><b>${nx.name}</b>` : `<b>${R[k].name}</b><span class="bar"><i style="width:100%"></i></span><span>${t}</span>`;
+        el.querySelector('.drCard').appendChild(rk); } catch (e) {}
+      // buttons side by side
+      const ag = el.querySelector('.drAgain'), bk = el.querySelector('.drBack');
+      if (ag && bk) { const w = document.createElement('div'); w.className = 'dr2Btns'; bk.textContent = 'CONTINUE'; ag.textContent = String(ag.textContent).replace('DUEL AGAIN · ', 'AGAIN · ');
+        ag.parentNode.insertBefore(w, ag); w.appendChild(bk); w.appendChild(ag); }
+    } catch (e) {}
+    return r; };
+})();
