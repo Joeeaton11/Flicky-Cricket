@@ -1753,7 +1753,7 @@
           const n = sp.textContent.trim(), you = row.classList.contains('you'); let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
           const av = document.createElement('i'); av.className = 'av'; const cv = document.createElement('canvas'); cv.width = 10; cv.height = 10; av.appendChild(cv);
           row.insertBefore(av, row.firstChild);
-          try { const me = curLook(); paintPlayerTo(cv, you ? me : Object.assign({}, me, { g: h % 3 === 0 ? 'f' : 'm', face: (h >> 2) % 5, shirt: SH[(h >> 4) % SH.length], hair: HR[(h >> 7) % HR.length], name: n })); } catch (e) {}
+          try { paintPlayerTo(cv, you ? curLook() : window.rivalLook(n)); } catch (e) {}
           if (you) { const em = row.querySelector('em'); if (em) em.textContent = ''; } }); }
       if (run.out || run.champ) return r;
       const C = GAME_CONFIG.season.cup, R = cupBracket(run), m = R[run.round] && R[run.round].find(x => x.a === 0 || x.b === 0);
@@ -1768,5 +1768,55 @@
       g.querySelector('button').onclick = () => { try { playUiTap(); } catch (e) {} el.classList.remove('show'); try { playCup(); } catch (e) {} };
       el.appendChild(g);
     } catch (e) {}
+    return r; };
+})();
+
+// Nov 27 (Joe): rivals look different from each other — kit, cap colour or helmet, hair, face, male/female, all seeded on the name
+(function () {
+  const SH = ['navy', 'maroon', 'green', 'black', 'purple', 'orange', 'teal', 'royal', 'pink', 'sky', 'gold', 'red', 'blue', 'silver', 'cream', 'white'];
+  const HR = ['natural', 'black', 'brown', 'blonde', 'ginger', 'grey', 'black', 'brown'];
+  const HT = ['cap', 'helmet', 'navy', 'black', 'maroon', 'green', 'royal', 'red', 'sky', 'orange', 'gold', 'white', 'cream', 'grey'];
+  const TR = ['gold', 'white', 'silver', 'gold'];
+  window.rivalLook = function (name) { let h = 2166136261; for (const ch of String(name || '?')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const pick = (a, k) => a[(h >>> k) % a.length], base = curLook();
+    const L = Object.assign({}, base, { g: (h & 3) === 0 ? 'f' : 'm', face: (h >>> 2) % 5, shirt: pick(SH, 5), hair: pick(HR, 9), trim: pick(TR, 13), name: String(name || '') });
+    const hat = pick(HT, 16); L.hat = (typeof plHatOk === 'function' && plHatOk(L, hat)) ? hat : 'cap'; if (L.hat === 'cap' && L.shirt === base.shirt) L.shirt = pick(SH, 21);
+    return L; };
+  // VS screens and the duel result paint rivals with it
+  const _dv = window.duelVersus; if (typeof _dv === 'function') window.duelVersus = function (rival) { const r = _dv.apply(this, arguments);
+    try { const cv = document.querySelectorAll('#duelVs canvas'); if (cv[1] && rival && rival.name) paintPlayerTo(cv[1], window.rivalLook(rival.name)); } catch (e) {} return r; };
+  const _dr = window.showDuelResult; if (typeof _dr === 'function') window.showDuelResult = function (u) { const r = _dr.apply(this, arguments);
+    try { if (u && u.rv && u.rv.name) { const win = u.res === 'win', rl = window.rivalLook(u.rv.name), me = curLook();
+        const mn = document.querySelector('#duelRes .dr2Hero canvas.mn'), rv = document.querySelector('#duelRes .dr2Hero canvas.rv');
+        if (mn) paintPlayerTo(mn, win ? me : rl); if (rv) paintPlayerTo(rv, win ? rl : me); } } catch (e) {} return r; };
+})();
+
+// Nov 27 (Joe): knocked out of the Cup? Buy back in once per cup (£0.99) and replay the round you lost
+(function cupReentry() {
+  const st = document.createElement('style'); st.textContent = `
+  .cupBack{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc(100% - 28px);max-width:400px;height:66px;margin-top:8px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#ffd34d,#f0a21a);box-shadow:0 0 0 2px #fff3c4 inset,0 5px 0 #050A14;color:#4a2a0c;font:22px/1 'Lilita One',sans-serif;justify-content:center}
+  .cupBack small{font-size:12px;color:#7a4a00;letter-spacing:.04em}
+  #duelRes .cupBack,.cdGo .cupBack{height:66px!important;background:linear-gradient(#ffd34d,#f0a21a)!important;box-shadow:0 0 0 2px #fff3c4 inset,0 5px 0 #050A14!important;color:#4a2a0c!important;text-shadow:none!important;font:22px/1 'Lilita One',sans-serif!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px}`;
+  document.head.appendChild(st);
+  const can = () => { const run = cupState().run; return run && run.out && !run.champ && !run.revived; };
+  function buyBack() {
+    const price = typeof storePrice === 'function' ? storePrice('cup_reentry', 0.99) : '£0.99';
+    buyRealMoney('cup_reentry', 0.99, () => { const cs = cupState(), run = cs.run; if (!run || !run.out) return '';
+      const lost = run.path.pop(); run.out = false; run.revived = Date.now(); if (lost) run.round = lost.round; SAVE.save();
+      try { track('cup_reentry', { round: run.round }); } catch (e) {}
+      setTimeout(() => { try { document.getElementById('duelRes').className = ''; document.getElementById('cupDraw') && document.getElementById('cupDraw').classList.remove('show'); playCup(); } catch (e) {} }, 400);
+      return 'BACK IN THE CUP!'; });
+    return price; }
+  window.cupBuyBack = buyBack;
+  const label = () => `BACK IN THE CUP · ${typeof storePrice === 'function' ? storePrice('cup_reentry', 0.99) : '£0.99'}<small>REPLAY THE ROUND · ONCE PER CUP</small>`;
+  const _dr = window.showDuelResult; if (typeof _dr === 'function') window.showDuelResult = function (u) { const r = _dr.apply(this, arguments);
+    try { if (u && u.cup && u.res === 'lose' && can()) { const el = document.getElementById('duelRes'), ag = el.querySelector('.drAgain');
+        if (ag && !el.querySelector('.cupBack')) { const b = document.createElement('button'); b.className = 'cupBack'; b.innerHTML = label(); b.onclick = e => { e.stopPropagation(); try { playUiTap(); } catch (er) {} buyBack(); }; ag.parentNode.insertBefore(b, ag); } } } catch (e) {}
+    return r; };
+  const _od = window.openCupDraw; if (typeof _od === 'function') window.openCupDraw = function () { const r = _od.apply(this, arguments);
+    try { const el = document.getElementById('cupDraw'); if (el && can() && !el.querySelector('.cdGo')) { const g = document.createElement('div'); g.className = 'cdGo';
+        const lost = cupState().run.path.slice(-1)[0], rn = lost ? GAME_CONFIG.season.cup.rounds[lost.round] : '';
+        g.innerHTML = `<div class="vs">KNOCKED OUT IN THE <em>${rn}</em></div><button class="cupBack" style="width:100%;margin:0">${label()}</button>`;
+        g.querySelector('button').onclick = () => { try { playUiTap(); } catch (e) {} buyBack(); }; el.appendChild(g); } } catch (e) {}
     return r; };
 })();
