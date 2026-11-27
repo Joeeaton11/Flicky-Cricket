@@ -1628,9 +1628,6 @@
   #duelRes.dr2 .drStreak{margin-top:8px}
   #duelRes.dr2 .drConf{bottom:auto!important;height:max(290px,calc(100dvh - 462px - env(safe-area-inset-bottom,0px)));overflow:hidden}
   #duelRes.dr2 .dr2Hero canvas.rv{left:auto;right:6px;height:62%;bottom:16%;opacity:.95;filter:brightness(.88) saturate(.9) drop-shadow(0 8px 6px rgba(0,0,0,.5))}
-  #duelRes.dr2 .dr2Hero .rvn{position:absolute;right:30px;bottom:14%;z-index:2;padding:2px 10px;border-radius:9px;background:linear-gradient(#ff5a4a,#b81c1c);border:2px solid #050A14;font:13px 'Lilita One',sans-serif;color:#fff;box-shadow:0 2px 0 #050A14}
-  #duelRes.dr2 .drSub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
-  #duelRes.dr2 .drSub .drStreak{margin:0!important;font-size:12px;padding:3px 10px}
   #duelRes.dr2 .dr2Hero .rb{z-index:3}
   #duelRes.dr2 .drChatW{position:relative;width:100%;max-width:400px}
   #duelRes.dr2 .drChatW:after{content:'';position:absolute;right:0;top:0;bottom:0;width:46px;background:linear-gradient(90deg,rgba(10,29,61,0),#0a1d3d);pointer-events:none}
@@ -1645,14 +1642,11 @@
       el.classList.add('dr2'); const win = u.res === 'win', li = u.li || 1;
       el.style.backgroundImage = `linear-gradient(rgba(10,29,61,0) 0,rgba(10,29,61,0) 26%,rgba(10,29,61,.6) 36%,#0a1d3d 46%,#071530 100%),url(${sceneArt('vs', li)})`;
       const hero = document.createElement('div'); hero.className = 'dr2Hero';
-      hero.innerHTML = `<canvas class="rv" width="10" height="10"></canvas><div class="rb">${win ? 'DUEL WON!' : u.res === 'lose' ? 'DUEL LOST' : 'DUEL TIED'}</div><canvas class="mn" width="10" height="10"></canvas><span class="rvn"></span>`;
-      hero.querySelector('.rvn').textContent = win ? u.rv.name : (curLook().name || 'YOU');
+      hero.innerHTML = `<canvas class="rv" width="10" height="10"></canvas><div class="rb">${win ? 'DUEL WON!' : u.res === 'lose' ? 'DUEL LOST' : 'DUEL TIED'}</div><canvas class="mn" width="10" height="10"></canvas>`;
       el.insertBefore(hero, el.querySelector('.drCard'));
       try { const me = curLook(), them = Object.assign({}, me, { shirt: u.rv.shirt || 'maroon', g: u.rv.g || 'm', name: u.rv.name });
         paintPlayerTo(hero.querySelector('canvas.mn'), win ? me : them); paintPlayerTo(hero.querySelector('canvas.rv'), win ? them : me); } catch (e) {}
       { const c = el.querySelector('.drChat'); if (c && !c.parentElement.classList.contains('drChatW')) { const w = document.createElement('div'); w.className = 'drChatW'; c.parentNode.insertBefore(w, c); w.appendChild(c); } }
-      try { const tr = el.querySelector('.drTile.tro small, .drTile.neg small'); if (tr) tr.textContent = 'DUEL TROPHIES';
-        const sk = el.querySelector(':scope > .drStreak'), sb = el.querySelector('.drSub'); if (sk && sb) sb.appendChild(sk); } catch (e) {}
       // duel rank progress
       try { const D = GAME_CONFIG.season.duel, t = duelState().trophies, k = duelRank(t), R = D.ranks, nx = R[k + 1];
         const rk = document.createElement('div'); rk.className = 'dr2Rank';
