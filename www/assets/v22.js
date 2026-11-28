@@ -742,11 +742,12 @@
     o.innerHTML = `<div class="bgx"></div>${topBar('ALBUM')}<div class="scr">
       <div class="alBook" style="--acc:${acc}">
         <div class="v2pgnav"><button data-album="prev" ${alPage <= 1 ? 'disabled' : ''}>‹</button><div class="mid"><img class="alBadge" alt="${esc(LG[alPage].name)}" src="assets/ui/badges/lb${alPage}.webp"><small>PAGE ${alPage} / ${LG.length - 1}${alPage > hi ? ' · 🔒 LOCKED' : ''}</small></div><button data-album="next" ${alPage >= LG.length - 1 ? 'disabled' : ''}>›</button></div>
-        <div class="v2alb">${pg.map((s, k) => stickerHTML(s, a.have[s.id] || 0, '', k)).join('')}</div></div>
+        <div class="v2alb">${pg.map((s, k) => stickerHTML(s, a.have[s.id] || 0, a.have[s.id] && !(a.seen || {})[s.id] ? 'slap' : '', k)).join('')}</div></div>
       <div class="alRew${done && !claimed ? ' ready' : ''}${claimed ? ' got' : ''}"><div class="t"><b>${claimed ? 'PAGE COMPLETE ✓' : 'FINISH THE PAGE'}</b><span class="bar"><i style="width:${have / pg.length * 100}%"></i><em>${have} / ${pg.length}</em></span></div>
         <div class="pz"><img alt="" src="${ART.bag('gold')}"><span>+</span><span class="g"><img alt="" src="${ART.gem || ART.gemS}"><em>${gemsR}</em></span></div>
         ${done && !claimed ? `<button class="v2go gold alClaim" data-claimpage="${alPage}">CLAIM</button>` : ''}</div>
       <button class="alSwap${canSwap ? ' on' : ''}" ${canSwap ? `data-swap="${alPage}"` : 'disabled'}><span class="ic">⇄</span><span class="tx">SWAP 5 DUPLICATES<small>${dupes} / 5 · FOR A STICKER YOU NEED</small></span></button></div>`;
+    { a.seen = a.seen || {}; let n = 0; o.querySelectorAll('.stk3.slap').forEach(el => { el.style.animationDelay = (0.25 + n++ * 0.18) + 's'; }); pg.forEach(s2 => { if (a.have[s2.id]) a.seen[s2.id] = 1; }); save(); if (n) setTimeout(() => { try { snd('sparkle'); } catch (e) {} }, 300); }
     o.classList.add('show'); trk('album_open', { page: alPage });
   }
   window.openFlickyAlbum = openAlbum; window.v2AlbumPage = page;
@@ -1874,7 +1875,7 @@
 
 // Nov 28 (Joe): Sticker album as a real sticker book
 (function () { const st = document.createElement('style'); st.textContent = `
-  #v2album .alBook{width:100%;box-sizing:border-box;border-radius:18px;border:3px solid #050A14;box-shadow:0 6px 0 #050A14,0 10px 20px rgba(0,0,0,.4);background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 74px no-repeat,repeating-linear-gradient(0deg,rgba(120,90,40,.05) 0 2px,transparent 2px 6px),linear-gradient(#fbf3df,#efe2c2);padding:8px 10px 12px}
+  #v2album .alBook{width:100%;box-sizing:border-box;border-radius:18px;border:3px solid #050A14;box-shadow:inset 0 0 0 5px #6b3d1e,inset 0 0 0 7px #3a1f0c,0 6px 0 #050A14,0 10px 20px rgba(0,0,0,.4);background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 74px no-repeat,repeating-linear-gradient(0deg,rgba(90,60,20,.06) 0 2px,transparent 2px 6px),linear-gradient(#eadbb4,#dcc796);padding:12px 14px 16px}
   #v2album .v2pgnav{margin-bottom:10px}
   #v2album .v2pgnav .mid{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
   #v2album .v2pgnav .mid{min-width:0;flex:1;justify-content:center}
@@ -1884,7 +1885,11 @@
   #v2album .alBadge{height:52px;flex:none;margin-top:-6px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
   #v2album .v2alb{gap:10px}
   #v2album .stk3{border:5px solid #fff;border-radius:10px;box-shadow:0 3px 6px rgba(70,45,10,.35);transform:rotate(var(--tl,0deg))}
-  #v2album .stk3.k{background-color:#e7eefc;background-size:72%}
+  #v2album .stk3.k{background-color:color-mix(in srgb,var(--acc) 55%,#ffffff)!important;background-size:72%}
+  #v2album .stk3{aspect-ratio:.7}
+  #v2album .v2alb{gap:12px}
+  #v2album .stk3.slap{animation:alSlap .55s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes alSlap{0%{opacity:0;transform:scale(1.8) rotate(18deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(var(--tl,0deg))}}
   #v2album .stk3 span{background:linear-gradient(rgba(5,10,20,0),rgba(5,10,20,.85));color:#fff}
   #v2album .stk3.miss{filter:none!important;background:none!important;border:3px dashed rgba(120,90,40,.45);box-shadow:none;transform:none}
   #v2album .stk3.miss span{background:none;color:#b08a3a}
