@@ -711,8 +711,9 @@
       const isNew = !a.have[s.id]; a.have[s.id] = (a.have[s.id] || 0) + 1; if (isNew) a.fresh = (a.fresh || 0) + 1; got.push(Object.assign({ isNew, li: L }, s)); }
     save(); trk('album_drop', { n: got.length, why }); return got;
   }
-  function stickerHTML(s, have, cls) {
-    const miss = !have; return `<div class="stk3 ${s.kind === 'g' ? '' : 'k'} ${miss ? 'miss' : ''} ${cls || ''}" style="background-image:url(${s.img || ''})">${s.gold ? '<b class="star">⭐</b>' : ''}${have > 1 ? `<b class="dup">×${have}</b>` : ''}<span>${miss ? '???' : esc(s.name)}</span></div>`;
+  function stickerHTML(s, have, cls, k) {
+    const miss = !have, tilt = k == null ? 0 : [-2.5, 1.5, -1, 2, -2, 1, -1.5, 2.5, -1][k % 9];
+    return `<div class="stk3 ${s.kind === 'g' ? '' : 'k'} ${miss ? 'miss' : ''}${s.gold ? ' gold' : ''} ${cls || ''}" style="background-image:url(${s.img || ''});--tl:${miss ? 0 : tilt}deg${miss && s.gold ? ';border-color:#d4a017' : ''}">${s.gold ? '<b class="star">★</b>' : ''}${have > 1 ? `<b class="dup">×${have}</b>` : ''}${miss && k != null ? `<i class="num">${k + 1}</i>` : ''}<span>${miss ? (s.gold ? 'GOLD' : '') : esc(s.name)}</span></div>`;
   }
   const acss = document.createElement('style');
   acss.textContent = `.v2alb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
@@ -737,14 +738,15 @@
     const a = A(); a.fresh = 0; save(); alPage = li || alPage || Math.max(1, selectedLeagueIdx());
     const hi = Math.max(1, highestLeagueIdx()), pg = page(alPage), have = pg.filter(s => a.have[s.id]).length, done = have === pg.length, claimed = a.claimed[alPage];
     const dupes = Object.values(a.have).reduce((t, v) => t + Math.max(0, v - 1), 0), missing = pg.filter(s => !a.have[s.id]);
-    const pagesDone = Object.keys(a.claimed).length, o = ov('v2album');
-    o.innerHTML = `<div class="bgx"></div>${topBar('📒 FLICKY ALBUM')}<div class="scr">
-      <div class="v2pgnav"><button data-album="prev" ${alPage <= 1 ? 'disabled' : ''}>‹</button><div class="mid"><b>${esc(LG[alPage].name)}</b><small>PAGE ${alPage} OF ${LG.length - 1}${alPage > hi ? ' · NOT REACHED YET' : ''}</small></div><button data-album="next" ${alPage >= LG.length - 1 ? 'disabled' : ''}>›</button></div>
-      <div class="v2bar" style="flex:none;width:100%"><i style="width:${have / pg.length * 100}%"></i><span>${have} / ${pg.length} STICKERS</span></div>
-      <div class="v2alb">${pg.map(s => stickerHTML(s, a.have[s.id] || 0)).join('')}</div>
-      <div class="v2pan" style="display:flex;align-items:center;gap:10px"><img src="${ART.bag('gold')}" style="height:46px"><div style="flex:1;font-size:15px">PAGE REWARD<br><small style="font:600 12px Arial;color:#9fb3e0">${claimed ? 'Collected ✓' : 'Gold bag + ' + (40 + alPage * 5) + ' gems'}</small></div>${done && !claimed ? `<button class="v2go gold" style="width:auto;padding:0 16px;height:44px" data-claimpage="${alPage}">CLAIM</button>` : ''}</div>
-      <div class="v2pan" style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">🔁</span><div style="flex:1;font-size:14px">SWAP 5 DUPLICATES FOR A STICKER YOU NEED<br><small style="font:600 12px Arial;color:#9fb3e0">You have ${dupes} duplicate${dupes === 1 ? '' : 's'}</small></div>${dupes >= 5 && missing.length && alPage <= hi ? `<button class="v2go" style="width:auto;padding:0 16px;height:44px" data-swap="${alPage}">SWAP</button>` : ''}</div>
-      <div style="font:600 12px Arial;color:#9fb3e0;text-align:center">Stickers drop from every kit bag and sometimes from league wins. Gold stickers are rare. ${pagesDone} page${pagesDone === 1 ? '' : 's'} complete.</div></div>`;
+    const o = ov('v2album'), acc = LG[alPage].accentColor || '#2457D6', gemsR = 40 + alPage * 5, canSwap = dupes >= 5 && missing.length && alPage <= hi;
+    o.innerHTML = `<div class="bgx"></div>${topBar('ALBUM')}<div class="scr">
+      <div class="alBook" style="--acc:${acc}">
+        <div class="v2pgnav"><button data-album="prev" ${alPage <= 1 ? 'disabled' : ''}>‹</button><div class="mid"><img class="alBadge" alt="${esc(LG[alPage].name)}" src="assets/ui/badges/lb${alPage}.webp"><small>PAGE ${alPage} / ${LG.length - 1}${alPage > hi ? ' · 🔒 LOCKED' : ''}</small></div><button data-album="next" ${alPage >= LG.length - 1 ? 'disabled' : ''}>›</button></div>
+        <div class="v2alb">${pg.map((s, k) => stickerHTML(s, a.have[s.id] || 0, '', k)).join('')}</div></div>
+      <div class="alRew${done && !claimed ? ' ready' : ''}${claimed ? ' got' : ''}"><div class="t"><b>${claimed ? 'PAGE COMPLETE ✓' : 'FINISH THE PAGE'}</b><span class="bar"><i style="width:${have / pg.length * 100}%"></i><em>${have} / ${pg.length}</em></span></div>
+        <div class="pz"><img alt="" src="${ART.bag('gold')}"><span>+</span><span class="g"><img alt="" src="${ART.gem || ART.gemS}"><em>${gemsR}</em></span></div>
+        ${done && !claimed ? `<button class="v2go gold alClaim" data-claimpage="${alPage}">CLAIM</button>` : ''}</div>
+      <button class="alSwap${canSwap ? ' on' : ''}" ${canSwap ? `data-swap="${alPage}"` : 'disabled'}><span class="ic">⇄</span><span class="tx">SWAP 5 DUPLICATES<small>${dupes} / 5 · FOR A STICKER YOU NEED</small></span></button></div>`;
     o.classList.add('show'); trk('album_open', { page: alPage });
   }
   window.openFlickyAlbum = openAlbum; window.v2AlbumPage = page;
@@ -1869,3 +1871,45 @@
   const ICON = { bat: 'bat_classic', gloves: 'gloves_classic', pads: 'pads_standard', helmet: 'helmet_basic', shoes: 'shoes_trainer' };
   window.kbMythicSoon = slot => `<div class="kbItem kbMyth" aria-label="Mythic ${slot}, coming soon" style="--kbFrame:linear-gradient(135deg,#ff4a6a,#ffb43a,#ffe14a,#4aff9a,#4ac8ff,#a44aff);border-radius:14px"><span class="in"><i class="sil" style="--m:url(${(typeof EQUIP_ART !== 'undefined' && EQUIP_ART[ICON[slot]]) || ''})"></i><span class="q">?</span><b>MYTHIC</b><small>COMING SOON</small></span></div>`;
 })();
+
+// Nov 28 (Joe): Sticker album as a real sticker book
+(function () { const st = document.createElement('style'); st.textContent = `
+  #v2album .alBook{width:100%;box-sizing:border-box;border-radius:18px;border:3px solid #050A14;box-shadow:0 6px 0 #050A14,0 10px 20px rgba(0,0,0,.4);background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 74px no-repeat,repeating-linear-gradient(0deg,rgba(120,90,40,.05) 0 2px,transparent 2px 6px),linear-gradient(#fbf3df,#efe2c2);padding:8px 10px 12px}
+  #v2album .v2pgnav{margin-bottom:10px}
+  #v2album .v2pgnav .mid{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+  #v2album .v2pgnav .mid{min-width:0;flex:1;justify-content:center}
+  #v2album .v2pgnav .mid > div{min-width:0}
+  #v2album .v2pgnav .mid b{display:block;color:#fff;text-shadow:0 2px 0 #050A14;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #v2album .v2pgnav .mid small{display:block;color:rgba(255,255,255,.85);white-space:nowrap}
+  #v2album .alBadge{height:52px;flex:none;margin-top:-6px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+  #v2album .v2alb{gap:10px}
+  #v2album .stk3{border:5px solid #fff;border-radius:10px;box-shadow:0 3px 6px rgba(70,45,10,.35);transform:rotate(var(--tl,0deg))}
+  #v2album .stk3.k{background-color:#e7eefc;background-size:72%}
+  #v2album .stk3 span{background:linear-gradient(rgba(5,10,20,0),rgba(5,10,20,.85));color:#fff}
+  #v2album .stk3.miss{filter:none!important;background:none!important;border:3px dashed rgba(120,90,40,.45);box-shadow:none;transform:none}
+  #v2album .stk3.miss span{background:none;color:#b08a3a}
+  #v2album .stk3 .num{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:34px 'Lilita One',sans-serif;font-style:normal;color:rgba(120,90,40,.35)}
+  #v2album .stk3.gold{border-color:#ffd24a;box-shadow:0 0 0 2px #b8860b,0 0 14px rgba(255,200,60,.65)}
+  #v2album .stk3.gold:after{content:'';position:absolute;inset:-30%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);animation:alShine 3s ease-in-out infinite}
+  #v2album .stk3.gold.miss{border:3px dashed #d4a017!important;box-shadow:0 0 10px rgba(255,200,60,.35);background:radial-gradient(circle,rgba(255,215,90,.25),transparent 70%)!important}
+  #v2album .stk3.gold.miss span{color:#b8860b}
+  #v2album .stk3 .star{position:absolute;right:4px;top:2px;z-index:2;font:18px 'Lilita One';font-style:normal;color:#ffd24a;text-shadow:0 2px 0 #7a4a00}
+  @keyframes alShine{0%,60%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+  #v2album .alRew{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(10,18,38,.85);border:2px solid rgba(255,215,90,.35);font-family:'Lilita One',sans-serif;color:#fff}
+  #v2album .alRew .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  #v2album .alRew .t b{font-weight:400;font-size:14px;color:#ffd24a;letter-spacing:.04em}
+  #v2album .alRew .bar{position:relative;height:20px;border-radius:9px;background:#1b2a4d;border:2px solid #050A14;overflow:hidden}
+  #v2album .alRew .bar i{display:block;height:100%;background:linear-gradient(#ffd34d,#f0a21a)}
+  #v2album .alRew .bar em{position:absolute;inset:0;text-align:center;font:13px/16px 'Lilita One';font-style:normal;color:#fff;text-shadow:0 1px 0 #050A14,0 0 3px #050A14}
+  #v2album .alRew .pz{display:flex;align-items:center;gap:2px}
+  #v2album .alRew .pz img{height:40px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  #v2album .alRew .pz span{font-size:16px;color:#9fb3e0}
+  #v2album .alRew .pz .g{display:flex;flex-direction:column;align-items:center;color:#fff}
+  #v2album .alRew .pz .g img{height:30px}#v2album .alRew .pz .g em{font-style:normal;font-size:13px;color:#fff}
+  #v2album .alRew.got{opacity:.7}
+  #v2album .alClaim{width:auto!important;padding:0 14px;height:44px}
+  #v2album .alSwap{width:100%;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;border:3px solid #050A14;background:#2a3550;box-shadow:0 4px 0 #050A14;font-family:'Lilita One',sans-serif;color:#9fb3e0;text-align:left;opacity:.75}
+  #v2album .alSwap .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1b2a4d;color:#fff;font-size:20px}
+  #v2album .alSwap .tx{display:flex;flex-direction:column;font-size:15px}#v2album .alSwap small{font-size:11px;letter-spacing:.03em}
+  #v2album .alSwap.on{opacity:1;background:linear-gradient(#4b8ef0,#2a62c4);color:#fff}#v2album .alSwap.on .ic{background:#ffd24a;color:#4a2a0c}`;
+  document.head.appendChild(st); })();
