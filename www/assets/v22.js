@@ -1852,3 +1852,20 @@
   const hideEmpty = () => { try { document.querySelectorAll('#statsPanel *, #statsScreen *').forEach(e => { if (e.children.length > 2) return; if (/PLAY A MATCH TO START YOUR FORM GUIDE/.test(e.textContent || '')) { const box = e.closest('.stCard,.stBox,section,.card') || e.parentElement; if (box) box.style.display = 'none'; } }); } catch (e) {} };
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#statsBtn,.stTab')) setTimeout(hideEmpty, 120); }, true);
 })();
+
+// Nov 28 (Joe): a ninth, mythic piece per kit type is coming (art needs credits) — a teaser card fills the 3x3 grid until then
+(function () {
+  const st = document.createElement('style'); st.textContent = `
+  .kbItem.kbMyth{transform:none!important;rotate:none!important;opacity:1!important;filter:none!important;animation:none!important;border-radius:16px!important;border:3px solid #050A14!important;box-shadow:0 4px 0 #050A14!important;display:flex!important;flex-direction:column;justify-content:center;position:relative;cursor:default;border-color:#050A14!important;background:radial-gradient(circle at 50% 38%,#3a1450,#14061f 72%) padding-box,linear-gradient(135deg,#ff4a6a,#ffb43a,#ffe14a,#4aff9a,#4ac8ff,#a44aff) border-box!important;border:3px solid transparent!important;outline:2px solid #050A14;overflow:hidden}
+  .kbItem.kbMyth:before,.kbItem.kbMyth:after{display:none!important;content:none!important}
+  .kbMyth .in{position:absolute;inset:3px;border-radius:11px;background:radial-gradient(circle at 50% 38%,#4a1a66,#14061f 72%);display:flex;flex-direction:column;justify-content:center}
+  .kbItem.kbMyth{box-shadow:0 4px 8px rgba(0,0,0,.45),0 0 14px rgba(200,90,255,.45)!important}
+  .kbMyth .sil{display:block;width:58%;aspect-ratio:1;margin:12% auto 4%;background:linear-gradient(#2a0f3a,#05020a);opacity:1;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,120,255,.6))}
+  .kbMyth .q{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font:30px 'Lilita One',sans-serif;color:#ffd6ff;text-shadow:0 0 10px #ff4aff,0 2px 0 #050A14}
+  .kbMyth b{display:block;text-align:center;font:12px 'Lilita One',sans-serif;background:linear-gradient(90deg,#ff6a8a,#ffd24a,#6affb0,#6ac8ff,#c46aff);-webkit-background-clip:text;color:transparent;letter-spacing:.08em}
+  .kbMyth small{display:block;text-align:center;font:10px 'Lilita One',sans-serif;color:#c9a6e8;margin:1px 0 6px;letter-spacing:.06em}
+  @keyframes kbMythSpin{to{transform:rotate(1turn)}}`;
+  document.head.appendChild(st);
+  const ICON = { bat: 'bat_classic', gloves: 'gloves_classic', pads: 'pads_standard', helmet: 'helmet_basic', shoes: 'shoes_trainer' };
+  window.kbMythicSoon = slot => `<div class="kbItem kbMyth" aria-label="Mythic ${slot}, coming soon" style="--kbFrame:linear-gradient(135deg,#ff4a6a,#ffb43a,#ffe14a,#4aff9a,#4ac8ff,#a44aff);border-radius:14px"><span class="in"><i class="sil" style="--m:url(${(typeof EQUIP_ART !== 'undefined' && EQUIP_ART[ICON[slot]]) || ''})"></i><span class="q">?</span><b>MYTHIC</b><small>COMING SOON</small></span></div>`;
+})();
