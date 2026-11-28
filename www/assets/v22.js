@@ -1838,3 +1838,17 @@
         g.querySelector('button').onclick = () => { try { playUiTap(); } catch (e) {} buyBack(); }; el.appendChild(g); } } catch (e) {}
     return r; };
 })();
+
+// Nov 28 (Joe): one header style across Shop, Bags, Locker, Player and Profile; Profile hides empty sections
+(function hdrV22() {
+  const st = document.createElement('style'); st.textContent = `
+  #equipTitle,#statsTitle{font-family:'Lilita One',sans-serif!important;font-size:26px!important;letter-spacing:.04em!important;color:#fff!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-shadow:0 3px 0 #050A14,0 0 2px #050A14!important;-webkit-text-stroke:0!important;filter:none!important;width:auto!important;height:auto!important}
+  #equipTitle::before,#equipTitle::after{display:none!important}
+  #equipHeader,#statsHeader,#plTop{background:linear-gradient(rgba(5,10,24,.55),rgba(5,10,24,0))!important}
+  #statsHeader{position:relative}
+  #profileCog{position:absolute!important;left:10px!important;top:calc(var(--hdrTop,6px) + 8px)!important;margin:0!important;width:36px!important;height:36px!important}`;
+  document.head.appendChild(st);
+  // Profile: hide sections that are still empty
+  const hideEmpty = () => { try { document.querySelectorAll('#statsPanel *, #statsScreen *').forEach(e => { if (e.children.length > 2) return; if (/PLAY A MATCH TO START YOUR FORM GUIDE/.test(e.textContent || '')) { const box = e.closest('.stCard,.stBox,section,.card') || e.parentElement; if (box) box.style.display = 'none'; } }); } catch (e) {} };
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#statsBtn,.stTab')) setTimeout(hideEmpty, 120); }, true);
+})();
