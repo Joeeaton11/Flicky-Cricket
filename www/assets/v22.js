@@ -1938,10 +1938,30 @@
 (function stickerShop() {
   const PACK = { n: 5, gems: 60 }, FIN = { gems: 120 };
   const on = () => (typeof career !== 'undefined' && (career.matchesPlayed || 0) >= 10) && typeof window.albumGive === 'function';
+  // code-drawn foil sticker pack (no pack art exists yet)
+  window.stickerPackSVG = (c1, c2, band, badge, id) => `<svg viewBox="0 0 120 160" width="100%" height="100%" style="overflow:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))">
+    <defs><linearGradient id="pf${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".42" stop-color="${c1}"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".58" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+    <linearGradient id="ph${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7ab0" stop-opacity=".35"/><stop offset=".33" stop-color="#7affd8" stop-opacity=".25"/><stop offset=".66" stop-color="#7ab4ff" stop-opacity=".3"/><stop offset="1" stop-color="#ffe07a" stop-opacity=".35"/></linearGradient>
+    <clipPath id="pc${id}"><path d="M14 18 L106 18 L104 142 L16 142 Z"/></clipPath></defs>
+    <g transform="rotate(-6 60 80)">
+      <path d="M14 18 L106 18 L104 142 L16 142 Z" fill="${c1}"/><path d="M14 18 L106 18 L104 142 L16 142 Z" fill="url(#pf${id})" stroke="#050A14" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="10" y="4" width="100" height="18" rx="2" fill="${c2}" stroke="#050A14" stroke-width="3.5"/>
+      <path d="M12 8h96M12 12h96M12 16h96" stroke="rgba(0,0,0,.28)" stroke-width="1.4"/>
+      <rect x="12" y="138" width="96" height="18" rx="2" fill="${c2}" stroke="#050A14" stroke-width="3.5"/>
+      <path d="M14 143h92M14 147h92M14 151h92" stroke="rgba(0,0,0,.28)" stroke-width="1.4"/>
+      <g clip-path="url(#pc${id})"><rect x="0" y="18" width="120" height="124" fill="url(#ph${id})" opacity=".45"/><path d="M-10 70 L130 30 L130 44 L-10 84 Z" fill="#fff" opacity=".22"/></g>
+      <image href="${badge}" x="22" y="30" width="76" height="62" preserveAspectRatio="xMidYMid meet"/>
+      <rect x="20" y="98" width="80" height="26" rx="7" fill="#fff" stroke="#050A14" stroke-width="3"/>
+      <text x="60" y="14.5" text-anchor="middle" font-family="Lilita One,Arial Black,sans-serif" font-size="10" fill="#fff" stroke="#050A14" stroke-width="2.5" paint-order="stroke" letter-spacing="1">FLICKY STICKERS</text><text x="60" y="117" text-anchor="middle" font-family="Lilita One,Arial Black,sans-serif" font-size="15" fill="#14284a">${band}</text>
+    </g></svg>`;
   window.stickerShelves = wide => { if (!on()) return ''; const lg = THEMED_LEAGUES[Math.max(1, selectedLeagueIdx())], miss = window.albumMissing();
-    const art = `<span style="position:relative;display:block;width:100%;height:100%"><img alt="" src="assets/ui/leagues/lg_${Math.max(1, selectedLeagueIdx())}_bg.webp" style="position:absolute;left:16%;top:14%;width:58%;height:70%;object-fit:cover;border:4px solid #fff;border-radius:8px;transform:rotate(-8deg);box-shadow:0 3px 6px rgba(0,0,0,.4)"><img alt="" src="assets/ui/leagues/lg_${Math.max(1, selectedLeagueIdx())}_cup.webp" style="position:absolute;right:8%;bottom:8%;width:44%;transform:rotate(6deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))"></span>`;
-    let h = wide({ attr: ' data-shelf="stkpack"', tint: '#2bb3a0', art, name: 'STICKER PACK', sub: `${PACK.n} stickers · mostly ${lg.name}`, btn: `<i class="hIco hi-gem"></i>${PACK.gems}`, btnAttr: ' data-act="stkpack"' });
-    if (miss > 0 && miss <= 3) h += wide({ attr: ' data-shelf="stkfin"', tint: '#e0a01a', art, name: 'PAGE FINISHER', sub: `A sticker you're missing · ${miss} left on ${lg.name}`, btn: `<i class="hIco hi-gem"></i>${FIN.gems}`, btnAttr: ' data-act="stkfin"' });
+    const li0 = Math.max(1, selectedLeagueIdx()), acc = lg.accentColor || '#2457D6', bd = `assets/ui/badges/lb${li0}.webp`;
+    const wrap = svg => `<span style="display:grid;place-items:center;width:100%;height:100%;padding:8px 14px;box-sizing:border-box;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.22),transparent 65%)">${svg}</span>`;
+    const dk = (h, k) => { const n = parseInt(String(h).replace('#', ''), 16); if (isNaN(n)) return h; const f = c => Math.max(0, Math.round(c * k)); return '#' + [n >> 16 & 255, n >> 8 & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join(''); };
+    const art = wrap(window.stickerPackSVG(acc, dk(acc, .55), '5 STICKERS', bd, 'a'));
+    const artF = wrap(window.stickerPackSVG('#ffd34d', '#b8860b', 'NEW ONE', bd, 'f'));
+    let h = wide({ attr: ' data-shelf="stkpack"', tint: '#2a62d6', art, name: 'STICKER PACK', sub: `${PACK.n} stickers · mostly ${lg.name}`, btn: `<i class="hIco hi-gem"></i>${PACK.gems}`, btnAttr: ' data-act="stkpack"' });
+    if (miss > 0 && miss <= 3) h += wide({ attr: ' data-shelf="stkfin"', tint: '#7b3fe4', art: artF, name: 'PAGE FINISHER', timer: `<b>${miss} TO GO</b> ON YOUR ${String(lg.name).toUpperCase()} PAGE`, mid: '<div class="pfGuar">GUARANTEED NEW STICKER</div>', sub: 'Gold sticker included in the draw', btn: `<i class="hIco hi-gem"></i>${FIN.gems}`, btnAttr: ' data-act="stkfin"' });
     return h; };
   document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-act="stkpack"],[data-act="stkfin"]'); if (!b) return;
     e.stopImmediatePropagation(); e.preventDefault(); const fin = b.dataset.act === 'stkfin', cost = fin ? FIN.gems : PACK.gems;
@@ -1958,3 +1978,10 @@
     return _gr.apply(this, arguments); };
   const _rl = window.rewardLabel; if (typeof _rl === 'function') window.rewardLabel = function (r) { if (r && r.sticker) return 'GOLD STICKER'; return _rl.apply(this, arguments); };
 })();
+
+(function () { const st = document.createElement('style'); st.textContent = `
+  .pfGuar{display:inline-block;margin:2px 0;padding:3px 10px;border-radius:9px;background:linear-gradient(#ffd34d,#f0a21a);border:2px solid #050A14;color:#4a2a0c;font:12px 'Lilita One',sans-serif;letter-spacing:.04em;transform:rotate(-2deg)}
+  #v2pack .v2rays{display:none!important}
+  [data-shelf="stkpack"] .gcArt::before,[data-shelf="stkpack"] .gcArt::after,[data-shelf="stkfin"] .gcArt::before,[data-shelf="stkfin"] .gcArt::after{display:none!important}
+  [data-shelf="stkpack"] .gcArt span,[data-shelf="stkfin"] .gcArt span{padding:4px 10px!important}
+  #v2pack{background:radial-gradient(circle at 50% 38%,#1f3f86,#0a1838 70%)!important}`; document.head.appendChild(st); })();
