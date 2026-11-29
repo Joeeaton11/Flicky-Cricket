@@ -740,7 +740,7 @@
     const dupes = Object.values(a.have).reduce((t, v) => t + Math.max(0, v - 1), 0), missing = pg.filter(s => !a.have[s.id]);
     const o = ov('v2album'), acc = LG[alPage].accentColor || '#2457D6', gemsR = 40 + alPage * 5, canSwap = dupes >= 5 && missing.length && alPage <= hi;
     o.innerHTML = `<div class="bgx"></div>${topBar('ALBUM')}<div class="scr">
-      <div class="alBook" style="--acc:${acc}">
+      <div class="alBook" style="--acc:${acc};--pg:url(assets/ui/leagues/lg_${alPage}_bg.webp)">
         <div class="v2pgnav"><button data-album="prev" ${alPage <= 1 ? 'disabled' : ''}>‹</button><div class="mid"><img class="alBadge" alt="${esc(LG[alPage].name)}" src="assets/ui/badges/lb${alPage}.webp"><small>PAGE ${alPage} / ${LG.length - 1}${alPage > hi ? ' · 🔒 LOCKED' : ''}</small></div><button data-album="next" ${alPage >= LG.length - 1 ? 'disabled' : ''}>›</button></div>
         <div class="v2alb">${pg.map((s, k) => stickerHTML(s, a.have[s.id] || 0, a.have[s.id] && !(a.seen || {})[s.id] ? 'slap' : '', k)).join('')}</div></div>
       <div class="alRew${done && !claimed ? ' ready' : ''}${claimed ? ' got' : ''}"><div class="t"><b>${claimed ? 'PAGE COMPLETE ✓' : 'FINISH THE PAGE'}</b><span class="bar"><i style="width:${have / pg.length * 100}%"></i><em>${have} / ${pg.length}</em></span></div>
@@ -1875,7 +1875,9 @@
 
 // Nov 28 (Joe): Sticker album as a real sticker book
 (function () { const st = document.createElement('style'); st.textContent = `
-  #v2album .alBook{width:100%;box-sizing:border-box;border-radius:18px;border:3px solid #050A14;box-shadow:inset 0 0 0 5px #6b3d1e,inset 0 0 0 7px #3a1f0c,0 6px 0 #050A14,0 10px 20px rgba(0,0,0,.4);background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 74px no-repeat,repeating-linear-gradient(0deg,rgba(90,60,20,.06) 0 2px,transparent 2px 6px),linear-gradient(#eadbb4,#dcc796);padding:12px 14px 16px}
+  #v2album .alBook{width:100%;box-sizing:border-box;border-radius:18px;border:3px solid #050A14;box-shadow:inset 0 0 0 5px #6b3d1e,inset 0 0 0 7px #3a1f0c,0 6px 0 #050A14,0 10px 20px rgba(0,0,0,.4);background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 74px no-repeat,linear-gradient(rgba(240,228,198,.38),rgba(232,216,180,.6)) 0 74px/100% 100% no-repeat,var(--pg) center 74px/cover no-repeat,#e6d6ae;padding:12px 14px 16px}
+  #v2album .stk3.miss{background:rgba(250,244,228,.72)!important;backdrop-filter:blur(2px)}
+  #v2album .stk3.gold.miss{background:radial-gradient(circle,rgba(255,225,120,.55),rgba(250,244,228,.75) 70%)!important}
   #v2album .v2pgnav{margin-bottom:10px}
   #v2album .v2pgnav .mid{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
   #v2album .v2pgnav .mid{min-width:0;flex:1;justify-content:center}
