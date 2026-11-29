@@ -752,6 +752,15 @@
     requestAnimationFrame(() => { try { const bk = o.querySelector('.alBook'), cp = o.querySelector('.alCup'), d = {"1":[233,399],"2":[246,408],"3":[202,426],"4":[171,432],"5":[232,400],"6":[205,399],"7":[175,414],"8":[197,429],"9":[192,415],"10":[280,399],"11":[222,444],"12":[233,405],"13":[211,440],"14":[234,405],"15":[219,399],"16":[287,399],"17":[231,404],"18":[204,417],"19":[195,398],"20":[213,399],"21":[209,415],"22":[229,394],"23":[207,399],"24":[218,411],"25":[203,416],"26":[226,408],"27":[195,402]}[alPage] || [220, 405]; if (!bk || !cp) return; const k = bk.clientWidth / 768; cp.style.width = (d[0] * k) + 'px'; cp.style.top = (74 + d[1] * k) + 'px'; cp.style.transform = 'translate(-50%,-100%)'; } catch (e) {} });
   }
   window.openFlickyAlbum = openAlbum; window.v2AlbumPage = page;
+  // Nov 29 (Joe): stickers you can buy, and a gold sticker on the Pass
+  window.albumGive = function (kind, n) { const a = A(), li = Math.max(1, selectedLeagueIdx());
+    if (kind === 'pack') { const got = dropStickers(n || 5, li, 'shop'); setTimeout(() => showPack(got, 'STICKER PACK'), 200); return `${got.length} STICKERS`; }
+    let want = kind === 'gold' ? page(li).filter(s => s.gold && !a.have[s.id]) : page(li).filter(s => !a.have[s.id]);
+    if (!want.length && kind === 'gold') for (let L = 1; L <= Math.max(1, highestLeagueIdx()) && !want.length; L++) want = page(L).filter(s => s.gold && !a.have[s.id]);
+    if (!want.length) { gems += 50; try { saveEquipmentState(); } catch (e) {} return '50 GEMS (PAGE ALREADY FULL)'; }
+    const s = want[Math.floor(Math.random() * want.length)]; a.have[s.id] = 1; a.fresh = (a.fresh || 0) + 1; save(); trk('album_drop', { n: 1, why: kind });
+    setTimeout(() => showPack([Object.assign({ isNew: true, li: s.li || li }, s)], kind === 'gold' ? 'GOLD STICKER' : 'PAGE FINISHER'), 200); return kind === 'gold' ? 'GOLD STICKER' : 'STICKER'; };
+  window.albumMissing = () => { const a = A(), pg = page(Math.max(1, selectedLeagueIdx())); return pg.filter(s => !a.have[s.id]).length; };
   function albumNav(d) { alPage = Math.max(1, Math.min(LG.length - 1, alPage + (d === 'next' ? 1 : -1))); openAlbum(alPage); }
   function albumSwap(li) { li = +li; const a = A(); const miss = page(li).filter(s => !a.have[s.id]); if (!miss.length) return;
     let need = 5; for (const k of Object.keys(a.have)) { while (a.have[k] > 1 && need > 0) { a.have[k]--; need--; } if (!need) break; }
@@ -1924,3 +1933,28 @@
   #v2album .alSwap .tx{display:flex;flex-direction:column;font-size:15px}#v2album .alSwap small{font-size:11px;letter-spacing:.03em}
   #v2album .alSwap.on{opacity:1;background:linear-gradient(#4b8ef0,#2a62c4);color:#fff}#v2album .alSwap.on .ic{background:#ffd24a;color:#4a2a0c}`;
   document.head.appendChild(st); })();
+
+// Nov 29 (Joe): Shop sticker packs (gems) and a gold sticker reward on the premium Pass
+(function stickerShop() {
+  const PACK = { n: 5, gems: 60 }, FIN = { gems: 120 };
+  const on = () => (typeof career !== 'undefined' && (career.matchesPlayed || 0) >= 10) && typeof window.albumGive === 'function';
+  window.stickerShelves = wide => { if (!on()) return ''; const lg = THEMED_LEAGUES[Math.max(1, selectedLeagueIdx())], miss = window.albumMissing();
+    const art = `<span style="position:relative;display:block;width:100%;height:100%"><img alt="" src="assets/ui/leagues/lg_${Math.max(1, selectedLeagueIdx())}_bg.webp" style="position:absolute;left:16%;top:14%;width:58%;height:70%;object-fit:cover;border:4px solid #fff;border-radius:8px;transform:rotate(-8deg);box-shadow:0 3px 6px rgba(0,0,0,.4)"><img alt="" src="assets/ui/leagues/lg_${Math.max(1, selectedLeagueIdx())}_cup.webp" style="position:absolute;right:8%;bottom:8%;width:44%;transform:rotate(6deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))"></span>`;
+    let h = wide({ attr: ' data-shelf="stkpack"', tint: '#2bb3a0', art, name: 'STICKER PACK', sub: `${PACK.n} stickers · mostly ${lg.name}`, btn: `<i class="hIco hi-gem"></i>${PACK.gems}`, btnAttr: ' data-act="stkpack"' });
+    if (miss > 0 && miss <= 3) h += wide({ attr: ' data-shelf="stkfin"', tint: '#e0a01a', art, name: 'PAGE FINISHER', sub: `A sticker you're missing · ${miss} left on ${lg.name}`, btn: `<i class="hIco hi-gem"></i>${FIN.gems}`, btnAttr: ' data-act="stkfin"' });
+    return h; };
+  document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-act="stkpack"],[data-act="stkfin"]'); if (!b) return;
+    e.stopImmediatePropagation(); e.preventDefault(); const fin = b.dataset.act === 'stkfin', cost = fin ? FIN.gems : PACK.gems;
+    if (gems < cost) { showMessage('Not enough gems!', '#ff6b6b', 1500); return; }
+    const go = () => { gems -= cost; try { saveEquipmentState(); updateMenuHUD(); updateEquipTopBar(); } catch (er) {} const l = window.albumGive(fin ? 'one' : 'pack', PACK.n);
+      try { track('offer_bought', { offer: fin ? 'sticker_finisher' : 'sticker_pack', price: cost, currency: 'gems' }); } catch (er) {} try { openEquipTab('shop'); } catch (er) {} };
+    if (typeof bagConfirm === 'function') bagConfirm(cost, fin ? 'Buy a sticker you\'re missing?' : `Buy ${PACK.n} stickers?`, go); else go(); }, true);
+  // Pass: premium tier 21 is a gold sticker of the page you're on
+  const GT = 21, _pr = window.passReward; if (typeof _pr === 'function') window.passReward = function (tier, premium) {
+    if (premium && tier === GT) return { sticker: 'gold', img: (() => { try { return `assets/ui/leagues/lg_${Math.max(1, selectedLeagueIdx())}_cup.webp`; } catch (e) { return ''; } })(), label: 'GOLD STICKER' };
+    return _pr.apply(this, arguments); };
+  const _gr = window.grantReward; if (typeof _gr === 'function') window.grantReward = function (r) {
+    if (r && r.sticker) { const rest = Object.assign({}, r); delete rest.sticker; delete rest.img; delete rest.label; const l1 = window.albumGive ? window.albumGive('gold') : ''; const l2 = Object.keys(rest).length ? _gr.call(this, rest) : ''; return [l1, l2].filter(Boolean).join(' + '); }
+    return _gr.apply(this, arguments); };
+  const _rl = window.rewardLabel; if (typeof _rl === 'function') window.rewardLabel = function (r) { if (r && r.sticker) return 'GOLD STICKER'; return _rl.apply(this, arguments); };
+})();
