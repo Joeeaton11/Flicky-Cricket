@@ -776,29 +776,41 @@
   }
   // Nov 29 (Joe): Page Finisher / gold sticker reveal — the sticker flies into its spot on a mini album page
   function showFinish(st, title) { const o = ov('v2pack'), a = A(), li = st.li || selectedLeagueIdx(), pg = page(li), slot = pg.findIndex(x => x.id === st.id), acc = LG[li].accentColor || '#2457D6';
-    const have = pg.filter(x => a.have[x.id]).length, left = pg.length - have, done = left === 0;
-    o.innerHTML = `<div class="scr pfScr" style="justify-content:center;--acc:${acc}">
+    const have = pg.filter(x => a.have[x.id]).length, left = pg.length - have, done = left === 0, gemsR = 40 + li * 5;
+    o.innerHTML = `<div class="scr pfScr" style="justify-content:center;--acc:${acc}"><div class="pfGlow"></div>
       <div class="pfTag">${esc(title)}</div><h2 class="pfH">${done ? 'PAGE COMPLETE!' : `${left} TO GO!`}</h2>
       <div class="pfBig">${stickerHTML(st, 1, 'pfFly')}<b class="tagn">NEW!</b></div>
       <div class="pfPage" style="--pg:url(assets/ui/leagues/lg_${li}_bg.webp)"><div class="pfHd"><img alt="" src="assets/ui/badges/lb${li}.webp"></div>
-        <div class="pfGrid">${pg.map((x, k) => k === slot ? `<i class="pfSlot land" style="background-image:url(${x.img || ''})"></i>` : a.have[x.id] ? `<i class="pfSlot got${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : `<i class="pfSlot miss${x.gold ? ' g' : ''}"><em>${k + 1}</em></i>`).join('')}</div></div>
-      <div class="pfBar"><i style="width:${have / pg.length * 100}%"></i><em>${have} / ${pg.length}</em></div>
-      ${done ? `<div class="pfRew"><img alt="" src="${ART.bag('gold')}">+<img alt="" src="${ART.gem || ART.gemS}"><span>${40 + li * 5}</span><b>WAITING IN YOUR ALBUM</b></div>` : ''}
-      <div class="v2row2" style="margin-top:10px"><button class="v2go dim" data-v2back="result">LATER</button><button class="v2go gold" data-album="open">${done ? 'CLAIM REWARD' : 'OPEN ALBUM'}</button></div></div>`;
+        <div class="pfGrid">${pg.map((x, k) => k === slot ? `<i class="pfSlot land${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : a.have[x.id] ? `<i class="pfSlot got${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : `<i class="pfSlot miss${x.gold ? ' g' : ''}"><em>${k + 1}</em></i>`).join('')}</div></div>
+      ${done && !a.claimed[li] ? `<div class="pfRew"><img alt="" src="${ART.bag('gold')}"><span>+</span><img alt="" src="${ART.gem || ART.gemS}"><span>${gemsR}</span></div>
+        <button class="v2go gold pfGo" data-pfclaim="${li}">CLAIM REWARD</button>` : `<button class="v2go gold pfGo" data-album="open">OPEN ALBUM</button>`}
+      <button class="pfLater" data-v2back="result">${done ? 'LATER' : 'BACK TO SHOP'}</button></div>`;
     o.classList.add('show'); snd('sparkle'); }
+  document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-pfclaim]'); if (!b) return; e.stopImmediatePropagation(); tap();
+    const li = +b.dataset.pfclaim, a = A(); if (a.claimed[li]) return; a.claimed[li] = Date.now(); save(); grantReward({ bag: 'gold', gems: 40 + li * 5 }); snd('levelup'); trk('album_page', { page: li, from: 'finisher' });
+    const rw = b.parentElement.querySelector('.pfRew'); if (rw) { rw.classList.add('got'); rw.insertAdjacentHTML('beforeend', '<b class="ok">COLLECTED!</b>'); }
+    b.removeAttribute('data-pfclaim'); b.dataset.album = 'open'; b.textContent = 'OPEN ALBUM'; const l = b.parentElement.querySelector('.pfLater'); if (l) l.textContent = 'DONE'; }, true);
   window.__showFinish = showFinish;
   { const st = document.createElement('style'); st.textContent = `
-  #v2pack .pfScr{gap:8px}
+  #v2pack .pfScr{gap:10px;position:relative}
+  #v2pack .pfGlow{position:absolute;left:50%;top:30%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 70%,transparent),transparent 62%);pointer-events:none;z-index:0}
+  #v2pack .pfScr > *:not(.pfGlow){position:relative;z-index:1}
+  #v2pack .pfGo{width:min(290px,76vw)!important;height:60px!important;min-height:60px;font-size:22px!important;flex:none}
+  #v2pack .pfScr{padding-top:calc(max(var(--insT,0px),6px) + 10px)!important;justify-content:flex-start!important}
+  #v2pack .pfLater{background:none;border:0;color:#9fb3e0;font:15px 'Lilita One',sans-serif;letter-spacing:.06em;padding:6px 14px}
+  #v2pack .pfRew.got img{animation:pfPop .5s cubic-bezier(.2,1.6,.4,1)}
+  #v2pack .pfRew .ok{font-weight:400;color:#7CE07C;margin-left:6px}
+  @keyframes pfPop{50%{transform:scale(1.5)}}
   #v2pack .pfTag{font:15px 'Lilita One';letter-spacing:.1em;color:#ffd24a}
   #v2pack .pfH{margin:0;font-size:40px}
-  #v2pack .pfBig{position:relative;width:44%;max-width:170px}
+  #v2pack .pfBig{position:relative;width:32%;max-width:128px}
   #v2pack .pfBig .stk3{border:6px solid #fff;border-radius:12px;transform:rotate(-4deg);box-shadow:0 10px 18px rgba(0,0,0,.5)}
   #v2pack .pfBig .stk3.gold{border-color:#ffd24a}
   #v2pack .pfBig .tagn{position:absolute;top:-10px;right:-10px;z-index:3;padding:3px 10px;border-radius:10px;background:#e0352b;border:2px solid #050A14;box-shadow:0 2px 0 #050A14;color:#fff;font:14px 'Lilita One';transform:rotate(8deg)}
   #v2pack .pfBig .stk3.k{background-color:color-mix(in srgb,var(--acc) 55%,#fff)!important;background-size:72%!important;background-repeat:no-repeat!important}
   #v2pack .pfFly{animation:pfIn .6s cubic-bezier(.2,1.5,.4,1) both}
   @keyframes pfIn{0%{opacity:0;transform:translateY(-60px) scale(1.4) rotate(14deg)}100%{opacity:1;transform:rotate(-4deg)}}
-  #v2pack .pfPage{width:min(250px,64vw);border-radius:12px;border:3px solid #050A14;box-shadow:inset 0 0 0 3px #6b3d1e,0 5px 0 #050A14;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 34px no-repeat,linear-gradient(rgba(240,228,198,.4),rgba(232,216,180,.62)) 0 34px/100% 100% no-repeat,var(--pg) center 34px/cover no-repeat,#e6d6ae;padding:4px 8px 8px}
+  #v2pack .pfPage{width:min(290px,76vw);border-radius:12px;border:3px solid #050A14;box-shadow:inset 0 0 0 3px #6b3d1e,0 5px 0 #050A14;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 34px no-repeat,linear-gradient(rgba(240,228,198,.4),rgba(232,216,180,.62)) 0 34px/100% 100% no-repeat,var(--pg) center 34px/cover no-repeat,#e6d6ae;padding:4px 8px 8px}
   #v2pack .pfHd{height:30px;display:grid;place-items:center}#v2pack .pfHd img{height:34px;margin-top:-4px}
   #v2pack .pfGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
   #v2pack .pfSlot{aspect-ratio:.75;border-radius:5px;background:center/cover;font-style:normal}
@@ -812,7 +824,7 @@
   #v2pack .pfBar{position:relative;width:min(250px,64vw);height:20px;border-radius:10px;background:#1b2a4d;border:2px solid #050A14;overflow:hidden}
   #v2pack .pfBar i{display:block;height:100%;background:linear-gradient(#ffd34d,#f0a21a)}
   #v2pack .pfBar em{position:absolute;inset:0;text-align:center;font:13px/16px 'Lilita One';font-style:normal;color:#fff;text-shadow:0 1px 0 #050A14}
-  #v2pack .pfRew{display:flex;align-items:center;gap:4px;font:15px 'Lilita One';color:#fff}#v2pack .pfRew img{height:32px}#v2pack .pfRew b{font-weight:400;color:#ffd24a;margin-left:6px;font-size:13px}`;
+  #v2pack .pfRew{display:flex;align-items:center;gap:6px;font:20px 'Lilita One';color:#fff}#v2pack .pfRew img{height:44px}#v2pack .pfRew b{font-weight:400;color:#ffd24a;margin-left:6px;font-size:13px}`;
     document.head.appendChild(st); }
   { const _an = albumNav; window.__albumNav = _an; }
   function albumGift() { const got = dropStickers(3, selectedLeagueIdx(), 'intro'); showPack(got, 'YOUR ALBUM IS OPEN · FREE PACK'); }
