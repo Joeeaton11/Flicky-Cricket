@@ -767,13 +767,28 @@
     if (need) return; const s = miss.find(x => !x.gold) || miss[0]; a.have[s.id] = 1; save(); snd('card'); trk('album_swap', { page: li }); showPack([Object.assign({ isNew: true }, s)], 'SWAPPED IN'); }
   function albumClaim(li) { const a = A(); if (a.claimed[li]) return; a.claimed[li] = Date.now(); save(); const lbl = grantReward({ bag: 'gold', gems: 40 + li * 5 }); snd('levelup'); try { showMessage('PAGE COMPLETE! ' + lbl, '#FFC93A', 2600); } catch (e) {} trk('album_page', { page: li }); openAlbum(li); }
   function showPack(got, title) {
-    if (!got || !got.length) return; const o = ov('v2pack'), a = A();
-    o.innerHTML = `<div class="v2rays"></div><div class="scr" style="justify-content:center"><div class="tag">${esc(title || 'STICKER PACK')}</div><h2>${got.length} STICKER${got.length > 1 ? 'S' : ''}!</h2>
-      <div class="v2fan">${got.map((s, k) => `<div style="position:relative;width:30%">${s.isNew ? '<b class="tagn">NEW!</b>' : '<b class="tagn" style="background:#3b82f6">+1 SWAP</b>'}${stickerHTML(s, 1, 'pop')}</div>`).join('')}</div>
-      <div class="v2pan" style="text-align:center;font-size:15px">${esc(LG[got[0].li || selectedLeagueIdx()].name)} PAGE <b style="font-weight:400;color:#FFC93A">${page(got[0].li || selectedLeagueIdx()).filter(s => a.have[s.id]).length} / ${page(got[0].li || selectedLeagueIdx()).length}</b></div>
-      <div class="v2row2" style="margin-top:10px"><button class="v2go dim" data-v2back="result">LATER</button><button class="v2go gold" data-album="open">OPEN ALBUM</button></div></div>`;
+    if (!got || !got.length) return; const o = ov('v2pack'), a = A(), li = got[0].li || selectedLeagueIdx(), pg = page(li), acc = LG[li].accentColor || '#2457D6';
+    const have = pg.filter(x => a.have[x.id]).length, left = pg.length - have, ids = got.filter(x => (x.li || li) === li).map(x => x.id), nNew = got.filter(x => x.isNew).length;
+    o.innerHTML = `<div class="scr pfScr" style="justify-content:center;--acc:${acc}"><div class="pfGlow"></div>
+      <div class="pfTag">${esc(title || 'STICKER PACK')}</div><h2 class="pfH">${got.length} STICKER${got.length > 1 ? 'S' : ''}!</h2>
+      <div class="pkFan">${got.map((s, k) => `<div class="pkOne" style="--d:${k * .12}s;--r:${(k - (got.length - 1) / 2) * 7}deg">${stickerHTML(s, 1, 'pfFly')}<b class="tagn${s.isNew ? '' : ' sw'}">${s.isNew ? 'NEW!' : 'SWAP'}</b></div>`).join('')}</div>
+      <div class="pfPage" style="--pg:url(assets/ui/leagues/lg_${li}_bg.webp)"><div class="pfHd"><img alt="" src="assets/ui/badges/lb${li}.webp"></div>
+        <div class="pfGrid">${pg.map((x, k) => a.have[x.id] ? `<i class="pfSlot ${ids.includes(x.id) ? 'land' : 'got'}${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : `<i class="pfSlot miss${x.gold ? ' g' : ''}"><em>${k + 1}</em></i>`).join('')}</div></div>
+      <div class="pkLine">${left ? `<b>${left} TO GO</b> ON YOUR ${esc(String(LG[li].name).toUpperCase())} PAGE` : '<b>PAGE COMPLETE!</b> CLAIM IT IN YOUR ALBUM'}${nNew < got.length ? ` · ${got.length - nNew} SWAP${got.length - nNew > 1 ? 'S' : ''}` : ''}</div>
+      <button class="v2go gold pfGo" data-v2back="result">CONTINUE</button><button class="pfLater" data-album="open">VIEW ALBUM ›</button>
+      <button class="pfX" data-v2back="result" aria-label="Close">✕</button></div>`;
     o.classList.add('show'); snd('sparkle');
   }
+  { const st = document.createElement('style'); st.textContent = `
+  #v2pack .pkFan{display:flex;justify-content:center;gap:4px;width:min(320px,86vw);margin-top:14px}
+  #v2pack .pkOne{position:relative;flex:0 1 30%;max-width:104px;transform:rotate(var(--r))}
+  #v2pack .pkOne .stk3{border:5px solid #fff;border-radius:10px;box-shadow:0 8px 14px rgba(0,0,0,.45);animation-delay:var(--d)!important}
+  #v2pack .pkOne .stk3.gold{border-color:#ffd24a}
+  #v2pack .pkOne .stk3.k{background-color:color-mix(in srgb,var(--acc) 55%,#fff)!important;background-size:72%!important;background-repeat:no-repeat!important}
+  #v2pack .pkOne .tagn{position:absolute;top:-8px;left:50%;right:auto;z-index:3;padding:1px 6px;white-space:nowrap;font-size:10px!important;transform:translateX(-50%) rotate(4deg)!important;border-radius:9px;background:#e0352b;border:2px solid #050A14;color:#fff;font:12px 'Lilita One';transform:rotate(8deg)}
+  #v2pack .pkOne .tagn.sw{background:#3b82f6}
+  #v2pack .pkLine{font:14px 'Lilita One',sans-serif;color:#cfe0ff;letter-spacing:.04em;text-align:center}#v2pack .pkLine b{font-weight:400;color:#ffd24a}`;
+    document.head.appendChild(st); }
   // Nov 29 (Joe): Page Finisher / gold sticker reveal — the sticker flies into its spot on a mini album page
   function showFinish(st, title) { const o = ov('v2pack'), a = A(), li = st.li || selectedLeagueIdx(), pg = page(li), slot = pg.findIndex(x => x.id === st.id), acc = LG[li].accentColor || '#2457D6';
     const have = pg.filter(x => a.have[x.id]).length, left = pg.length - have, done = left === 0, gemsR = 40 + li * 5;
