@@ -2780,3 +2780,11 @@
         <div class="hn"><span>${h.wins}<small>WEEKLY WINS</small></span><span>${h.top10}<small>TOP 10s</small></span><span>${h.promos}<small>PROMOTIONS</small></span><span>${aT ? aT.s : '-'}<small>TOURNEY BEST</small></span><span>${aE ? aE.s : '-'}<small>ENDLESS BEST</small></span><span>${h.weeks}<small>WEEKS PLAYED</small></span></div></div>`;
     } catch (e) {} return r; };
 })();
+
+// ── First-time run fixes (Nov 30): Cup / Duels / Weekly tiles stay hidden until those modes unlock (4 matches),
+// so a new player isn't sent to a locked Modes screen.
+(function ftueRail() {
+  const st = document.createElement('style'); st.textContent = `body.noCompete #hv2R{display:none!important}`; document.head.appendChild(st);
+  const upd = () => { try { document.body.classList.toggle('noCompete', !featureOn('compete')); } catch (e) {} };
+  upd(); setInterval(upd, 1500);
+})();
