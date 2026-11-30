@@ -2247,7 +2247,21 @@
   .p3.v4 .p3rib{margin-top:-44px}
   .p3bg{filter:blur(5px) brightness(.62) saturate(1.15)}
   .p3.v4 .p3road{background:repeating-linear-gradient(90deg,rgba(79,154,58,.8) 0 59px,rgba(90,168,67,.8) 59px 118px)}
-  .p3.v4 .evTop + .p3tabs + .p3deal2,.p3.v4 .p3deal2{margin-top:12px}`;
+  .p3.v4 .evTop + .p3tabs + .p3deal2,.p3.v4 .p3deal2{margin-top:12px}
+  .p3.v4 .p3c.pt{bottom:calc(50% + 62px)}.p3.v4 .p3c.ft{top:calc(50% + 70px)}
+  .p3.v4 .p3c.pt .p3card{transform-origin:50% 100%}.p3.v4 .p3c.ft .p3card{transform-origin:50% 0}
+  .p3.v4 .p3c.pt.nx .p3card{animation:p3bU 1.6s ease-in-out infinite}.p3.v4 .p3c.ft.nx .p3card{animation:p3bD 1.6s ease-in-out infinite}
+  @keyframes p3bU{0%,100%{transform:scale(1.06)}50%{transform:scale(1.06) translateY(-4px)}}
+  @keyframes p3bD{0%,100%{transform:scale(1.06)}50%{transform:scale(1.06) translateY(4px)}}
+  .p3.v4 .p3card{height:104px;overflow:visible;justify-content:flex-end}
+  .p3.v4 .p3card .ar{position:absolute;left:0;right:0;top:-34px;height:96px;display:flex;align-items:flex-end;justify-content:center;flex:none}
+  .p3.v4 .p3card .ar img,.p3.v4 .p3card .ar canvas{max-height:92px!important;max-width:100px!important;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+  .p3.v4 .p3card .ar .bIco{width:84px!important;height:84px!important}
+  .p3.v4 .p3card .nm{margin:0 0 16px;position:relative;z-index:2}
+  .p3.v4 .p3claim{top:58%}
+  .p3.v4 .p3tick{z-index:3}
+  .p3.v4 .p3cap{z-index:4}
+  .p3.v4 .p3flag{margin-top:-58px}`;
   document.head.appendChild(st);
 
   const P = () => GAME_CONFIG.season.pass;
@@ -2285,7 +2299,7 @@
         <span class="evTitle">FLICKY PASS<small>⏱ ${days} DAY${days === 1 ? '' : 'S'} LEFT</small></span>
         ${p.premium ? `<button class="p3rb" data-p3pop="perks"><i class="pki">${CAP}</i><b>PERKS</b><u class="on">4/4</u></button>` : ''}<button class="p3rb${t >= c.tiers ? '' : ' lk'}" data-p3pop="bank"><img alt="" src="${REWARD_HEAP_ART.coins_m || REWARD_HEAP_ART.coins_s}"><b>BANK</b>${t >= c.tiers ? `<u>${bankCoins().toLocaleString()}</u>` : `<u>T${c.tiers}</u>`}</button></div>
       ${deal}
-      <div class="p3rw"><div class="p3road"><div class="p3lane" style="width:${laneW}px;--gb:${GB}"><div class="p3strip"><i style="width:${fillW}px"><s></s></i></div>${cols}${t < c.tiers ? `<span class="p3flag" style="left:${fillW}px">${inTier}/${c.xpPerTier} XP</span>` : ''}<div class="p3end" style="left:${X0 + c.tiers * W - 30}px"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"></div></div></div>${canN > 1 ? `<button class="p3caF" data-p3claimall>CLAIM ALL · ${canN}</button>` : ''}</div>
+      <div class="p3rw"><div class="p3road"><div class="p3lane" style="width:${laneW}px;--gb:${GB}"><div class="p3strip"><i style="width:${fillW}px"><s></s></i></div>${cols}${t < c.tiers ? `<span class="p3flag" style="left:${fillW}px">${inTier}/${c.xpPerTier} XP</span>` : ''}<div class="p3end" style="left:${X0 + c.tiers * W - 30}px"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"></div></div></div></div>
       <button class="p3task" data-p3pop="tasks"><span class="hd">PASS TASKS <em>${tDone}/${tasks.length}</em>${tReady ? `<em class="rd">${tReady} READY</em>` : ''}<em class="tm">⏱ ${wkLeft}D</em><span class="ar">›</span></span><span class="dots">${dots}</span></button></div>`;
     const road = sh.querySelector('.p3road');
     const anim = p.xp > seen;
