@@ -2417,7 +2417,7 @@
 // ── Home PASS tile (Nov 30, Joe): 4th tile on the left rail · mini XP bar, green CLAIM tag when rewards are ready
 (function homePassTile() {
   const st = document.createElement('style'); st.textContent = `
-  #hv2L{gap:8px!important;top:calc(var(--hdrTop,6px) + 146px)!important}#hv2R{gap:8px!important;top:calc(var(--hdrTop,6px) + 146px)!important}
+  #hv2L .hv2b.kit{display:none!important}
   .hv2b.pass .ic{background:radial-gradient(circle at 50% 35%,#ffe7a0,#f0a21a 70%)!important;display:grid;place-items:center;overflow:visible}
   .hv2b.pass .ic svg{width:44px;height:31px;margin-top:-6px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
   .hv2b.pass .xb{position:absolute;left:5px;right:5px;bottom:5px;height:7px;border-radius:4px;background:rgba(5,10,20,.65);overflow:hidden}
