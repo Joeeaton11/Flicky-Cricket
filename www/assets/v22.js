@@ -2481,9 +2481,10 @@
   #meRes .cf{position:absolute;left:0;right:0;top:0;height:50%;pointer-events:none;overflow:hidden;z-index:5}
   #meRes .cf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:meCf linear forwards}
   @keyframes meCf{to{top:105%;transform:rotate(540deg) translateX(30px)}}
-  #meRes .bd .av,#mbPop .av{position:relative;flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a5aa8,#1a2a5a);border:2px solid #050A14}
+  #meRes .bd .av,#mbPop .av{position:relative;flex:none;width:30px;height:30px;overflow:visible;clip-path:inset(-14px -4px 0 -4px round 0 0 17px 17px)}
+  #meRes .bd .av:before,#mbPop .av:before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3a5aa8,#1a2a5a);border:2px solid #050A14;box-sizing:border-box}
+  #meRes .bd .av.me:before,#mbPop .av.me:before{background:linear-gradient(#ffd34d,#f0a21a)}
   #meRes .bd .av canvas,#mbPop .av canvas{position:absolute;left:50%;top:-8%;height:400%;width:auto;transform:translateX(-50%)}
-  #meRes .bd .av.me,#mbPop .av.me{background:linear-gradient(#ffd34d,#f0a21a)}
   #meRes .bd div{padding:4px 12px}`;
   document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'meRes'; document.body.appendChild(el);
@@ -2602,13 +2603,14 @@
     if (!list.length) return { html: `<div class="em">No mates on this board yet.<br>Invite a mate and you'll both get a bag.</div>`, n: 0 };
     const meI = all.findIndex(x => x.me), mine2 = meI >= 0 ? all[meI] : null, CROWN = '<svg viewBox="0 0 24 18" width="22" height="17"><path d="M2 15 L3 5 L8 9 L12 2 L16 9 L21 5 L22 15 Z" fill="#FFC93A" stroke="#5a3300" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="2.5" r="1.6" fill="#fff6c8"/></svg>';
     window._mbBoard = title || '';
-    return { html: all.slice(0, 50).map((x, i) => `<div class="${x.me ? 'me' : ''}${i === 0 ? ' top' : ''}"><span>${i === 0 ? CROWN : '#' + (i + 1)}</span><i class="av${x.me ? ' me' : ''}"><canvas data-av="${x.me ? '' : String(x.name).replace(/"/g, '')}" width="10" height="10"></canvas></i><span>${x.flag || (x.me ? curLook().flag || '' : '')} ${x.name}</span><span>${x.s}${x.b ? ` <small>(${x.b})</small>` : ''}</span>${!x.me && mine2 && i < meI ? `<button class="ch" data-mbch="${String(x.name).replace(/"/g, '')}" data-gap="${x.s - mine2.s}">CHALLENGE</button>` : ''}</div>`).join(''), n: list.length, pos: meI + 1 };
+    return { html: all.slice(0, 50).map((x, i) => `<div class="${x.me ? 'me' : ''}${i === 0 ? ' top' : ''}"><span>${i === 0 ? CROWN : '#' + (i + 1)}</span><i class="av${x.me ? ' me' : ''}"><canvas data-av="${x.me ? '' : String(x.name).replace(/"/g, '')}" width="10" height="10"></canvas></i><span>${x.flag || (x.me ? curLook().flag || '' : '')} ${x.name}</span><span>${x.s}${x.b ? ` <small>(${x.b})</small>` : ''}</span>${!x.me && mine2 ? `<button class="ch" data-mbch="${String(x.name).replace(/"/g, '')}" data-gap="${x.s - mine2.s}" data-mine="${mine2.s}">CHALLENGE</button>` : ''}</div>`).join(''), n: list.length, pos: meI + 1 };
   }
   const paintAv = root => { try { root.querySelectorAll('canvas[data-av]').forEach(cv => paintPlayerTo(cv, cv.dataset.av ? rivalLook(cv.dataset.av) : curLook())); } catch (e) {} };
-  const challenge = (name, gap) => { const b = window._mbBoard || 'ENDLESS INNINGS', g = Math.max(0, +gap || 0);
-    const text = g ? `${name}, I'm ${g} run${g === 1 ? '' : 's'} behind you in the ${b} on Flicky Cricket. Watch out 🏏` : `${name}, we're level in the ${b} on Flicky Cricket. Not for long 🏏`;
+  const challenge = function (name, gap) { const b = window._mbBoard || 'ENDLESS INNINGS';
+    const gg = +gap || 0, mine = arguments[2] || 0; let link = ''; try { link = ' ' + Mates.link(); } catch (e) {}
+    const text = (gg > 0 ? `${name}, I'm ${gg} run${gg === 1 ? '' : 's'} behind you in the ${b} on Flicky Cricket. Watch out 🏏` : gg < 0 ? `${name}, I've got ${mine} in the ${b} on Flicky Cricket. You're ${-gg} short. Beat that 🏏` : `${name}, we're level in the ${b} on Flicky Cricket. Not for long 🏏`) + link;
     try { track('mates_challenge', {}); } catch (e) {} (async () => { try { if (navigator.share) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); showMessage('COPIED · SEND IT TO ' + name, '#22c55e', 1800); } catch (e) {} })(); };
-  document.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('[data-mbch]'); if (!c) return; ev.stopPropagation(); challenge(c.dataset.mbch, c.dataset.gap); }, true);
+  document.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('[data-mbch]'); if (!c) return; ev.stopPropagation(); challenge(c.dataset.mbch, c.dataset.gap, c.dataset.mine); }, true);
   window.showMatesBoard = async function (key, title) {
     const e = (SAVE.section('season').boards || {})[key] || {};
     pop.innerHTML = `<div class="c"><button class="x" data-mbx aria-label="Close">✕</button><h3>MATES</h3><p>${title} · this week</p><div class="ls"><div class="em">Loading…</div></div></div>`; pop.classList.add('show');
