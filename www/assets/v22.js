@@ -2219,6 +2219,8 @@
   #p3rv h2{margin:4px 0 0;font-weight:400;font-size:34px;text-shadow:0 3px 0 #050A14;animation:p3rvT .4s ease-out both}
   #p3rv .it{margin:18px 0 6px;height:200px;display:grid;place-items:center;animation:p3rvP .55s cubic-bezier(.2,1.6,.4,1) both,p3rvB 2.2s .6s ease-in-out infinite}
   #p3rv .it img,#p3rv .it canvas{max-height:190px;max-width:240px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5))}#p3rv .it .bIco{width:170px;height:170px}
+  #p3rv .rvPl{display:block;width:220px;height:40px;margin-top:-26px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#5a7ac8,#203c80 60%,#0a1a40);border:3px solid #050A14;box-shadow:0 0 30px rgba(255,214,90,.6),inset 0 4px 0 rgba(255,255,255,.25);animation:p3rvT .4s .1s ease-out both}
+  #p3rv .it{position:relative;z-index:1}
   #p3rv .am{font-size:44px;text-shadow:0 4px 0 #050A14;animation:p3rvT .4s .25s ease-out both}
   #p3rv .go{margin-top:28px;width:220px;height:62px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 5px 0 #050A14;color:#fff;font:24px 'Lilita One'}
   #p3rv .sk{margin-top:12px;background:none;border:0;color:#cfe0ff;font:14px 'Lilita One'}
@@ -2372,7 +2374,7 @@
   let rq = [], ri = 0;
   function showRv() { const r = rq[ri]; if (!r) { rv.classList.remove('show'); if (rvDone) { const d = rvDone; rvDone = null; d(); } return; }
     const big = r.gems || r.coins ? (r.gems ? `${r.gems.toLocaleString()}` : `${r.coins.toLocaleString()}`) : r.boosterCount ? `×${r.boosterCount}` : '';
-    rv.innerHTML = `<div class="bg" style="background-image:url(${rvBg || bgArt()})"></div><div class="gl"></div><div class="in"><small>${rvHead ? rvHead + (rq.length > 1 ? ` · ${ri + 1} OF ${rq.length}` : '') : rq.length > 1 ? `REWARD ${ri + 1} OF ${rq.length}` : 'FLICKY PASS'}</small><h2>${label(r).replace(/^[\d,]+ |^×\d+ /, '')}</h2><div class="it">${art(r)}</div>${big ? `<div class="am">${big}</div>` : ''}
+    rv.innerHTML = `<div class="bg" style="background-image:url(${rvBg || bgArt()})"></div><div class="gl"></div><div class="in"><small>${rvHead ? rvHead + (rq.length > 1 ? ` · ${ri + 1} OF ${rq.length}` : '') : rq.length > 1 ? `REWARD ${ri + 1} OF ${rq.length}` : 'FLICKY PASS'}</small><h2>${label(r).replace(/^[\d,]+ |^×\d+ /, '')}</h2><div class="it">${art(r)}</div><span class="rvPl"></span>${big ? `<div class="am">${big}</div>` : ''}
       <button class="go">${ri < rq.length - 1 ? 'NEXT' : 'CONTINUE'}</button>${rq.length > 2 && ri < rq.length - 1 ? '<button class="sk">Skip all</button>' : ''}</div>`;
     try { rv.querySelectorAll('canvas[data-kitcrop]').forEach(paintKitCrop); } catch (e) {}
     rv.classList.remove('show'); void rv.offsetWidth; rv.classList.add('show'); try { playAchievementChime(); } catch (e) {} }
@@ -2456,7 +2458,7 @@
   #meRes .sc .n{font-size:72px;line-height:.9;text-shadow:0 5px 0 #050A14}
   #meRes .sc .u{font-size:20px;color:#cfe0ff}
   #meRes .sc .nb{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:9px;background:#23912a;border:2px solid #050A14;font-size:13px}
-  #meRes .sc .bs{display:block;margin-top:6px;font-size:13px;color:#9fb3e0}#meRes .sc .nb.at{background:linear-gradient(#ffe08a,#f0a21a);color:#4a2a0c;margin-left:4px}
+  #meRes .sc .bs{display:block;margin-top:6px;font-size:13px;color:#9fb3e0}#meRes .sc .nb.at{background:linear-gradient(#ffe08a,#f0a21a);color:#4a2a0c}
   #meRes .rk{margin-top:6px;text-align:center;font-size:24px}#meRes .rk em{font-style:normal;color:#FFC93A}#meRes .rk small{display:block;font-size:12px;color:#9fb3e0;margin-top:2px}
   #meRes .nx{margin:10px 0 0;padding:9px 12px;border-radius:14px;background:rgba(10,24,52,.85);border:2px solid #050A14}
   #meRes .nx .l{display:flex;align-items:center;gap:8px;font-size:13px}#meRes .nx .l img{height:34px}#meRes .nx .l span{flex:1}#meRes .nx .l b{font-weight:400;color:#FFC93A}
@@ -2519,17 +2521,17 @@
     for (let pos = a; pos < a + 5; pos++) { if (pos === rk.rank) rows.push(`<div class="me${T && pos <= TDIV_UP ? ' zu' : T && pos >= TDIV_DOWN ? ' zd' : ''}"><span>#${pos}</span>${av('', 1)}<span>${curLook().flag || ''} ${curLook().name || 'YOU'} (YOU)</span><span>${rk.best}${rk.balls ? ` <small>(${rk.balls})</small>` : ''}</span></div>`); else { const ix = pos < rk.rank ? pos - 1 : pos - 2; rows.push(`<div class="${T && pos <= TDIV_UP ? 'zu' : T && pos >= TDIV_DOWN ? 'zd' : ''}"><span>#${pos}</span>${av(rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix))}<span>${fl(rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix))} ${rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix)}</span><span>${rv[ix] != null ? rv[ix] : '-'}${rb[ix] ? ` <small>(${rb[ix].b})</small>` : ''}</span></div>`); } }
     // play again cost
     const tk = ticketsToday(), free = tk[mode] < 1, cost = T ? `${(2 * THEMED_LEAGUES[Math.max(1, currentLeagueIdx())].entry).toLocaleString()} <i class="hIco hi-coin"></i>` : `${S.endless.ticketGems} <i class="hIco hi-gem"></i>`;
-    const newBest = sc > prevBest && prevBest > 0;
+    const newBest = sc > prevBest && prevBest > 0, isAT = !!(at && sc > 0 && at.s === sc && (at.b || 0) === (window._meBalls || 0));
     el.innerHTML = `<div class="bg" style="background-image:url(${art})"></div><div class="sh"></div><div class="in">
       <div class="top"><button class="evBack" data-mex aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="rib${T ? '' : ' e'}"><b>${T ? tw.name : 'ENDLESS INNINGS'}</b><span class="prc">${T ? 'WEEKLY TOURNAMENT' : 'ONE WICKET'}${rk.online ? '' : ' · PRACTICE'}</span></div><button class="meSh" data-mesh aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <div class="hero"><span class="spot"></span><span class="plinth"></span><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n" data-to="${sc}">0</div><div class="u">RUNS${window._meBalls ? ` <small>(${window._meBalls} BALLS)</small>` : ''}</div>${newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Best this week: ${rk.best}${rk.balls ? ` (${rk.balls})` : ''}`}</span>${window._meAtNew ? '<span class="nb at">ALL-TIME BEST!</span>' : at ? `<span class="bs">All-time best: ${at.s} (${at.b})</span>` : ''}</div></div>
+      <div class="hero"><span class="spot"></span><span class="plinth"></span><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n" data-to="${sc}">0</div><div class="u">RUNS${window._meBalls ? ` <small>(${window._meBalls} BALLS)</small>` : ''}</div>${isAT ? '<span class="nb at">ALL-TIME BEST!</span>' : newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Best this week: ${rk.best}${rk.balls ? ` (${rk.balls})` : ''}`}</span>${!isAT && at ? `<span class="bs">All-time best: ${at.s} (${at.b})</span>` : ''}</div></div>
       <div class="rk">#<em>${rk.rank}</em> ${T ? `IN ${DV.name} DIVISION` : 'IN YOUR GROUP'}${T ? (() => { const z = tdivZone(rk.rank); return `<span class="zn ${z}">${z === 'up' ? '▲ PROMOTION ZONE' : z === 'down' ? '▼ RELEGATION ZONE' : 'SAFE'}</span>`; })() : ''}<small>${T ? `Ends in ${passDaysLeftWeek()} day${passDaysLeftWeek() === 1 ? '' : 's'}` : 'New ground every Monday'}</small></div>
       ${wonHTML}${nxHTML}<div class="bd">${rows.join('')}</div>
       <div class="bt"><button class="ag${!free && !T ? ' gem' : ''}" data-mea>PLAY AGAIN · ${free ? 'FREE' : cost}</button></div></div>`;
     try { paintPlayerTo(el.querySelector('#meP'), curLook()); } catch (e) {}
     try { el.querySelectorAll('canvas[data-av]').forEach(cv => paintPlayerTo(cv, cv.dataset.av ? rivalLook(cv.dataset.av) : curLook())); } catch (e) {}
-    const big = newBest || window._meAtNew || (!prevBest && sc > 0 && T);
+    const big = newBest || isAT;
     const countUp = () => { const n = el.querySelector('.sc .n'); if (!n) return; const to = +n.dataset.to, t0 = performance.now(), dur = Math.min(1400, 400 + to * 8);
       const st2 = now => { const k = Math.min(1, (now - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); n.textContent = v; if (k < 1) requestAnimationFrame(st2); else { n.classList.add('pop'); if (big) confetti(); } }; requestAnimationFrame(st2); };
     const confetti = () => { const box = document.createElement('div'); box.className = 'cf'; const cols = ['#FFC93A', '#4fd46a', '#5aa8ff', '#ff7ad9', '#fff'];
@@ -2588,12 +2590,12 @@
   #mbPop .ls div{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:15px;border-top:1px solid rgba(255,255,255,.07)}#mbPop .ls div:first-child{border-top:0}
   #mbPop .ls span:first-child{width:28px;color:#9fb3e0}#mbPop .ls div > span:nth-of-type(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mbPop .ls small{font-size:11px;opacity:.7}
   #mbPop .ls div.me{background:linear-gradient(90deg,#FFC93A,#f0a21a);color:#4a2a0c}#mbPop .ls div.me span:first-child{color:#4a2a0c}
-  #mbPop .ls div.top span:first-child{color:#FFC93A}#mbPop .ls span:first-child{display:grid;place-items:center}.ch{flex:none;margin-left:2px;padding:4px 8px;border-radius:8px;border:2px solid #050A14;background:linear-gradient(#5fd35f,#23912a);color:#fff;font:11px 'Lilita One',sans-serif;box-shadow:0 2px 0 #050A14}#mbPop .ls div{padding:6px 10px;gap:8px}
+  #mbPop .ls div.top span:first-child{color:#FFC93A}#mbPop .ls span:first-child{display:grid;place-items:center}.ch{flex:none;margin-left:2px;width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #050A14;background:linear-gradient(#5fd35f,#23912a);color:#fff;font:11px 'Lilita One',sans-serif;box-shadow:0 2px 0 #050A14}#mbPop .ls div{padding:6px 10px;gap:8px}
   #mbPop .em{padding:16px 8px;text-align:center;font-size:14px;color:#cfe0ff}
   #mbPop .g{margin-top:12px;width:100%;height:52px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14;color:#fff;font:18px 'Lilita One'}
   #meRes .tabs{display:flex;gap:6px;margin-top:10px}#meRes .tabs button{flex:1;height:34px;border-radius:10px;border:2px solid #050A14;background:#132a58;color:#9fb3e0;font:14px 'Lilita One'}#meRes .tabs button.on{background:#FFC93A;color:#4a2a0c}
   #meRes .tabs + .bd{margin-top:6px;max-height:212px;overflow:auto}#meRes .bd div span:first-child,#mbPop .ls span:first-child{line-height:1}
-  .duDraw.mb{margin-top:6px}`;
+  .evGoal .duDraw.mb{display:table;margin:6px auto 0}`;
   document.head.appendChild(st);
   const pop = document.createElement('div'); pop.id = 'mbPop'; document.body.appendChild(pop);
   async function rowsFor(key, mine, title) {
@@ -2603,7 +2605,7 @@
     if (!list.length) return { html: `<div class="em">No mates on this board yet.<br>Invite a mate and you'll both get a bag.</div>`, n: 0 };
     const meI = all.findIndex(x => x.me), mine2 = meI >= 0 ? all[meI] : null, CROWN = '<svg viewBox="0 0 24 18" width="22" height="17"><path d="M2 15 L3 5 L8 9 L12 2 L16 9 L21 5 L22 15 Z" fill="#FFC93A" stroke="#5a3300" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="2.5" r="1.6" fill="#fff6c8"/></svg>';
     window._mbBoard = title || '';
-    return { html: all.slice(0, 50).map((x, i) => `<div class="${x.me ? 'me' : ''}${i === 0 ? ' top' : ''}"><span>${i === 0 ? CROWN : '#' + (i + 1)}</span><i class="av${x.me ? ' me' : ''}"><canvas data-av="${x.me ? '' : String(x.name).replace(/"/g, '')}" width="10" height="10"></canvas></i><span>${x.flag || (x.me ? curLook().flag || '' : '')} ${x.name}</span><span>${x.s}${x.b ? ` <small>(${x.b})</small>` : ''}</span>${!x.me && mine2 ? `<button class="ch" data-mbch="${String(x.name).replace(/"/g, '')}" data-gap="${x.s - mine2.s}" data-mine="${mine2.s}">CHALLENGE</button>` : ''}</div>`).join(''), n: list.length, pos: meI + 1 };
+    return { html: all.slice(0, 50).map((x, i) => `<div class="${x.me ? 'me' : ''}${i === 0 ? ' top' : ''}"><span>${i === 0 ? CROWN : '#' + (i + 1)}</span><i class="av${x.me ? ' me' : ''}"><canvas data-av="${x.me ? '' : String(x.name).replace(/"/g, '')}" width="10" height="10"></canvas></i><span>${x.flag || (x.me ? curLook().flag || '' : '')} ${x.name}</span><span>${x.s}${x.b ? ` <small>(${x.b})</small>` : ''}</span>${!x.me && mine2 ? `<button class="ch" data-mbch="${String(x.name).replace(/"/g, '')}" data-gap="${x.s - mine2.s}" data-mine="${mine2.s}" aria-label="Challenge"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 4l9 9M4 4h4M4 4v4M20 4l-9 9M20 4h-4M20 4v4M9 15l-4 4M15 15l4 4M7 13l4 4M17 13l-4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}</div>`).join(''), n: list.length, pos: meI + 1 };
   }
   const paintAv = root => { try { root.querySelectorAll('canvas[data-av]').forEach(cv => paintPlayerTo(cv, cv.dataset.av ? rivalLook(cv.dataset.av) : curLook())); } catch (e) {} };
   const challenge = function (name, gap) { const b = window._mbBoard || 'ENDLESS INNINGS';
