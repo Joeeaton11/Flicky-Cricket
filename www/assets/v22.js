@@ -2060,3 +2060,143 @@
   #v2pack{background:radial-gradient(circle at 50% 38%,#1f3f86,#0a1838 70%)!important}`; document.head.appendChild(st); })();
 
 (function () { const st = document.createElement('style'); st.textContent = `.prT .pa .psStk,.psStk{display:block!important;width:40px!important;height:50px!important;min-width:40px;margin:-4px auto 0;border:4px solid #ffd24a;border-radius:7px;background:color-mix(in srgb,#ffd24a 30%,#fff) center/72% no-repeat;box-shadow:0 0 0 2px #b8860b,0 0 12px rgba(255,200,60,.7);transform:rotate(-5deg)}`; document.head.appendChild(st); })();
+
+// ── FLICKY PASS v3 (Nov 30, Joe): Clash-style sideways road on the outfield. Premium cards on top (gold cap = pass),
+// cricket balls as tiers (gold = passed, red = to come, current circled in red pen), free cards below, red pen ticks on
+// claimed rewards, Claim all, big-moment tiers, a £4.99 = kit + platinum + gems deal strip with the perks, tier-up pop-up.
+(function passV3() {
+  const CAP = `<i class="p3cap"><svg viewBox="0 0 48 34" width="30" height="21"><defs><linearGradient id="p3cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#f0b428"/><stop offset="1" stop-color="#b8780a"/></linearGradient></defs><path d="M6 22 C6 8 16 3 26 3 C37 3 42 11 42 22 Z" fill="url(#p3cg)" stroke="#5a3300" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 22 H46 C46 27 40 30 30 30 H8 C5 30 4 27 4 22 Z" fill="#e0a01a" stroke="#5a3300" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 3 V22" stroke="#b8780a" stroke-width="1.6"/><circle cx="24" cy="4" r="2" fill="#5a3300"/><path d="M24 11 l1.4 3 3.2.4-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.4z" fill="#fff6c8"/></svg></i>`;
+  const BALL = 'assets/ui/comet_ball.webp';
+  const goldBall = () => { try { const e = document.createElement('i'); e.className = 'bIco bo-golden_ball'; document.body.appendChild(e); const u = getComputedStyle(e).backgroundImage; e.remove(); return u && u !== 'none' ? u : ''; } catch (er) { return ''; } };
+  let GB = 'url(assets/inline/d927ecd90898.webp)';
+  const st = document.createElement('style'); st.textContent = `
+  #passPanel.p3{padding:0!important}#passPanel.p3 .sheet{padding:0!important;display:block!important;background:radial-gradient(ellipse 120% 60% at 50% 0%,#14306a,#0a1b3c 55%,#01162C)!important;overflow:hidden!important;height:100%!important;max-height:none!important;border:0!important;border-radius:0!important}
+  .p3{position:relative;height:100%;display:flex;flex-direction:column;font-family:'Lilita One',sans-serif;color:#fff;padding:calc(max(var(--insT,0px),6px) + 14px) 0 calc(env(safe-area-inset-bottom,0px) + 6px);box-sizing:border-box}
+  .p3 .evTop{padding:0 12px;position:relative;display:flex;align-items:center;gap:8px;min-height:44px}.p3 .evTop .evTitle{position:static;flex:1;transform:none;margin:0;font-size:22px;text-align:left}
+  .p3deal{margin:8px 12px 0;border-radius:16px;border:3px solid #FFC93A;background:linear-gradient(#ffe08a,#f0a21a);box-shadow:0 4px 0 #050A14;color:#4a2a0c;padding:6px 10px 6px}
+  .p3deal small{font-size:11px;letter-spacing:.06em;color:#7a3a00}
+  .p3eq{display:flex;align-items:center;gap:6px;margin-top:2px}
+  .p3eq .pr{font-size:24px;background:#23912a;color:#fff;border:2px solid #050A14;border-radius:10px;padding:1px 8px;box-shadow:0 2px 0 #050A14;white-space:nowrap}
+  .p3eq .eq{font-size:22px}
+  .p3eq .it{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10px;min-width:0}.p3eq .it img,.p3eq .it canvas{height:44px;max-width:100%;object-fit:contain}
+  .p3pk{font-size:11px;text-align:center;margin-top:3px}.p3pk b{font-weight:400;color:#4a2a0c}
+  .p3on{margin:8px 12px 0;border-radius:14px;background:rgba(255,201,58,.15);border:2px solid #FFC93A;padding:6px 10px;font-size:13px;color:#ffd24a;text-align:center}.p3on small{display:block;font-size:11px;color:#fff}
+  .p3tier{display:flex;justify-content:space-between;align-items:center;margin:6px 12px;font-size:12px;gap:6px}.p3tier .r{display:flex;gap:6px}.p3tier .p3lab{position:static}.p3tier .tb{background:#FFC93A;color:#4a2a0c;border-radius:9px;padding:2px 8px}.p3tier .mx{color:#cfe0ff;align-self:center}
+  .p3road{position:relative;flex:1;min-height:300px;max-height:480px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-top:3px solid #050A14;border-bottom:3px solid #050A14;background:repeating-linear-gradient(90deg,#4f9a3a 0 48px,#5aa843 48px 96px)}
+  .p3road::-webkit-scrollbar{display:none}
+  .p3lane{position:relative;height:100%;background:linear-gradient(rgba(255,214,90,.22),rgba(255,214,90,0) 42%,rgba(0,0,0,0) 60%,rgba(40,90,200,.22))}
+  .p3strip{position:absolute;left:0;right:0;top:50%;height:50px;margin-top:-25px;background:linear-gradient(#d9bf86,#c8a868);border-top:3px solid #8a6a30;border-bottom:3px solid #8a6a30}
+  .p3strip i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#f2dca2,#e2c684);box-shadow:inset 0 0 12px rgba(255,230,150,.9)}
+  .p3col{position:absolute;top:0;bottom:0;width:96px;margin-left:-48px}
+  .p3c{position:absolute;left:8px;right:8px;display:flex;flex-direction:column;align-items:center}
+  .p3c.pt{bottom:calc(50% + 40px)}.p3c.ft{top:calc(50% + 40px)}
+  .p3c b{font-weight:400;font-size:11px;text-shadow:0 2px 0 #050A14,0 0 3px #050A14;white-space:nowrap;margin-top:3px}
+  .p3card{position:relative;width:80px;height:88px;border-radius:14px;border:3px solid #050A14;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .p3c.pt .p3card{background:linear-gradient(110deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.6) 42%,rgba(255,255,255,0) 54%),linear-gradient(#ffe08a,#e0a01a)}
+  .p3c.ft .p3card{background:linear-gradient(#3a6ad0,#1d3f8a)}
+  .p3card img,.p3card canvas,.p3card .bIco,.p3card i.ico{max-height:58px;max-width:64px;width:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+  .p3card .bIco{width:46px;height:46px}
+  .p3cap{position:absolute;left:50%;bottom:-11px;margin-left:-15px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+  .p3c.got .p3card > :not(.p3tick){opacity:.4;filter:grayscale(.6)}
+  .p3tick{position:absolute;inset:0;display:grid;place-items:center;font:52px 'FlickyHand',cursive;font-weight:700;color:#c0262e;text-shadow:0 1px 0 #fff;pointer-events:none}
+  .p3c.can .p3card{box-shadow:0 0 0 3px #7CE07C,0 0 14px rgba(124,224,124,.8)}
+  .p3cl{margin-top:4px;padding:3px 12px;border-radius:9px;border:2px solid #050A14;background:linear-gradient(#5fd35f,#23912a);color:#fff;font:13px 'Lilita One';box-shadow:0 2px 0 #050A14}
+  .p3c.nx .p3card{transform:scale(1.12);animation:p3b 1.6s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 16px rgba(255,255,255,.7)}
+  @keyframes p3b{50%{transform:scale(1.12) translateY(-4px)}}
+  .p3c.ms .p3card{box-shadow:0 0 0 3px #fff,0 0 16px rgba(255,210,74,.95)}
+  .p3c.ms .p3rib{position:absolute;top:-12px;padding:1px 7px;border-radius:6px;background:#e0352b;border:2px solid #050A14;font-size:9px;white-space:nowrap;z-index:2;transform:rotate(-3deg)}
+  .p3ball{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:url(${BALL}) center/contain no-repeat;display:grid;place-items:center;font-size:15px;color:#fff;text-shadow:0 0 3px #3a0000,0 2px 0 #3a0000;z-index:3;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+  .p3ball.on{background-image:var(--gb);background-size:118%;color:#4a2a0c;text-shadow:0 1px 0 #fff6c0}
+  .p3ball.now{width:50px;height:50px;margin:-25px 0 0 -25px;font-size:18px}
+  .p3ball.now:after{content:'';position:absolute;inset:-7px;border:3px solid #c0262e;border-radius:50% 46% 52% 44%;transform:rotate(-8deg);opacity:.9}
+  .p3lab{position:sticky;left:8px;display:inline-block;z-index:5;font:700 12px "Courier New",monospace;letter-spacing:.12em;padding:3px 10px;border-radius:3px;background:#0f3d24;color:#fff;border:3px solid #5a3a1a;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+  .p3labs{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:6}
+  .p3lab.lp{color:#ffd24a;border-color:#c9921e}
+  .p3rw{position:relative;flex:1;display:flex;min-height:300px;max-height:480px}.p3rw .p3road{flex:1}.p3tools{display:flex;gap:6px}
+  .p3tools button{border:2px solid #050A14;border-radius:10px;box-shadow:0 2px 0 #050A14;font:13px 'Lilita One';padding:4px 9px}
+  .p3ca{background:linear-gradient(#5fd35f,#23912a);color:#fff}.p3all{background:#f3efe2;color:#14284a}
+  .p3end{position:absolute;top:50%;width:62px;height:44px;margin:-22px 0 0 -31px;border-radius:10px;background:#fff;border:2px solid #050A14;display:grid;place-items:center;z-index:4}.p3end img{height:30px}
+  .p3chl{margin:8px 12px 0;height:36px;border-radius:12px;background:#132a58;border:2px solid #050A14;display:flex;align-items:center;padding:0 12px;font:13px 'Lilita One',sans-serif;gap:4px;color:#fff;width:calc(100% - 24px);text-align:left}.p3chl b{font-weight:400;color:#7CE07C}.p3chl span{margin-left:auto;font-size:20px}
+  .p3buy{margin:4px 12px 0;padding-top:16px;position:relative}
+  .p3buy .w{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;background:#e0352b;border:2px solid #050A14;border-radius:9px;padding:1px 10px;font-size:12px;white-space:nowrap}
+  .p3buy button.go{width:100%;height:66px;border-radius:18px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 5px 0 #050A14;color:#fff;font:23px 'Lilita One'}
+  .p3buy button.go small{display:block;font-size:12px;opacity:.9}
+  .p3buy .lk{display:block;margin:8px auto 0;background:none;border:0;color:#ffd24a;font:13px 'Lilita One'}
+  /* tier-up pop-up */
+  #p3tu{position:fixed;inset:0;z-index:9700;display:none;place-items:center;background:rgba(5,10,24,.78);font-family:'Lilita One',sans-serif;color:#fff}
+  #p3tu.show{display:grid}
+  #p3tu .c{width:min(330px,88vw);border-radius:22px;border:4px solid #050A14;background:radial-gradient(circle at 50% 20%,#2b5fb8,#0f2550 70%);box-shadow:0 0 0 3px #FFC93A inset,0 8px 0 #050A14;padding:16px 14px;text-align:center}
+  #p3tu small{font-size:13px;color:#FFC93A;letter-spacing:.1em}#p3tu h2{margin:0;font-weight:400;font-size:44px;color:#FFC93A;text-shadow:0 3px 0 #5a2a00}
+  #p3tu .r{display:flex;gap:10px;justify-content:center;margin:10px 0}
+  #p3tu .t{position:relative;flex:1;height:130px;border-radius:14px;border:3px solid #050A14;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
+  #p3tu .t img,#p3tu .t canvas,#p3tu .t .bIco{max-height:62px;max-width:80px}#p3tu .t .bIco{width:56px;height:56px}#p3tu .t span{font-size:10px;letter-spacing:.08em}
+  #p3tu .t.f{background:linear-gradient(#3a6ad0,#1d3f8a)}#p3tu .t.p{background:linear-gradient(#ffe08a,#e0a01a);color:#4a2a0c}
+  #p3tu .n{font-size:13px;color:#cfe0ff;margin:10px 0}
+  #p3tu .g{width:100%;height:54px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14;color:#fff;font:19px 'Lilita One'}
+  #p3tu .l{margin-top:10px;background:none;border:0;color:#ffd24a;font:13px 'Lilita One'}`;
+  document.head.appendChild(st);
+
+  const P = () => GAME_CONFIG.season.pass;
+  const art = r => { try { if (r.sticker) return `<img alt="" src="${r.img || ''}">`; if (r.cos) return `<canvas class="kitCrop" data-kitcrop="${r.kind === 'trim' ? 'trim' : 'shirt'}" data-shirt="${'pass' + passSeasonKey().replace('-', '')}"></canvas>`; return t3RewardArt(r); } catch (e) { return ''; } };
+  const label = r => r.sticker ? 'GOLD STICKER' : r.cos ? (r.kind === 'trim' ? 'GOLD TRIM' : 'MONTH KIT') : r.bag ? `${bagNm(r.bag)} BAG` : r.gems ? `${r.gems} GEMS` : r.coins ? `${r.coins.toLocaleString()} COINS` : r.booster ? `×${r.boosterCount || 1} ${BOOSTER_INFO[r.booster] ? BOOSTER_INFO[r.booster].short : 'BOOST'}` : '';
+  const matchesTo = () => { const p = passState(), c = P(), t = passTier(); if (t >= c.tiers) return 0; const need = (t + 1) * c.xpPerTier - p.xp; return Math.max(1, Math.round(need / ((c.xp.match + c.xp.win * 0.5) || 20))); };
+  const W = 96, X0 = 56;
+  function card(tier, prem, p, t, nxTier) {
+    const r = passReward(tier, prem), list = prem ? p.claimedPrem : p.claimedFree, got = list.includes(tier), reached = tier <= t;
+    const locked = prem && (!p.premium || (r.plus && !p.plus)), can = reached && !got && !locked, ms = prem && (r.milestone || tier === P().tiers);
+    return `<div class="p3c ${prem ? 'pt' : 'ft'}${got ? ' got' : ''}${can ? ' can' : ''}${ms ? ' ms' : ''}${tier === nxTier && !got ? ' nx' : ''}">${ms ? '<span class="p3rib">BIG MOMENT</span>' : ''}
+      <div class="p3card">${art(r)}${got ? '<i class="p3tick">✓</i>' : ''}${prem && !got && locked ? CAP : ''}</div><b>${label(r)}</b>${can ? `<button class="p3cl" data-pass="${tier}:${prem ? 1 : 0}">CLAIM</button>` : ''}</div>`;
+  }
+  function render() {
+    const sh = document.querySelector('#passPanel .sheet'); if (!sh) return; const pp = document.getElementById('passPanel'); pp.classList.add('fs', 'p3'); pp.classList.remove('ps-road', 'ps-ball', 'ps-book');
+    if (!GB) GB = goldBall();
+    const c = P(), p = passState(), t = passTier(), m = _nowDate().getMonth(), fin = passReward(c.tiers, true), nxTier = Math.min(c.tiers, t + 1);
+    let cols = '', canN = 0, earned = 0;
+    for (let i = 1; i <= c.tiers; i++) { const x = X0 + (i - 1) * W;
+      cols += `<div class="p3col" style="left:${x}px">${card(i, true, p, t, nxTier)}<span class="p3ball${i <= t ? ' on' : ''}${i === nxTier && t < c.tiers ? ' now' : ''}">${i}</span>${card(i, false, p, t, nxTier)}</div>`;
+      if (i <= t) { if (!p.claimedFree.includes(i)) canN++; const pr = passReward(i, true); if (p.premium && !p.claimedPrem.includes(i) && !(pr.plus && !p.plus)) canN++; if (!p.premium && !pr.plus) earned++; } }
+    const laneW = X0 + c.tiers * W + 40, fillW = t >= c.tiers ? laneW : X0 + (t - 1) * W + (p.xp - t * c.xpPerTier) / c.xpPerTier * W + (t ? 0 : -X0 + 10);
+    const deal = p.premium ? `<div class="p3on">${p.plus ? 'PASS+' : 'PREMIUM'} ACTIVE<small>+10% coins · bags 20% faster · +1 free duel a day · +1 bag slot</small></div>`
+      : `<div class="p3deal"><small>PREMIUM · ${PASS_MONTH_NAMES[m]} · ${passDaysLeft()} DAY${passDaysLeft() === 1 ? '' : 'S'} LEFT</small><div class="p3eq"><span class="pr">${storePrice('pass_premium', c.premium)}</span><span class="eq">=</span>
+          <span class="it"><canvas id="p3kit" width="10" height="10"></canvas>${PASS_MONTH_NAMES[m].slice(0, 3)} KIT</span><span class="it"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}">${bagNm(fin.bag)}</span><span class="it"><img alt="" src="${REWARD_HEAP_ART.gems_m || REWARD_HEAP_ART.gems_s}">${c.road.msGems * c.road.milestones.length} GEMS</span></div>
+          <div class="p3pk">+ PERKS: <b>+10% COINS</b> · <b>BAGS 20% FASTER</b> · <b>+1 FREE DUEL</b></div></div>`;
+    const ch = (() => { try { return typeof dailyMissions === 'function' ? dailyMissions() : null; } catch (e) { return null; } })();
+    sh.innerHTML = `<div class="p3"><div class="evTop"><button class="evBack" id="passClose" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="evTitle">FLICKY PASS</span>
+        <span class="lgPill"><i class="hIco hi-coin"></i><span>${career.coins.toLocaleString()}</span></span><span class="lgPill"><i class="hIco hi-gem"></i><span>${gems.toLocaleString()}</span></span></div>
+      ${deal}
+      <div class="p3tier"><span class="p3lab lp">★ PREMIUM</span><span class="p3tools">${canN > 1 ? `<button class="p3ca" data-p3claimall>CLAIM ALL (${canN})</button>` : ''}<button class="p3all" data-p3all>☰ ALL 30</button></span></div>
+      <div class="p3rw"><div class="p3road"><div class="p3lane" style="width:${laneW}px;--gb:${GB}"><div class="p3strip"><i style="width:${Math.max(0, fillW)}px"></i></div>${cols}<div class="p3end" style="left:${X0 + c.tiers * W - 30}px"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"></div></div></div></div>
+      <div class="p3tier"><span class="p3lab lf">FREE</span><span class="r"><span class="tb">TIER ${t} / ${c.tiers}</span><span class="mx">${t >= c.tiers ? 'ROAD COMPLETE!' : `~${matchesTo()} MATCH${matchesTo() === 1 ? '' : 'ES'} TO ${t + 1}`}</span></span></div>
+      <button class="p3chl" data-p3today>MISSIONS EARN PASS XP · <b>+${c.xp.dailyMission} EACH</b><span>›</span></button>
+      ${p.premium ? '' : `<div class="p3buy">${earned ? `<span class="w">${earned} REWARD${earned === 1 ? '' : 'S'} ALREADY EARNED · UNLOCK THEM NOW</span>` : ''}<button class="go" data-buypass="prem">UNLOCK PREMIUM · ${storePrice('pass_premium', c.premium)}</button><button class="lk" data-buypass="plus">or Pass+ · jump 10 tiers + gold trim · ${storePrice('pass_plus', c.plus)} ›</button></div>`}</div>`;
+    const road = sh.querySelector('.p3road');
+    try { const kc = sh.querySelector('#p3kit'); if (kc) paintPlayerTo(kc, Object.assign({}, curLook(), { shirt: 'pass' + passSeasonKey().replace('-', '') })); } catch (e) {}
+    requestAnimationFrame(() => { const x = X0 + (nxTier - 1) * W; road.scrollLeft = window._p3keep != null ? window._p3keep : Math.max(0, x - road.clientWidth * 0.42); window._p3keep = null; });
+    try { updatePassBtn(); } catch (e) {}
+  }
+  window.renderPassV3 = render;
+  const _rp = window.renderPass; window.renderPass = function () { if (window.PASS_V3 === false) return _rp.apply(this, arguments); return render(); };
+  document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('#passPanel.p3 [data-pass]')) { const road = document.querySelector('#passPanel .p3road'); window._p3keep = road ? road.scrollLeft : null; return; }
+    if (t.closest('[data-p3claimall]')) { e.stopImmediatePropagation(); const p = passState(), tt = passTier(), out = [];
+      for (let i = 1; i <= tt; i++) { const a = claimPassTier(i, false); if (a) out.push(a); if (p.premium) { const b = claimPassTier(i, true); if (b) out.push(b); } }
+      try { playUiTap(); hapticBig(); } catch (er) {} if (out.length) showMessage(`+ ${out.length} REWARDS`, '#FFC93A', 2200); const road = document.querySelector('#passPanel .p3road'); window._p3keep = road ? road.scrollLeft : null; render(); return; }
+    if (t.closest('[data-p3all]')) { e.stopImmediatePropagation(); const road = document.querySelector('#passPanel .p3road'); if (road) road.scrollTo({ left: road.scrollLeft < 40 ? road.scrollWidth : 0, behavior: 'smooth' }); return; }
+    if (t.closest('[data-p3today]')) { e.stopImmediatePropagation(); try { document.getElementById('passPanel').classList.remove('show'); openToday(); } catch (er) {} return; }
+  }, true);
+
+  // tier-up pop-up after a match
+  const tu = document.createElement('div'); tu.id = 'p3tu'; document.body.appendChild(tu);
+  let lastTier = null;
+  function showTierUp(tier) { const p = passState(), fr = passReward(tier, false), pr = passReward(tier, true), nx = tier < P().tiers ? passReward(tier + 1, true) : null;
+    tu.innerHTML = `<div class="c"><small>FLICKY PASS</small><h2>TIER ${tier}!</h2><div class="r"><div class="t f">${art(fr)}<b>${label(fr)}</b><span>FREE</span></div><div class="t p">${art(pr)}<b>${label(pr)}</b><span>PREMIUM</span>${p.premium ? '' : CAP}</div></div>
+      ${nx ? `<div class="n">Next: <b>${label(nx)}</b> at tier ${tier + 1} · about ${matchesTo()} matches</div>` : ''}
+      <button class="g" data-p3tuclaim>${p.premium ? 'CLAIM BOTH' : `CLAIM ${label(fr)}`}</button>${p.premium ? '' : '<button class="l" data-p3tuopen>Unlock premium to get both ›</button>'}</div>`;
+    tu.classList.add('show'); try { playAchievementChime(); } catch (e) {}
+    tu.querySelector('[data-p3tuclaim]').onclick = () => { claimPassTier(tier, false); if (p.premium) claimPassTier(tier, true); tu.classList.remove('show'); try { playUiTap(); } catch (e) {} };
+    const o = tu.querySelector('[data-p3tuopen]'); if (o) o.onclick = () => { tu.classList.remove('show'); render(); document.getElementById('passPanel').classList.add('show'); }; }
+  const _add = window.addPassXP; if (typeof _add === 'function') window.addPassXP = function () { const b = passTier(); const r = _add.apply(this, arguments); const a = passTier(); if (a > b) window._p3tierUp = a; return r; };
+  setInterval(() => { try { const tier = window._p3tierUp; if (!tier) return; const ov = document.getElementById('overlay'); if (!ov || ov.classList.contains('hidden') || typeof state !== 'undefined' && state === 'playing') return;
+      if (document.querySelector('#resultScreen.show, #duelRes.show, #netsEnd.show, #ooRes.show, .v2o.show')) return; window._p3tierUp = null; showTierUp(tier); } catch (e) {} }, 1500);
+  window.p3ShowTierUp = showTierUp;
+})();

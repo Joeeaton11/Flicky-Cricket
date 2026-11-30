@@ -6172,7 +6172,7 @@ function openChest(slotIdx) {
     return { rewards };
   } else {
     if (cfg.openTime > 0 && bagUnlockingIdx() !== -1) return { error: 'busy' };
-    chestSlots[slotIdx] = Object.assign({}, chest, { openingStarted: Date.now() - (passPremiumActive() ? cfg.openTime * 100 : 0) });   // Pass: 10% faster
+    chestSlots[slotIdx] = Object.assign({}, chest, { openingStarted: Date.now() - (passPremiumActive() ? cfg.openTime * 200 : 0) });   // Pass: 10% faster
     saveChestSlots();
     planNotifications(true);
     return { started: true };
@@ -6186,12 +6186,12 @@ function bagRunningIdx() { const now = Date.now(); return chestSlots.findIndex(c
 function bagFixQueue() {   // if the running bag was opened early (gems), the queued one starts now instead of waiting
   const q = bagQueuedIdx(); if (q === -1 || bagRunningIdx() !== -1) return;
   const now = Date.now(), fin = Math.max(0, ...chestSlots.filter(c => c && c.openingStarted && c.openingStarted <= now).map(c => c.openingStarted + (CHEST_TYPES[c.type] || {}).openTime * 1000).filter(t => t <= now));
-  chestSlots[q].openingStarted = (fin > 0 && now - fin < 5000 ? fin : now) - (passPremiumActive() ? (CHEST_TYPES[chestSlots[q].type] || {}).openTime * 100 : 0); saveChestSlots(); try { planNotifications(true); } catch (e) {}
+  chestSlots[q].openingStarted = (fin > 0 && now - fin < 5000 ? fin : now) - (passPremiumActive() ? (CHEST_TYPES[chestSlots[q].type] || {}).openTime * 200 : 0); saveChestSlots(); try { planNotifications(true); } catch (e) {}
 }
 function bagQueue(idx) {
   const r = bagRunningIdx(), c = chestSlots[idx]; if (r === -1 || !c) return;
   const cr = chestSlots[r], ct = CHEST_TYPES[c.type] || {};
-  c.openingStarted = cr.openingStarted + (CHEST_TYPES[cr.type] || {}).openTime * 1000 - (passPremiumActive() ? ct.openTime * 100 : 0); c.queued = 1; saveChestSlots();   // Pass: 10% faster, same as START
+  c.openingStarted = cr.openingStarted + (CHEST_TYPES[cr.type] || {}).openTime * 1000 - (passPremiumActive() ? ct.openTime * 200 : 0); c.queued = 1; saveChestSlots();   // Pass: 10% faster, same as START
   try { planNotifications(true); track('bag_queued', { type: c.type }); } catch (e) {}
 }
 function bagUnqueue(idx) { const c = chestSlots[idx]; if (!c) return; c.openingStarted = null; delete c.queued; saveChestSlots(); try { cancelBagReadyNotice(idx); planNotifications(true); } catch (e) {} }
@@ -13585,6 +13585,7 @@ function endGame() {
     }
     if (window.chase && window.chase.boosters && window.chase.boosters.includes('golden_ball')) coinsEarned *= GAME_CONFIG.kit.boosters.golden_ball.effect.coinMult;
     try { const pk = stylePerkCoins(); if (pk && coinsEarned > 0) coinsEarned = Math.round(coinsEarned * (1 + pk / 100)); } catch (e) {}   // Nov 16: STYLE coin bonus
+    try { if (passPremiumActive() && coinsEarned > 0) coinsEarned = Math.round(coinsEarned * 1.1); } catch (e) {}   // Nov 30: Pass perk +10% coins
     trophyState.count = Math.max(0, trophyState.count + trophyDelta);
     trophyState.best = Math.max(trophyState.best || 0, trophyState.count);
     saveTrophies();
@@ -22840,7 +22841,7 @@ function renderPassRoad(sh) {
     <div class="psHowBox">XP: ${P.xp.match} a match · +${P.xp.win} a win · ${P.xp.dailyMission} a daily mission · ${P.xp.weeklyMission} the weekly bag. Ball 6 of every over is a big one: ${R.msGems} gems, then the ${bagNm(fin.bag)} bag at tier ${P.tiers}.</div>
     <div class="prLanes"><span>FREE</span><span class="pr">PREMIUM</span></div>
     <div class="prRoad"><div class="prStrip"></div><div class="prRows">${rows}</div></div>
-    <div class="psCta prCta">${p.premium ? `<div class="psOn">${p.plus ? 'PASS+' : 'PREMIUM'} ACTIVE<small>+1 bag slot · bags open 10% faster${p.plus ? '' : ' · gold trim at tier 15 with Pass+'}</small></div>
+    <div class="psCta prCta">${p.premium ? `<div class="psOn">${p.plus ? 'PASS+' : 'PREMIUM'} ACTIVE<small>+1 bag slot · bags 20% faster · +10% coins · +1 free duel a day${p.plus ? '' : ' · gold trim at tier 15 with Pass+'}</small></div>
         ${p.plus ? '' : `<button class="gcBuy psPlus" data-buypass="plus">PASS+ · +10 TIERS · ${storePrice('pass_plus', P.plus)}</button>`}`
       : `${earned ? `<div class="prLoss"><b>${earned} premium reward${earned === 1 ? ' is' : 's are'} waiting</b>${earnedGems ? ` · incl. <b>${earnedGems} gems</b>` : ''}</div>` : ''}
         <button class="gcBuy psAct" data-buypass="prem"><small>ACTIVATE · WORTH ${worth.toLocaleString()} GEMS</small>FLICKY PASS · ${storePrice('pass_premium', P.premium)}</button>
@@ -22895,11 +22896,11 @@ function renderPass() {
           <span><canvas class="kitCrop k" data-kitcrop="shirt" data-shirt="${'pass' + passSeasonKey().replace('-', '')}"></canvas>This month's kit, yours to keep</span>
           <span><img alt="" src="${REWARD_HEAP_ART.gems_m}">${g} gems across the season</span>
           <span><img alt="" src="${CHEST_IMG_SRC.platinum}">${bags} premium bags · platinum at tier ${P.tiers}</span>
-          <span><img alt="" src="${CHEST_IMG_SRC.bronze}">+1 bag slot · bags open 10% faster</span></div></div>`; })() : ''}
+          <span><img alt="" src="${CHEST_IMG_SRC.bronze}">+1 bag slot · bags 20% faster · +10% coins · +1 free duel a day</span></div></div>`; })() : ''}
     <div class="psHowBox">XP: ${P.xp.match} a match · +${P.xp.win} a win · ${P.xp.dailyMission} a daily mission · ${P.xp.weeklyMission} the weekly bag. ${claimN ? `<b>${claimN} reward${claimN > 1 ? 's' : ''} ready to collect.</b>` : ''}</div>
     <div class="psTrackWrap"><div class="psLabels"><span>FREE</span><span class="pr">PREMIUM</span></div>
       <div class="psTrack"><div class="psCols" style="--cw:${cw}px;--fill:${Math.min(fillPx, P.tiers * cw)}px">${cols.join('')}</div></div></div>
-    <div class="psCta">${p.premium ? `<div class="psOn">${p.plus ? 'PASS+' : 'PREMIUM'} ACTIVE<small>+1 bag slot · bags open 10% faster${p.plus ? '' : ' · gold trim at tier 15 with Pass+'}</small></div>
+    <div class="psCta">${p.premium ? `<div class="psOn">${p.plus ? 'PASS+' : 'PREMIUM'} ACTIVE<small>+1 bag slot · bags 20% faster · +10% coins · +1 free duel a day${p.plus ? '' : ' · gold trim at tier 15 with Pass+'}</small></div>
         ${p.plus ? '' : `<button class="gcBuy psPlus" data-buypass="plus">PASS+ · +10 TIERS · ${storePrice('pass_plus', P.plus)}</button>`}`
       : `<button class="gcBuy psAct" data-buypass="prem"><small>ACTIVATE</small>FLICKY PASS · ${storePrice('pass_premium', P.premium)}${window._psValue && window.PASS_SHOW !== false ? `<span class="val">${window._psValue.g} GEMS + KIT + ${window._psValue.bags} BAGS</span>` : ''}</button>
         <button class="psPlusLink" data-buypass="plus">or PASS+ · jump 10 tiers + gold trim · ${storePrice('pass_plus', P.plus)}</button>`}</div>`;
@@ -22974,7 +22975,7 @@ function duelRank(t) { const R = GAME_CONFIG.season.duel.ranks; let i = 0; R.for
 function duelTables() { const hi = Math.max(1, highestLeagueIdx()), out = []; for (let i = 1; i <= hi; i++) if (THEMED_LEAGUES[i] && THEMED_LEAGUES[i].entry) out.push(i); return out.length ? out : [1]; }
 function duelTable() { const d = duelState(), T = duelTables(); if (!T.includes(d.table) || !duelOpen(d.table)) { const ok = T.filter(x => duelOpen(x) && x <= Math.max(1, currentLeagueIdx())); d.table = ok.length ? ok[ok.length - 1] : T[0]; } return d.table; }
 function duelEntry(li) { return duelFreeLeft() ? 0 : THEMED_LEAGUES[li].entry; }
-function duelFreeLeft() { const d = duelState(); return (d.freeDay === todayKey() ? 0 : GAME_CONFIG.season.duel.freePerDay); }
+function duelFreeLeft() { const d = duelState(), k = todayKey(), cap = GAME_CONFIG.season.duel.freePerDay + (passPremiumActive() ? 1 : 0); if (d.freeDay !== k) return cap; return Math.max(0, cap - (d.freeUsed || 1)); }   // Nov 30: Pass perk +1 free duel
 function duelReq(li) { return Math.max(0, duelTables().indexOf(li)) * GAME_CONFIG.season.duel.tableStep; }   // trophies needed to sit at this table
 function duelOpen(li) { return duelState().trophies >= duelReq(li); }
 function duelTooEasy(li) { return duelState().trophies >= duelReq(li) + GAME_CONFIG.season.duel.tooEasy && duelTables().some(x => x > li && duelOpen(x)); }
@@ -23064,7 +23065,7 @@ function playDuel() {
   const li = duelTable(), entry = duelEntry(li), d = duelState();
   if (!duelOpen(li)) { showMessage(`Needs ${duelReq(li)} duel trophies`, '#ff6b6b', 1600); return; }
   if (career.coins < entry) { showMessage('Not enough coins!', '#ff6b6b', 1500); return; }
-  if (!entry) d.freeDay = todayKey();
+  if (!entry) { const k = todayKey(); d.freeUsed = d.freeDay === k ? (d.freeUsed || 1) + 1 : 1; d.freeDay = k; }
   career.coins -= entry; saveCareerStats();
   d.today++; const rival = BACKEND.duelRival(li, Date.now() + ':' + d.w + d.l + d.d); SAVE.save();
   track('match_start', { mode: 'duel', table: li, entry });
