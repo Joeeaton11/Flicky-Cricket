@@ -2581,8 +2581,8 @@
   };
   // pop-up: you + your mates, best first, ties to fewer balls
   const st = document.createElement('style'); st.textContent = `
-  #mbPop{position:fixed;inset:0;z-index:9700;display:none;place-items:center;background:rgba(5,10,24,.75);font-family:'Lilita One',sans-serif;color:#fff}
-  #mbPop.show{display:grid}
+  #mbPop{position:fixed;inset:0;z-index:9700;display:none;place-items:center;background:rgba(5,10,24,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:'Lilita One',sans-serif;color:#fff}
+  #mbPop.show{display:grid}#mbPop .bgA{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(6px) brightness(.4) saturate(1.1);transform:scale(1.08);z-index:-1}#mbPop{isolation:isolate}
   #mbPop .c{position:relative;width:min(340px,90vw);max-height:78dvh;display:flex;flex-direction:column;border-radius:22px;border:4px solid #050A14;background:radial-gradient(circle at 50% 0%,#2b5fb8,#0f2550 70%);box-shadow:0 0 0 3px #FFC93A inset,0 8px 0 #050A14;padding:16px 14px}
   #mbPop .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:10px;border:2px solid #050A14;background:linear-gradient(#ff6a5a,#d42a1e);color:#fff;font:18px 'Lilita One';box-shadow:0 2px 0 #050A14}
   #mbPop h3{margin:0;text-align:center;font-weight:400;font-size:26px;color:#FFC93A;text-shadow:0 3px 0 #5a2a00}#mbPop p{margin:2px 0 10px;text-align:center;font:700 12px system-ui,sans-serif;color:#cfe0ff}
@@ -2626,7 +2626,8 @@
   document.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('[data-mbch]'); if (!c) return; ev.stopPropagation(); challenge(c.dataset.mbch, c.dataset.gap, c.dataset.mine); }, true);
   window.showMatesBoard = async function (key, title) {
     const e = (SAVE.section('season').boards || {})[key] || {};
-    pop.innerHTML = `<div class="c"><button class="x" data-mbx aria-label="Close">✕</button><h3>MATES</h3><p>${title} · this week<br><span class="hint">Tap <b>CHALLENGE</b> to send a mate your score</span></p><div class="ls"><div class="em">Loading…</div></div></div>`; pop.classList.add('show');
+    let bgu = ''; try { bgu = `assets/ui/leagues/lg_${key[0] === 't' ? leagueOfScene(tourneyWeek(Math.max(1, currentLeagueIdx())).scene) : leagueOfScene(endlessScene())}_tall.webp`; } catch (e) {}
+    pop.innerHTML = `${bgu ? `<div class="bgA" style="background-image:url(${bgu})"></div>` : ''}<div class="c"><button class="x" data-mbx aria-label="Close">✕</button><h3>MATES</h3><p>${title} · this week<br><span class="hint">Tap <b>CHALLENGE</b> to send a mate your score</span></p><div class="ls"><div class="em">Loading…</div></div></div>`; pop.classList.add('show');
     const r = await rowsFor(key, { s: e.best, b: e.balls }, title);
     pop.querySelector('.ls').innerHTML = r.html; paintAv(pop); pop.querySelector('.c').insertAdjacentHTML('beforeend', '<button class="g" data-mbinv>INVITE A MATE<small>YOU BOTH GET A BAG</small></button>');
   };
