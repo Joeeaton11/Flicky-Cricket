@@ -22953,6 +22953,7 @@ function challengeState() { const s = seasonState(); s.challenge = s.challenge |
 function tourneyKey(idx) { return `t:${weekKey()}:b${bandOf(idx)}`; }
 function tourneyStats(idx) { const b = bandOf(idx), mid = b === 1 ? 5 : b === 2 ? 13 : 23; const m = leagueTarget(THEMED_LEAGUES[mid]); return { mean: Math.round(m * 0.95), sd: Math.round(m * 0.28) }; }
 // ---------- Endless Innings: weekly ground, unlimited balls, 1 wicket, one second life ----------
+const ENDLESS_BAGS = { 50: 'bronze', 100: 'silver', 200: 'gold' };   // Nov 30 (Joe): Endless milestones pay a bag, once a season
 function endlessKey() { return `e:${weekKey()}`; }
 function endlessScene() { const sc = allScenesUpTo(27); return sc[Math.floor(_seeded('es' + weekKey())() * sc.length)]; }
 function endlessStats() { return { mean: 38, sd: 22 }; }
@@ -23437,8 +23438,8 @@ function modeEnd() {
   } else if (c.mode === 'endless') {
     BACKEND.submit(c.board, runs); try { FlickyCloud.submit('endless', runs); } catch (e) {} const st = endlessStats(), rk = BACKEND.rank(c.board, st.mean, st.sd);
     const ms = GAME_CONFIG.season.endless.milestones.filter(m => runs >= m), s = seasonState(); s.endlessBadges = s.endlessBadges || {};
-    const fresh = ms.filter(m => !s.endlessBadges[m]); fresh.forEach(m => { s.endlessBadges[m] = Date.now(); }); SAVE.save();
-    title = 'ENDLESS'; line = `${runs} runs · best ${rk.best} · ${rk.online ? '' : 'practice '}rank #${rk.rank} of ${rk.of}`; if (fresh.length) extra = `BADGE: ${fresh.map(m => m + ' RUNS').join(' · ')}`;
+    const fresh = ms.filter(m => !s.endlessBadges[m]); fresh.forEach(m => { s.endlessBadges[m] = Date.now(); try { grantReward({ bag: ENDLESS_BAGS[m] }); } catch (er) {} }); SAVE.save();
+    title = 'ENDLESS'; line = `${runs} runs · best ${rk.best} · ${rk.online ? '' : 'practice '}rank #${rk.rank} of ${rk.of}`; if (fresh.length) extra = `${fresh.map(m => `${m} RUNS: ${bagNm(ENDLESS_BAGS[m])} BAG`).join(' · ')}`;
   }
   track('match_end', { mode: c.mode, runs, won, ballsUsed: c.used || 0 });
   window.chase = null; window._modeScene = null; window._activeLeagueIdx = null; window._modeEndAt = Date.now();
@@ -24190,16 +24191,16 @@ function renderCompeteV2() {
       btn: play('challenge', todo.daily, S.dailyChallenge.extraAttemptGems + '<i class="hIco hi-gem"></i>') }));
     const rk = trk ? trk.rank : 0, tiers = [[50, 'TOP 50%', { bag: 'silver' }, 'SILVER BAG'], [10, 'TOP 10%', { bag: 'gold' }, 'GOLD BAG'], [1, 'TOP 1%', { bag: 'gold' }, '+200 GEMS']];
     const tfill = !rk ? 0 : rk <= 1 ? 100 : rk <= 10 ? 50 + (10 - rk) / 9 * 50 : rk <= 50 ? (50 - rk) / 40 * 50 : 0;
-    posters.push(poster({ sw: '<div class="evSw"><b>TOURNAMENT</b><button data-pjump="endless">ENDLESS ›</button></div>', k: 'tourney', key: 'tourney', noBadge: true, ico: 'tourney', col: '#FFC93A', lg: cur, timer: `ENDS IN <b>${passDaysLeftWeek()} DAYS</b>`, name: 'WEEKLY TOURNAMENT', tag: `${THEMED_LEAGUES[cur].name} · SCORE ATTACK`,
-      goal: trk ? `YOU'RE <em>#${rk}</em> · BEST <em>${trk.best}</em>` : `MOST RUNS OFF <em>${matchBand(cur).balls}</em> BALLS`,
+    posters.push(poster({ k: 'tourney', key: 'tourney', noBadge: true, ico: 'tourney', col: '#FFC93A', lg: cur, timer: `ENDS IN <b>${passDaysLeftWeek()} DAYS</b>`, name: 'WEEKLY TOURNAMENT', tag: `${THEMED_LEAGUES[cur].name} · SCORE ATTACK`,
+      goal: trk && trk.best ? `YOU: <em>${trk.best}</em> RUNS · <em>TOP ${Math.max(1, Math.round(rk / Math.max(1, trk.of || 100) * 100))}%</em><small class="duPot">${rk <= 1 ? 'TOP 1% · HOLD ON TO IT' : `NEXT PRIZE: ${rk <= 10 ? 'TOP 1%' : rk <= 50 ? 'TOP 10%' : 'TOP 50%'}`}</small>` : `MOST RUNS OFF <em>${matchBand(cur).balls}</em> BALLS<small class="duPot">EVERYONE WHO PLAYS GETS A BRONZE BAG</small>`,
       road: track(tiers.map((t, i) => ({ r: t[2], label: t[1], sub: t[3], done: rk && rk <= t[0], next: (!rk && i === 0) || (rk && rk > t[0] && (i === 0 || rk <= tiers[i - 1][0])) })), tfill),
       rules: `${matchBand(cur).balls} balls, 2 wickets, as many runs as you can. Your best score this week counts. Everyone who plays gets a bronze bag.${trk ? boardHtml(trk) : ''}`,
       btn: play('tourney', todo.tourney, (2 * THEMED_LEAGUES[cur].entry).toLocaleString() + '<i class="hIco hi-coin"></i>') }));
     const badges = seasonState().endlessBadges || {}, eb = erk ? erk.best : 0, ms = GAME_CONFIG.season.endless.milestones;
-    posters.push(poster({ sw: '<div class="evSw"><button data-pjump="tourney">‹ TOURNAMENT</button><b>ENDLESS</b></div>', k: 'endless', ico: 'endless', col: '#ff7ad9', lg: leagueOfScene(es), timer: `NEW GROUND IN <b>${passDaysLeftWeek()} DAYS</b>`, name: 'ENDLESS INNINGS', tag: `${sceneName(es)} · ONE WICKET`,
+    posters.push(poster({ k: 'endless', ico: 'endless', col: '#ff7ad9', lg: leagueOfScene(es), timer: `NEW GROUND IN <b>${passDaysLeftWeek()} DAYS</b>`, name: 'ENDLESS INNINGS', tag: `${THEMED_LEAGUES[leagueOfScene(es)].name} · ONE WICKET · NO BALL LIMIT`,
       goal: eb ? `YOUR BEST <em>${eb}</em> RUNS` : `HOW FAR CAN YOU GO?`,
-      road: track(ms.map((m, i) => ({ r: { medal: m }, label: `${m} RUNS`, sub: 'BADGE', done: !!badges[m] || eb >= m, next: eb < m && (i === 0 || eb >= ms[i - 1]) })), Math.min(100, eb / ms[ms.length - 1] * 100)),
-      rules: `Unlimited balls and one wicket, with one second life. Ranked like the tournament.${erk ? boardHtml(erk) : ''}`,
+      road: track(ms.map((m, i) => ({ r: { bag: ENDLESS_BAGS[m] }, label: `${m} RUNS`, sub: `${bagNm(ENDLESS_BAGS[m])} BAG`, done: !!badges[m] || eb >= m, next: eb < m && (i === 0 || eb >= ms[i - 1]) })), Math.min(100, eb / ms[ms.length - 1] * 100)),
+      rules: `Unlimited balls and one wicket, with one second life. Reach ${ms.map(m => `${m} runs for a ${bagNm(ENDLESS_BAGS[m]).toLowerCase()} bag`).join(', ')} (once a season). Ranked like the tournament.${erk ? boardHtml(erk) : ''}`,
       btn: play('endless', todo.endless, S.endless.ticketGems + '<i class="hIco hi-gem"></i>') }));
   }
   if (featureOn('pass')) { const P = GAME_CONFIG.season.pass, t = passTier(), into = passState().xp - t * P.xpPerTier, c = passClaimable(); todo.pass = c > 0;
