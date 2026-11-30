@@ -4679,7 +4679,7 @@ function analyticsPurchase(item, value) { try { const FA = window.Capacitor && w
   const s = SAVE.section('match');
   if (!s.installedAt) s.installedAt = Date.now();
   s.sessions = (s.sessions || 0) + 1; SAVE.save();
-  try { const sh = SAVE.section('shop'); if (!sh.starterUntil && s.sessions >= 2 && (career.matchesPlayed || 0) >= 1) { sh.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; SAVE.save(); } } catch (e) {}   // or from session 2
+  try { const sh = SAVE.section('shop'); if (!sh.starterUntil && s.sessions >= 3 && (career.matchesPlayed || 0) >= 4) { sh.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; SAVE.save(); } } catch (e) {}   // Nov 30 (research: sessions 3-5): from session 3 once they've played 4 matches
   track('session_start', { daysSinceInstall: Math.floor((Date.now() - s.installedAt) / 864e5), payer: (SAVE.data.purchases || []).length > 0, session: s.sessions, migratedKeys: SAVE.data.migratedKeys || 0 });
 })();
 
@@ -21737,7 +21737,7 @@ function buyOffer() {
 function offerTriggers(d) {   // called from endGame
   const s = shopState();
   // UX pass (Oct 30): the first loss is the moment it helps — not straight after the first win
-  if (!d.won && !s.starterUntil && (career.matchesPlayed || 0) >= 1) { s.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; }
+  if (!d.won && !s.starterUntil && (career.matchesPlayed || 0) >= 4 && (SAVE.section('match').sessions || 0) >= 3) { s.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; }
   if (d.newLeague != null && d.newLeague >= 2) { s.leagueUntil = Date.now() + GAME_CONFIG.shop.offers.leagueUnlock.hours * 3600e3; s.leagueIdx = d.newLeague; s.leagueBought = 0; }
   SAVE.save();
 }
@@ -21753,6 +21753,7 @@ function maybeOfferPopup() {
   { const ds = dsActive(); if (ds && !window._dsShownThisSession) { window._dsShownThisSession = true; window._offerShownThisSession = true; setTimeout(() => { if (onHomeOnly()) renderDealStreak(); }, 600); return; } }
   const ov = document.getElementById('overlay'); if (!ov || ov.classList.contains('hidden')) return;
   const o = activeOffer(); if (!o) return;
+  { const sh = shopState(), dk = todayKey(); if (sh.offerDay === dk) return; sh.offerDay = dk; SAVE.save(); }   // Nov 30: at most once a day
   window._offerShownThisSession = true;
   const el = document.getElementById('offerPop');
   renderOfferPop(o); el.dataset.kind = '';
@@ -21984,7 +21985,7 @@ function fmtLeft(ms) { const h = Math.max(0, Math.floor(ms / 3600e3)), m = Math.
   .of2Top small{font-size:12px;letter-spacing:.14em;color:#2a1606;opacity:.85}
   .of2Top b{font-weight:400;font-size:30px;line-height:1.05;text-shadow:0 3px 0 #050A14;letter-spacing:.03em}
   .of2Stage{position:relative;height:clamp(130px,20vh,170px);display:flex;align-items:center;justify-content:center;overflow:hidden;
-    background:radial-gradient(ellipse 55% 70% at 50% 48%,color-mix(in srgb,var(--tc) 55%,#fff),transparent 70%),repeating-conic-gradient(from 0deg at 50% 48%,rgba(255,255,255,.1) 0 8deg,transparent 8deg 16deg),linear-gradient(#24488a,#0E1C38)}
+    background:radial-gradient(ellipse 55% 70% at 50% 48%,color-mix(in srgb,var(--tc) 55%,#fff),transparent 70%),linear-gradient(#24488a,#0E1C38)}
   .of2Stage::before{content:'';position:absolute;left:50%;bottom:22px;width:190px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.85),rgba(255,255,255,.25) 45%,transparent 72%)}
   .of2Stage canvas,.of2Hero{position:relative;width:200px;height:auto;margin-top:-10px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.45));animation:bi2Bob 2.6s ease-in-out infinite}
   .of2Hero{width:130px}
@@ -22436,6 +22437,7 @@ function checkFeatureUnlocks() {
     setTimeout(function show() { const q = window._unlockMsgs || [];
       if (!q.length) { window._unlockMsgBusy = false; return; }
       if (state !== 'menu' || !onHomeOnly()) { window._unlockMsgBusy = false; return; }
+      if (document.querySelector('#dailyPop.show, #offerPop.show, #dsPop.show, #p3tu.show, #p3pop.show, #p3rv.show, #wkRes.show, #mbPop.show, #v2pack.show')) { setTimeout(show, 1200); return; }   // Nov 30: one thing at a time
       showMessage(FEATURE_UNLOCKS[q.shift()].msg, '#FFC93A', 2600); setTimeout(show, 2800); }, 800); }
   const tb = document.getElementById('todayBtn'); if (tb) tb.style.display = featureOn('today') ? '' : 'none';
   try { maybeDailyPop(); } catch (e) {}
@@ -24296,7 +24298,8 @@ function renderCompeteV2() {
   sh.innerHTML = `<div class="evTop"><button class="evBack" id="competeClose" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>EVENTS</b>
       <span class="lgPill"><i class="hIco hi-coin"></i><span>${career.coins.toLocaleString()}</span></span><span class="lgPill"><i class="hIco hi-gem"></i><span>${gems.toLocaleString()}</span></span></div>
     <div class="sh3 bgA evV4">${chips}<div class="evCarousel">${posters.join('') || ''}</div><div class="evPips">${keys.map(() => '<i></i>').join('')}</div>
-    ${on ? '' : `<div class="evLocked">Duels, the Cup & challenges unlock after 4 matches <b>${Math.min(4, career.matchesPlayed || 0)} / 4</b></div>`}${seasonStrip}</div>`;
+    ${on ? '' : (() => { const left = Math.max(1, 4 - (career.matchesPlayed || 0)); const pk = (img, nm, sub) => `<div class="evPeek"><i style="background-image:url(${img})"></i><span><b>${nm}</b><small>${sub}</small></span><em>🔒 ${left} MATCH${left === 1 ? '' : 'ES'}</em></div>`;
+      return `<div class="evLocked">Unlocks after 4 matches <b>${Math.min(4, career.matchesPlayed || 0)} / 4</b></div>${pk('assets/ui/ev_duels.webp', 'DUELS', 'Head to head · win trophies')}${pk('assets/ui/ev_cup.webp', 'FLICKY CUP', '32 players · weekend knockout')}${pk('assets/ui/ev_weekly.webp', 'WEEKLY TOURNAMENT', 'Score attack · win bags')}`; })()}${seasonStrip}</div>`;
   sh.querySelectorAll('canvas[data-lgart]').forEach(cv => paintLeagueStill(cv, +cv.dataset.lgart));
   { const pc = sh.querySelector('#evPassPl'); if (pc) paintPlayerTo(pc, Object.assign({}, curLook(), { shirt: 'pass' + passSeasonKey().replace('-', '') })); }
   const car = sh.querySelector('.evCarousel');

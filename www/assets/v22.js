@@ -2788,3 +2788,16 @@
   const upd = () => { try { document.body.classList.toggle('noCompete', !featureOn('compete')); } catch (e) {} };
   upd(); setInterval(upd, 1500);
 })();
+
+// ── FTUE timing (Nov 30, research-led): locked-mode peek cards on Modes; the "challenge your mates" prompt after a new
+// best sits at the top of the screen so it never covers the result buttons (still once per 20 h).
+(function ftueTiming() {
+  const st = document.createElement('style'); st.textContent = `
+  .evPeek{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px;border-radius:14px;border:2px solid #050A14;background:#132a58;opacity:.75;filter:saturate(.55)}
+  .evPeek i{flex:none;width:74px;height:50px;border-radius:10px;background:center/cover;filter:grayscale(.4) brightness(.8)}
+  .evPeek span{flex:1;display:flex;flex-direction:column;font-family:'Lilita One',sans-serif;color:#fff;font-size:16px;text-align:left}.evPeek small{font:700 11px system-ui,sans-serif;color:#9fb3e0}
+  .evPeek em{font-style:normal;font:12px 'Lilita One',sans-serif;color:#FFC93A;white-space:nowrap}
+  #matesAsk{top:calc(max(var(--insT,0px),6px) + 54px)!important;bottom:auto!important;transform:translate(-50%,-180%)!important}
+  #matesAsk.show{transform:translate(-50%,0)!important}`;
+  document.head.appendChild(st);
+})();
