@@ -2263,7 +2263,19 @@
   .p3.v4 .p3cap{z-index:4}
   .p3.v4 .p3flag{margin-top:-58px}
   .p3.v4 .p3card .ar.bg{top:-50px;height:110px;left:-12px;right:-12px}
-  .p3.v4 .p3card .ar.bg img{max-height:96px!important;max-width:128px!important;width:128px;object-fit:contain}`;
+  .p3.v4 .p3card .ar.bg img{max-height:96px!important;max-width:128px!important;width:128px;object-fit:contain}
+  .p3.v4 .p3c[data-p3rw]{cursor:pointer}
+  .p3.v4 .p3c.ms .p3card{width:112px;margin:0 -3px;border-color:#5a3300;background:linear-gradient(115deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.75) 38%,rgba(255,255,255,0) 50%) 0 0/250% 100%,linear-gradient(#fff1a8,#f5c030 45%,#d48a10)!important;animation:p3shine 2.8s linear infinite;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),inset 0 -14px 0 #b06a08,0 6px 0 #6a3c00,0 8px 0 #050A14,0 0 0 3px #fff3b0,0 0 22px 4px rgba(255,214,90,.85)!important}
+  .p3.v4 .p3c.ms.got .p3card{animation:none}
+  @keyframes p3shine{0%{background-position:150% 0,0 0}100%{background-position:-100% 0,0 0}}
+  .p3pin{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:8;width:64px;height:70px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#fff,#dfe6f2);box-shadow:0 4px 0 #050A14,0 0 14px rgba(255,214,90,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;transition:opacity .2s,transform .2s}
+  .p3pin img{width:56px;height:42px;object-fit:contain}.p3pin b{font:400 10px 'Lilita One',sans-serif;color:#14284a}
+  .p3pin.hid{opacity:0;pointer-events:none;transform:translateY(-50%) scale(.7)}
+  #p3pop .tg{display:inline-block;font-size:12px;border-radius:8px;padding:2px 9px;border:2px solid #050A14;margin-bottom:2px}#p3pop .tg.p{background:#FFC93A;color:#4a2a0c}#p3pop .tg.f{background:#3a6ad0}
+  #p3pop .rwA{height:150px;display:grid;place-items:center;margin:4px 0 8px}#p3pop .rwA img,#p3pop .rwA canvas{max-height:140px;max-width:200px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}#p3pop .rwA .bIco{width:120px;height:120px}
+  #p3pop .rwA.kt{height:200px}#p3pop .rwA.kt canvas{height:190px!important;width:auto!important;max-height:none}
+  #p3pop .fx{display:flex;gap:6px;margin-bottom:10px}#p3pop .fx span{flex:1;border-radius:10px;background:rgba(0,0,0,.3);padding:5px 2px;font-size:15px}#p3pop .fx small{display:block;font-size:10px;color:#9fb3e0}
+  #p3pop .st{margin:2px 0 10px;font-size:13px;color:#cfe0ff}#p3pop .st.ok{color:#7CE07C}#p3pop .st.pr{color:#FFC93A}`;
   document.head.appendChild(st);
 
   const P = () => GAME_CONFIG.season.pass;
@@ -2274,7 +2286,8 @@
   function card(tier, prem, p, t, nxTier) {
     const r = passReward(tier, prem), list = prem ? p.claimedPrem : p.claimedFree, got = list.includes(tier), reached = tier <= t;
     const locked = prem && (!p.premium || (r.plus && !p.plus)), can = reached && !got && !locked;
-    return `<div class="p3c ${prem ? 'pt' : 'ft'}${got ? ' got' : ''}${can ? ' can' : ''}${tier === nxTier && !got ? ' nx' : ''}"${can ? ` data-pass="${tier}:${prem ? 1 : 0}"` : ''}>
+    const ms = prem && (r.milestone || tier === P().tiers);
+    return `<div class="p3c ${prem ? 'pt' : 'ft'}${got ? ' got' : ''}${can ? ' can' : ''}${ms ? ' ms' : ''}${tier === nxTier && !got ? ' nx' : ''}"${can ? ` data-pass="${tier}:${prem ? 1 : 0}"` : ` data-p3rw="${tier}:${prem ? 1 : 0}"`}>
       <div class="p3card"><span class="ar${r.bag ? ' bg' : ''}">${art(r)}</span><b class="nm">${label(r)}</b>${got ? '<i class="p3tick">✓</i>' : ''}${can ? '<i class="p3claim">CLAIM!</i>' : ''}${prem && !got && locked ? CAP : ''}</div></div>`;
   }
   const bankCoins = () => { const c = P(), p = passState(); return Math.min(5000, Math.floor(Math.max(0, p.xp - c.tiers * c.xpPerTier) / 100) * 100) - (p.bankTaken || 0); };
@@ -2301,9 +2314,10 @@
         <span class="evTitle">FLICKY PASS<small>⏱ ${days} DAY${days === 1 ? '' : 'S'} LEFT</small></span>
         ${p.premium ? `<button class="p3rb" data-p3pop="perks"><i class="pki">${CAP}</i><b>PERKS</b><u class="on">4/4</u></button>` : ''}<button class="p3rb${t >= c.tiers ? '' : ' lk'}" data-p3pop="bank"><img alt="" src="${REWARD_HEAP_ART.coins_m || REWARD_HEAP_ART.coins_s}"><b>BANK</b>${t >= c.tiers ? `<u>${bankCoins().toLocaleString()}</u>` : `<u>T${c.tiers}</u>`}</button></div>
       ${deal}
-      <div class="p3rw"><div class="p3road"><div class="p3lane" style="width:${laneW}px;--gb:${GB}"><div class="p3strip"><i style="width:${fillW}px"><s></s></i></div>${cols}${t < c.tiers ? `<span class="p3flag" style="left:${fillW}px">${inTier}/${c.xpPerTier} XP</span>` : ''}<div class="p3end" style="left:${X0 + c.tiers * W - 30}px"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"></div></div></div></div>
+      <div class="p3rw"><div class="p3road"><div class="p3lane" style="width:${laneW}px;--gb:${GB}"><div class="p3strip"><i style="width:${fillW}px"><s></s></i></div>${cols}${t < c.tiers ? `<span class="p3flag" style="left:${fillW}px">${inTier}/${c.xpPerTier} XP</span>` : ''}<div class="p3end" style="left:${X0 + c.tiers * W - 30}px"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"></div></div></div><button class="p3pin" data-p3pin><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"><b>TIER ${c.tiers}</b></button></div>
       <button class="p3task" data-p3pop="tasks"><span class="hd">PASS TASKS <em>${tDone}/${tasks.length}</em>${tReady ? `<em class="rd">${tReady} READY</em>` : ''}<em class="tm">⏱ ${wkLeft}D</em><span class="ar">›</span></span><span class="dots">${dots}</span></button></div>`;
     const road = sh.querySelector('.p3road');
+    const pin = sh.querySelector('.p3pin'); const pinChk = () => { if (pin) pin.classList.toggle('hid', road.scrollLeft + road.clientWidth > laneW - 160); }; road.addEventListener('scroll', pinChk, { passive: true }); setTimeout(pinChk, 60);
     const anim = p.xp > seen;
     requestAnimationFrame(() => { const x = X0 + (nxTier - 1) * W; road.scrollLeft = window._p3keep != null ? window._p3keep : Math.max(0, (anim ? posOf(seen) : x) - W * 1.55); window._p3keep = null;
       if (!anim) { if (p.seenXp !== p.xp) { p.seenXp = p.xp; SAVE.save(); } return; }
@@ -2332,13 +2346,25 @@
         return `<div class="tr${x.claimed ? ' ok' : ''}"><span class="tg">${tag}</span><span class="tt">${d.text}<i><u style="width:${Math.round(Math.min(1, x.p / d.goal) * 100)}%"></u></i><small>${Math.min(x.p, d.goal)}/${d.goal}</small></span>${x.claimed ? '<em>✓</em>' : done ? `<button data-p3mis="${x.id}">+${xp} XP</button>` : `<b>+${xp} XP</b>`}</div>`; }).join('');
         rows = L(ms.weekly, c.xp.weeklyMission, 'WEEK') + L(ms.daily, c.xp.dailyMission, 'TODAY'); } catch (e) {}
       h = `<h3>PASS TASKS</h3><p>Finish tasks to move up the road. Matches earn XP too: +${c.xp.match}, or +${c.xp.match + c.xp.win} for a win.</p><div class="tl">${rows}</div>`; }
+    if (kind === 'rw') { const [tier, pr] = String(arguments[1]).split(':').map(Number), r = passReward(tier, !!pr), cur = passTier(), got = (pr ? p.claimedPrem : p.claimedFree).includes(tier);
+      let body = '';
+      if (r.bag) { const ct = CHEST_TYPES[r.bag]; body = `<div class="fx"><span><small>CARDS</small>${ct.cards.min}–${ct.cards.max}</span><span><small>COINS</small>${ct.coins.min}–${ct.coins.max}</span><span><small>GEMS</small>${ct.gems.min}–${ct.gems.max}</span></div>`; }
+      else if (r.cos) body = `<p>${r.kind === 'trim' ? 'Gold trim for this month\'s kit.' : 'This month\'s Pass kit, only available this season.'}</p>`;
+      else if (r.sticker) body = '<p>A gold sticker for your album.</p>';
+      else if (r.booster) { const bi = BOOSTER_INFO[r.booster]; body = `<p>${bi ? bi.desc : 'A random booster'} · use it before a match.</p>`; }
+      else if (r.gems) body = '<p>Spend gems in the shop on bags, sticker packs and more.</p>';
+      else if (r.coins) body = '<p>Spend coins upgrading your kit.</p>';
+      const st = got ? '<div class="st ok">✓ CLAIMED</div>' : tier > cur ? `<div class="st">REACH TIER ${tier} TO EARN</div>` : pr && !p.premium ? '<div class="st pr">EARNED · UNLOCK PREMIUM TO CLAIM</div>' : '';
+      h = `<div class="tg ${pr ? 'p' : 'f'}">${pr ? '★ PREMIUM' : 'FREE'} · TIER ${tier}</div><h3>${label(r)}</h3><div class="rwA${r.cos ? ' kt' : ''}">${r.cos ? '<canvas id="p3kit2" width="10" height="10"></canvas>' : art(r)}</div>${body}${st}${pr && !p.premium ? `<button class="g" data-p3pop2="buy">UNLOCK PREMIUM · ${storePrice('pass_premium', c.premium)}</button>` : ''}`; }
     pop.innerHTML = `<div class="c k-${kind}"><button class="x" data-p3x aria-label="Close">✕</button>${h}</div>`; pop.classList.add('show');
-    try { const kc = pop.querySelector('#p3kit'); if (kc) paintPlayerTo(kc, Object.assign({}, curLook(), { shirt: 'pass' + passSeasonKey().replace('-', '') })); } catch (e) {}
+    try { ['#p3kit', '#p3kit2'].forEach(q => { const kc = pop.querySelector(q); if (kc) paintPlayerTo(kc, Object.assign({}, curLook(), { shirt: 'pass' + passSeasonKey().replace('-', '') })); }); } catch (e) {}
+    try { pop.querySelectorAll('canvas[data-kitcrop]').forEach(paintKitCrop); } catch (e) {}
     try { playUiTap(); } catch (e) {} }
   window.p3OpenPop = openPop;
   pop.addEventListener('click', e => { const t = e.target;
     if (t === pop || t.closest('[data-p3x]')) { pop.classList.remove('show'); return; }
     if (t.closest('[data-buypass]')) { pop.classList.remove('show'); return; }
+    const p2 = t.closest('[data-p3pop2]'); if (p2) { openPop(p2.dataset.p3pop2); return; }
     const mi = t.closest('[data-p3mis]'); if (mi) { const l = claimMission(mi.dataset.p3mis); if (l) showMessage('+ PASS XP', '#7CE07C', 1600); render(); openPop('tasks'); return; }
     if (t.closest('[data-p3bank]')) { const b = bankCoins(); if (b > 0) { const p = passState(); p.bankTaken = (p.bankTaken || 0) + b; grantReward({ coins: b }); SAVE.save(); showMessage('+ ' + b + ' COINS', '#FFC93A', 2000); } pop.classList.remove('show'); render(); return; } });
   // full-screen reward reveal (soft glow, no rays)
@@ -2367,6 +2393,8 @@
       try { playUiTap(); hapticBig(); } catch (er) {} if (out.length) reveal(out); const road = document.querySelector('#passPanel .p3road'); window._p3keep = road ? road.scrollLeft : null; render(); return; }
     if (t.closest('[data-p3all]')) { e.stopImmediatePropagation(); const road = document.querySelector('#passPanel .p3road'); if (road) road.scrollTo({ left: road.scrollLeft < 40 ? road.scrollWidth : 0, behavior: 'smooth' }); return; }
     const pq = t.closest('#passPanel [data-p3pop]'); if (pq) { e.stopImmediatePropagation(); openPop(pq.dataset.p3pop); return; }
+    const rw = t.closest('#passPanel [data-p3rw]'); if (rw) { e.stopImmediatePropagation(); openPop('rw', rw.dataset.p3rw); return; }
+    if (t.closest('#passPanel [data-p3pin]')) { e.stopImmediatePropagation(); const road = document.querySelector('#passPanel .p3road'); if (road) road.scrollTo({ left: road.scrollWidth, behavior: 'smooth' }); return; }
     if (t.closest('[data-p3today]')) { e.stopImmediatePropagation(); try { document.getElementById('passPanel').classList.remove('show'); openToday(); } catch (er) {} return; }
   }, true);
 
@@ -2384,4 +2412,24 @@
   setInterval(() => { try { const tier = window._p3tierUp; if (!tier) return; const ov = document.getElementById('overlay'); if (!ov || ov.classList.contains('hidden') || typeof state !== 'undefined' && state === 'playing') return;
       if (document.querySelector('#resultScreen.show, #duelRes.show, #netsEnd.show, #ooRes.show, .v2o.show')) return; window._p3tierUp = null; showTierUp(tier); } catch (e) {} }, 1500);
   window.p3ShowTierUp = showTierUp;
+})();
+
+// ── Home PASS tile (Nov 30, Joe): 4th tile on the left rail · mini XP bar, green CLAIM tag when rewards are ready
+(function homePassTile() {
+  const st = document.createElement('style'); st.textContent = `
+  #hv2L{gap:8px!important;top:calc(var(--hdrTop,6px) + 146px)!important}#hv2R{gap:8px!important;top:calc(var(--hdrTop,6px) + 146px)!important}
+  .hv2b.pass .ic{background:radial-gradient(circle at 50% 35%,#ffe7a0,#f0a21a 70%)!important;display:grid;place-items:center;overflow:visible}
+  .hv2b.pass .ic svg{width:44px;height:31px;margin-top:-6px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+  .hv2b.pass .xb{position:absolute;left:5px;right:5px;bottom:5px;height:7px;border-radius:4px;background:rgba(5,10,20,.65);overflow:hidden}
+  .hv2b.pass .xb i{display:block;height:100%;background:linear-gradient(#9cf06a,#2f9a26)}`;
+  document.head.appendChild(st);
+  const CAPS = '<svg viewBox="0 0 48 34"><path d="M6 22 C6 8 16 3 26 3 C37 3 42 11 42 22 Z" fill="#ffd75a" stroke="#5a3300" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 22 H46 C46 27 40 30 30 30 H8 C5 30 4 27 4 22 Z" fill="#e0a01a" stroke="#5a3300" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 11 l1.4 3 3.2.4-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.4z" fill="#fff6c8"/></svg>';
+  function add() { const L = document.getElementById('hv2L'); if (!L) return setTimeout(add, 500); if (L.querySelector('.pass')) return;
+    const b = document.createElement('button'); b.className = 'hv2b pass'; b.innerHTML = `<span class="ic">${CAPS}<span class="xb"><i></i></span><span class="tg"></span></span>PASS`; L.appendChild(b);
+    b.addEventListener('click', () => { try { hapticTap(); } catch (e) {} try { renderPass(); document.getElementById('passPanel').classList.add('show'); } catch (e) {} });
+    const upd = () => { try { if (typeof featureOn === 'function' && !featureOn('pass')) { b.style.display = 'none'; return; } b.style.display = '';
+      const c = GAME_CONFIG.season.pass, p = passState(), t = passTier(), f = t >= c.tiers ? 1 : (p.xp - t * c.xpPerTier) / c.xpPerTier, n = passClaimable();
+      b.querySelector('.xb i').style.width = Math.round(f * 100) + '%'; const tg = b.querySelector('.tg'); tg.textContent = n ? 'CLAIM' : 'T' + t; tg.classList.toggle('g', !!n); } catch (e) {} };
+    upd(); setInterval(upd, 2000); }
+  add();
 })();
