@@ -22932,7 +22932,7 @@ const BACKEND = {
     if (score > e.best || (score === e.best && balls && (!e.balls || balls < e.balls))) { e.best = score; e.balls = balls; } SAVE.save(); return e; },
   // Nov 30 (Joe): ties on runs go to whoever faced fewer balls. Practice rivals get a seeded balls-faced figure to match.
   rivalsB(key, mean, sd) { const sc = this.rivals(key, mean, sd), r = _seeded('rb' + key), T = key[0] === 't';
-    let mx = 18; try { if (T) { const bd = +key.split(':b')[1]; mx = matchBand(bd === 1 ? 5 : bd === 2 ? 13 : 23).balls; } } catch (e) {}
+    let mx = 18; try { if (T) { if (key.includes(':d')) mx = matchBand(Math.max(1, currentLeagueIdx())).balls; else { const bd = +key.split(':b')[1]; mx = matchBand(bd === 1 ? 5 : bd === 2 ? 13 : 23).balls; } } } catch (e) {}
     return sc.map(s => ({ s, b: T ? (r() < 0.65 ? mx : Math.max(6, Math.round(mx * (0.55 + r() * 0.4)))) : Math.max(1, Math.round(s / (0.9 + r() * 0.9))) })).sort((x, y) => y.s - x.s || x.b - y.b); },
   rank(key, mean, sd) { const e = (SAVE.section('season').boards || {})[key]; if (!e) return null; const rb = this.rivalsB(key, mean, sd), mb = e.balls || 0; const above = rb.filter(x => x.s > e.best || (x.s === e.best && mb && x.b < mb)).length; return { rank: above + 1, of: 100, pct: (above + 1) / 100, best: e.best, balls: mb, top: rb.slice(0, 5).map(x => x.s), topB: rb.slice(0, 5).map(x => x.b) }; },
 };
@@ -22955,8 +22955,23 @@ function dailyChallengeDef() {
 }
 function challengeState() { const s = seasonState(); s.challenge = s.challenge || { streak: 0, lastWin: null, bestToday: 0, day: null }; if (s.challenge.day !== todayKey()) { s.challenge.day = todayKey(); s.challenge.bestToday = 0; } return s.challenge; }
 // ---------- weekly tournament (score attack: as many runs as you can off your band's balls, 2 wickets) ----------
-function tourneyKey(idx) { return `t:${weekKey()}:b${bandOf(idx)}`; }
-function tourneyStats(idx) { const b = bandOf(idx), mid = b === 1 ? 5 : b === 2 ? 13 : 23; const m = leagueTarget(THEMED_LEAGUES[mid]); return { mean: Math.round(m * 0.95), sd: Math.round(m * 0.28) }; }
+// Nov 30 (Joe): Weekly Tournament divisions with promotion and relegation. Groups of 100; top 10 go up, bottom 10 go down.
+// No relegation from Club, and none in your first week after going up. Not playing counts as finishing at the bottom.
+const TDIVS = [
+  { name: 'CLUB', mid: 3, rew: { top1: { bag: 'gold', gems: 100 }, top10: { bag: 'silver' }, top50: { bag: 'bronze' }, all: { bag: 'wooden' } } },
+  { name: 'COUNTY', mid: 8, rew: { top1: { bag: 'gold', gems: 150 }, top10: { bag: 'gold' }, top50: { bag: 'silver' }, all: { bag: 'bronze' } } },
+  { name: 'STATE', mid: 13, rew: { top1: { bag: 'platinum', gems: 150 }, top10: { bag: 'gold' }, top50: { bag: 'silver' }, all: { bag: 'bronze' } } },
+  { name: 'INTERNATIONAL', mid: 18, rew: { top1: { bag: 'platinum', gems: 200 }, top10: { bag: 'gold', gems: 50 }, top50: { bag: 'gold' }, all: { bag: 'silver' } } },
+  { name: 'LEGENDS', mid: 24, rew: { top1: { bag: 'platinum', gems: 300 }, top10: { bag: 'platinum' }, top50: { bag: 'gold' }, all: { bag: 'silver' } } },
+];
+const TDIV_UP = 10, TDIV_DOWN = 91;
+function tdivState() { const d = SAVE.section('tdiv'); if (d.d == null) { let b = 1; try { b = bandOf(Math.max(1, currentLeagueIdx())); } catch (e) {} d.d = Math.max(0, Math.min(2, b - 1)); d.wk = weekKey(); } return d; }
+function tdiv() { return TDIVS[tdivState().d]; }
+function tdivZone(rank) { const d = tdivState(); return rank <= TDIV_UP && d.d < TDIVS.length - 1 ? 'up' : rank >= TDIV_DOWN && d.d > 0 && d.protWk !== weekKey() ? 'down' : 'safe'; }
+function tourneyKey(idx) { return `t:${weekKey()}:d${tdivState().d}`; }
+function tourneyStatsDiv(dv) { const m = leagueTarget(THEMED_LEAGUES[TDIVS[dv].mid]); return { mean: Math.round(m * 0.95), sd: Math.round(m * 0.28) }; }
+function tourneyStats(idx) { return tourneyStatsDiv(tdivState().d); }
+function boardStats(key) { if (key[0] !== 't') return endlessStats(); if (key.includes(':d')) return tourneyStatsDiv(+key.split(':d')[1]); const b = +key.split(':b')[1]; const m = leagueTarget(THEMED_LEAGUES[b === 1 ? 5 : b === 2 ? 13 : 23]); return { mean: Math.round(m * 0.95), sd: Math.round(m * 0.28) }; }
 // ---------- Endless Innings: weekly ground, unlimited balls, 1 wicket, one second life ----------
 // Nov 30 (Joe): each week's tournament has its own name and ground; same name for everyone, ground picked from grounds you've reached
 const TOURNEY_NAMES = ['FLOODLIGHT SHIELD', 'MONSOON CLASSIC', 'GOLDEN BAT TROPHY', 'SUPER SIX SHOWDOWN', 'BOUNDARY BASH', 'TWILIGHT TROPHY', 'BIG HIT CLASSIC', 'SUMMER SLAM', 'SKYSCRAPER SERIES', 'CENTURY CUP'];
@@ -23472,11 +23487,17 @@ function payWeeklyBoards() {
   const s = seasonState(), wk = weekKey(), out = [];
   for (const key of Object.keys(s.boards)) {
     const e = s.boards[key]; if (e.paid || key.split(':')[1] === wk) continue;
-    let st; if (key[0] === 't') { const b = +key.split(':b')[1]; st = tourneyStats(b === 1 ? 5 : b === 2 ? 13 : 23); } else st = endlessStats();
-    const rk = BACKEND.rank(key, st.mean, st.sd), R = GAME_CONFIG.season.tournament.rewards;
+    const st = boardStats(key);
+    const rk = BACKEND.rank(key, st.mean, st.sd), R = key.includes(':d') ? TDIVS[+key.split(':d')[1]].rew : GAME_CONFIG.season.tournament.rewards;
     const rew = rk.pct <= 0.01 ? R.top1 : rk.pct <= 0.10 ? R.top10 : rk.pct <= 0.50 ? R.top50 : R.all;
     e.paid = Date.now(); out.push(`${key[0] === 't' ? 'TOURNAMENT' : 'ENDLESS'} #${rk.rank}: ${grantReward(rew)}`);
   }
+  // promotion / relegation for the week just gone
+  try { const d = tdivState(); if (d.wk && d.wk !== wk) { const key = `t:${d.wk}:d${d.d}`, e = s.boards[key]; let move = 0;
+      if (e && e.best) { const st = boardStats(key), rk = BACKEND.rank(key, st.mean, st.sd); if (rk.rank <= TDIV_UP && d.d < TDIVS.length - 1) move = 1; else if (rk.rank >= TDIV_DOWN && d.d > 0 && d.protWk !== d.wk) move = -1; }
+      else if (d.d > 0 && d.protWk !== d.wk) move = -1;
+      if (move) { d.d += move; if (move > 0) d.protWk = wk; window._tdivMove = { move, name: TDIVS[d.d].name }; out.push(move > 0 ? `PROMOTED TO ${TDIVS[d.d].name} DIVISION!` : `DOWN TO ${TDIVS[d.d].name} DIVISION`); }
+      d.wk = wk; } else if (!d.wk) d.wk = wk; } catch (e) {}
   SAVE.save();
   if (out.length) setTimeout(() => showMessage('LAST WEEK · ' + out.join(' · '), '#FFC93A', 4200), 1200);
   return out;
@@ -24198,13 +24219,13 @@ function renderCompeteV2() {
       road: track([1, 2, 3].map(n => ({ r: n === 3 ? { bag: 'silver' } : { medal: 'win' }, label: `DAY ${n}`, sub: n === 3 ? 'SILVER BAG' : 'WIN', done: n <= st, next: n === st + 1 })), st / 2 * 100),
       rules: `${d.wickets} wickets. Win today's chase three days in a row for a silver bag; miss a day and the streak starts again.${ch.bestToday ? ` Your best today: ${ch.bestToday}.` : ''}`,
       btn: play('challenge', todo.daily, S.dailyChallenge.extraAttemptGems + '<i class="hIco hi-gem"></i>') }));
-    const rk = trk ? Math.max(1, Math.ceil((trk.pct != null ? trk.pct : trk.rank / 100) * 100)) : 0, tiers = [[50, 'TOP 50%', { bag: 'silver' }, 'SILVER BAG'], [10, 'TOP 10%', { bag: 'gold' }, 'GOLD BAG'], [1, 'TOP 1%', { bag: 'gold' }, '+200 GEMS']];
+    const rk = trk ? Math.max(1, Math.ceil((trk.pct != null ? trk.pct : trk.rank / 100) * 100)) : 0, DV = tdiv(), rwL = r => `${bagNm(r.bag)} BAG${r.gems ? ` +${r.gems}` : ''}`, tiers = [[50, 'TOP 50', DV.rew.top50, rwL(DV.rew.top50)], [10, 'TOP 10', DV.rew.top10, rwL(DV.rew.top10)], [1, 'WINNER', DV.rew.top1, rwL(DV.rew.top1)]];
     const tfill = !rk ? 0 : rk <= 1 ? 100 : rk <= 10 ? 50 + (10 - rk) / 9 * 50 : rk <= 50 ? (50 - rk) / 40 * 50 : 0;
     const tw = tourneyWeek(cur), atT = allTimeBest('tourney'), atE = allTimeBest('endless');
-    posters.push(poster({ k: 'tourney', ico: 'tourney', col: '#FFC93A', lg: leagueOfScene(tw.scene), timer: `ENDS IN <b>${passDaysLeftWeek()} DAYS</b>`, name: tw.name, tag: `WEEKLY TOURNAMENT · SCORE ATTACK`,
-      goal: (trk && trk.best ? `YOU: <em>${trk.best}</em> RUNS · <em>#${trk.rank}</em> IN YOUR GROUP<small class="duPot">${rk <= 1 ? 'TOP 1% · HOLD ON TO IT' : `NEXT PRIZE: ${rk <= 10 ? 'TOP 1%' : rk <= 50 ? 'TOP 10%' : 'TOP 50%'}`}</small>` : `MOST RUNS OFF <em>${matchBand(cur).balls}</em> BALLS<small class="duPot">EVERYONE WHO PLAYS GETS A BRONZE BAG</small>`) + (atT ? `<small class="duPot atb">ALL-TIME BEST ${atT.s} (${atT.b})</small>` : ''),
+    posters.push(poster({ k: 'tourney', ico: 'tourney', col: '#FFC93A', lg: leagueOfScene(tw.scene), timer: `ENDS IN <b>${passDaysLeftWeek()} DAYS</b>`, name: tw.name, tag: `${DV.name} DIVISION · WEEKLY TOURNAMENT`,
+      goal: (trk && trk.best ? `YOU: <em>${trk.best}</em> RUNS · <em>#${trk.rank}</em> OF 100<small class="duPot tz ${tdivZone(trk.rank)}">${tdivZone(trk.rank) === 'up' ? `▲ PROMOTION ZONE · ${TDIVS[tdivState().d + 1].name} NEXT WEEK` : tdivZone(trk.rank) === 'down' ? '▼ RELEGATION ZONE · PLAY AGAIN TO CLIMB' : `SAFE · TOP ${TDIV_UP} GO UP`}</small>` : `MOST RUNS OFF <em>${matchBand(cur).balls}</em> BALLS<small class="duPot">TOP ${TDIV_UP} GO UP · EVERYONE WHO PLAYS GETS A ${bagNm(DV.rew.all.bag)} BAG</small>`) + (atT ? `<small class="duPot atb">ALL-TIME BEST ${atT.s} (${atT.b})</small>` : ''),
       road: track(tiers.map((t, i) => ({ r: t[2], label: t[1], sub: t[3], done: rk && rk <= t[0], next: (!rk && i === 0) || (rk && rk > t[0] && (i === 0 || rk <= tiers[i - 1][0])) })), tfill),
-      rules: `${matchBand(cur).balls} balls, 2 wickets, as many runs as you can. Your best score this week counts. Everyone who plays gets a bronze bag.${trk ? boardHtml(trk) : ''}`,
+      rules: `${matchBand(cur).balls} balls, 2 wickets, as many runs as you can. Your best score this week counts; ties go to fewer balls. You're in a group of 100 in the ${DV.name.toLowerCase()} division: the top ${TDIV_UP} go up a division next week and the bottom ${100 - TDIV_DOWN + 1} go down (not from Club, and never in your first week up). Not playing counts as finishing bottom. Everyone who plays gets a ${bagNm(DV.rew.all.bag).toLowerCase()} bag.${trk ? boardHtml(trk) : ''}`,
       btn: play('tourney', todo.tourney, (2 * THEMED_LEAGUES[cur].entry).toLocaleString() + '<i class="hIco hi-coin"></i>') }));
     const badges = seasonState().endlessBadges || {}, eb = erk ? erk.best : 0, ms = GAME_CONFIG.season.endless.milestones;
     posters.push(poster({ k: 'endless', ico: 'endless', col: '#ff7ad9', lg: leagueOfScene(es), timer: `NEW GROUND IN <b>${passDaysLeftWeek()} DAYS</b>`, name: 'ENDLESS INNINGS', tag: `${THEMED_LEAGUES[leagueOfScene(es)].name} · ONE WICKET · NO BALL LIMIT`,
