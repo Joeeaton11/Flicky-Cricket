@@ -2445,7 +2445,7 @@
   #meRes .in{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(max(var(--insT,0px),6px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);box-sizing:border-box}
   #meRes .top{display:flex;align-items:center;gap:10px;min-height:44px}
   #meRes .top .evBack{flex:none}
-  #meRes .rib{flex:1;text-align:center;margin-right:44px}
+  #meRes .rib{flex:1;text-align:center}#meRes .meSh{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid #050A14;background:linear-gradient(#3a63b0,#1a3878);box-shadow:0 3px 0 #050A14;display:grid;place-items:center}
   #meRes .rib b{display:inline-block;font-weight:400;font-size:19px;padding:5px 18px;border-radius:10px;border:3px solid #050A14;background:linear-gradient(#ffe08a,#f0a21a);color:#4a2a0c;box-shadow:0 4px 0 #050A14;transform:rotate(-1.5deg)}
   #meRes .rib.e b{background:linear-gradient(#ffb0ec,#d04ab0);color:#fff;text-shadow:0 2px 0 #5a0a48}
   #meRes .prc{display:block;margin-top:6px;font-size:10px;letter-spacing:.1em;color:#9fb3e0}
@@ -2455,11 +2455,11 @@
   #meRes .sc .n{font-size:72px;line-height:.9;text-shadow:0 5px 0 #050A14}
   #meRes .sc .u{font-size:20px;color:#cfe0ff}
   #meRes .sc .nb{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:9px;background:#23912a;border:2px solid #050A14;font-size:13px}
-  #meRes .sc .bs{display:block;margin-top:8px;font-size:13px;color:#9fb3e0}
+  #meRes .sc .bs{display:block;margin-top:6px;font-size:13px;color:#9fb3e0}#meRes .sc .nb.at{background:linear-gradient(#ffe08a,#f0a21a);color:#4a2a0c;margin-left:4px}
   #meRes .rk{margin-top:6px;text-align:center;font-size:24px}#meRes .rk em{font-style:normal;color:#FFC93A}#meRes .rk small{display:block;font-size:12px;color:#9fb3e0;margin-top:2px}
   #meRes .nx{margin:10px 0 0;padding:9px 12px;border-radius:14px;background:rgba(10,24,52,.85);border:2px solid #050A14}
   #meRes .nx .l{display:flex;align-items:center;gap:8px;font-size:13px}#meRes .nx .l img{height:34px}#meRes .nx .l span{flex:1}#meRes .nx .l b{font-weight:400;color:#FFC93A}
-  #meRes .nx .bar{height:12px;border-radius:7px;background:#050A14;margin-top:6px;overflow:hidden}#meRes .nx .bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(#9cf06a,#2f9a26)}
+  #meRes .nx .bar{position:relative;height:18px;border-radius:9px;background:#050A14;margin-top:6px;overflow:hidden}#meRes .nx .bar em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:12px;text-shadow:0 1px 0 #050A14}#meRes .nx .bar i{display:block;height:100%;border-radius:9px;border-radius:7px;background:linear-gradient(#9cf06a,#2f9a26)}
   #meRes .bd{margin-top:10px;border-radius:14px;background:rgba(10,24,52,.85);border:2px solid #050A14;overflow:hidden}
   #meRes .bd div{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:14px;border-top:1px solid rgba(255,255,255,.07)}
   #meRes .bd div:first-child{border-top:0}#meRes .bd div span:first-child{width:36px;color:#9fb3e0}#meRes .bd div span:nth-child(2){flex:1}#meRes .bd small{font-size:11px;opacity:.7}#meRes .sc .u small{font-size:13px;color:#9fb3e0}
@@ -2481,22 +2481,23 @@
     let prevBest = 0, prevBadges = {}; try { prevBest = ((SAVE.section('season').boards || {})[board] || {}).best || 0; prevBadges = Object.assign({}, seasonState().endlessBadges || {}); } catch (e) {}
     const out = _me.apply(this, arguments);
     if (mode !== 'tourney' || c.oo) { if (mode !== 'endless') return out; }
+    let atNew = false; try { const a = SAVE.section('allTime'), cur = a[mode], b = window._meBalls || 0; if (!cur || r0 > cur.s || (r0 === cur.s && b && b < cur.b)) { atNew = !!cur || r0 > 0; a[mode] = { s: r0, b, at: Date.now() }; SAVE.save(); } window._meAtNew = atNew && !!cur; } catch (e) {}
     try { show(mode, board, li, r0, prevBest, prevBadges); } catch (e) { console.log(e); }
     return out;
   };
   function show(mode, board, li, sc, prevBest, prevBadges) {
     const T = mode === 'tourney', stt = T ? tourneyStats(li) : endlessStats(), rk = BACKEND.rank(board, stt.mean, stt.sd); if (!rk) return;
     const rb = BACKEND.rivalsB ? BACKEND.rivalsB(board, stt.mean, stt.sd) : [], rv = rb.map(x => x.s), of = rk.of || 100, pct = Math.max(1, Math.ceil((rk.pct != null ? rk.pct : rk.rank / of) * 100));
-    const S = GAME_CONFIG.season, R = S.tournament.rewards, art = T ? `assets/ui/leagues/lg_${li}_tall.webp` : `assets/ui/leagues/lg_${leagueOfScene(endlessScene())}_tall.webp`;
+    const S = GAME_CONFIG.season, R = S.tournament.rewards, tw = T ? tourneyWeek(li) : null, art = T ? `assets/ui/leagues/lg_${leagueOfScene(tw.scene)}_tall.webp` : `assets/ui/leagues/lg_${leagueOfScene(endlessScene())}_tall.webp`, at = allTimeBest(mode);
     // next prize (tournament) or next milestone (endless)
     let nxHTML = '', wonHTML = '';
     if (T) { const tiers = [[50, R.top50, 'TOP 50%'], [10, R.top10, 'TOP 10%'], [1, R.top1, 'TOP 1%']], nx = tiers.find(t => pct > t[0]);
       if (nx) { const needRank = Math.max(1, Math.floor(nx[0] / 100 * of)), need = (rv[needRank - 1] || 0) + 1, from = Math.max(0, (rv[Math.min(rv.length - 1, Math.floor(0.5 * of))] || 0)), fill = Math.max(4, Math.min(100, rk.best / need * 100));
-        nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[nx[1].bag]}"><span>${nx[2]} · <b>${bagNm(nx[1].bag)} BAG${nx[1].gems ? ' + ' + nx[1].gems + ' GEMS' : ''}</b></span><span style="flex:none">BEAT <b>${need - 1}</b></span></div><div class="bar"><i style="width:${fill}%"></i></div></div>`; }
+        nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[nx[1].bag]}"><span>${nx[2]} · <b>${bagNm(nx[1].bag)} BAG${nx[1].gems ? ' + ' + nx[1].gems + ' GEMS' : ''}</b></span><span style="flex:none">BEAT <b>${need - 1}</b></span></div><div class="bar"><i style="width:${fill}%"></i><em>${rk.best} / ${need}</em></div></div>`; }
       else nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC.gold}"><span>You're in the <b>TOP 1%</b> · hold on till Monday</span></div></div>`; }
     else { const ms = S.endless.milestones, fresh = ms.filter(m => sc >= m && !prevBadges[m]), nx = ms.find(m => rk.best < m);
       if (fresh.length) wonHTML = `<div class="won"><small>YOU WON</small><div class="bags">${fresh.map((m, i) => `<span><img alt="" style="animation-delay:${0.3 + i * 0.2}s" src="${CHEST_IMG_SRC[ENDLESS_BAGS[m]]}">${m} RUNS</span>`).join('')}</div></div>`;
-      if (nx) nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[ENDLESS_BAGS[nx]]}"><span>${nx} RUNS · <b>${bagNm(ENDLESS_BAGS[nx])} BAG</b></span><span style="flex:none"><b>${nx - rk.best}</b> TO GO</span></div><div class="bar"><i style="width:${Math.max(4, rk.best / nx * 100)}%"></i></div></div>`; }
+      if (nx) nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[ENDLESS_BAGS[nx]]}"><span>${nx} RUNS · <b>${bagNm(ENDLESS_BAGS[nx])} BAG</b></span><span style="flex:none"><b>${nx - rk.best}</b> TO GO</span></div><div class="bar"><i style="width:${Math.max(4, rk.best / nx * 100)}%"></i><em>${rk.best} / ${nx}</em></div></div>`; }
     // five players around you
     const rows = []; const a = Math.max(1, Math.min(of - 4, rk.rank - 2));
     for (let pos = a; pos < a + 5; pos++) { if (pos === rk.rank) rows.push(`<div class="me"><span>#${pos}</span><span>${curLook().name || 'YOU'} (YOU)</span><span>${rk.best}${rk.balls ? ` <small>(${rk.balls})</small>` : ''}</span></div>`); else { const ix = pos < rk.rank ? pos - 1 : pos - 2; rows.push(`<div><span>#${pos}</span><span>${rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix)}</span><span>${rv[ix] != null ? rv[ix] : '-'}${rb[ix] ? ` <small>(${rb[ix].b})</small>` : ''}</span></div>`); } }
@@ -2505,15 +2506,19 @@
     const newBest = sc > prevBest && prevBest > 0;
     el.innerHTML = `<div class="bg" style="background-image:url(${art})"></div><div class="sh"></div><div class="in">
       <div class="top"><button class="evBack" data-mex aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="rib${T ? '' : ' e'}"><b>${T ? 'WEEKLY TOURNAMENT' : 'ENDLESS INNINGS'}</b>${rk.online ? '' : '<span class="prc">PRACTICE BOARD · ONLINE SOON</span>'}</div></div>
-      <div class="hero"><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n">${sc}</div><div class="u">RUNS${window._meBalls ? ` <small>(${window._meBalls} BALLS)</small>` : ''}</div>${newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Your best this week: ${rk.best}`}</span></div></div>
+        <div class="rib${T ? '' : ' e'}"><b>${T ? tw.name : 'ENDLESS INNINGS'}</b><span class="prc">${T ? 'WEEKLY TOURNAMENT' : 'ONE WICKET · NO BALL LIMIT'}${rk.online ? '' : ' · PRACTICE BOARD'}</span></div><button class="meSh" data-mesh aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="hero"><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n">${sc}</div><div class="u">RUNS${window._meBalls ? ` <small>(${window._meBalls} BALLS)</small>` : ''}</div>${newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Best this week: ${rk.best}${rk.balls ? ` (${rk.balls})` : ''}`}</span>${window._meAtNew ? '<span class="nb at">ALL-TIME BEST!</span>' : at ? `<span class="bs">All-time best: ${at.s} (${at.b})</span>` : ''}</div></div>
       <div class="rk">#<em>${rk.rank}</em> IN YOUR GROUP<small>${of} players · ties go to fewer balls · ${T ? `ends in ${passDaysLeftWeek()} day${passDaysLeftWeek() === 1 ? '' : 's'}` : 'new ground every Monday'}</small></div>
       ${wonHTML}${nxHTML}<div class="bd">${rows.join('')}</div>
       <div class="bt"><button class="ag${!free && !T ? ' gem' : ''}" data-mea>PLAY AGAIN · ${free ? 'FREE' : cost}</button></div></div>`;
     try { paintPlayerTo(el.querySelector('#meP'), curLook()); } catch (e) {}
+    el._share = { T, sc, b: window._meBalls || 0, name: T ? tw.name : 'ENDLESS INNINGS', rank: rk.rank };
     el.classList.toggle('hasWon', !!wonHTML); el.classList.add('show');
   }
   el.addEventListener('click', e => { const t = e.target;
     if (t.closest('[data-mex]')) { el.classList.remove('show'); try { document.getElementById('netsBack').click(); } catch (er) {} return; }
-    if (t.closest('[data-mea]')) { el.classList.remove('show'); try { document.getElementById('netsAgain').click(); } catch (er) {} } });
+    if (t.closest('[data-mea]')) { el.classList.remove('show'); try { document.getElementById('netsAgain').click(); } catch (er) {} return; }
+    if (t.closest('[data-mesh]')) { const d = el._share || {}; const text = d.T ? `I scored ${d.sc}${d.b ? ` (${d.b} balls)` : ''} in the ${d.name} on Flicky Cricket. #${d.rank} in my group. Beat that! 🏏` : `I hit ${d.sc}${d.b ? ` off ${d.b} balls` : ''} in Endless Innings on Flicky Cricket. How far can you go? 🏏`;
+      try { track('result_share', { mode: d.T ? 'tourney' : 'endless' }); } catch (er) {}
+      (async () => { try { if (navigator.share) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); showMessage('COPIED · PASTE IT ANYWHERE', '#22c55e', 1800); } catch (er) {} })(); } });
 })();
