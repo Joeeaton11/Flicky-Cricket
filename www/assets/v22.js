@@ -2058,3 +2058,5 @@
   [data-shelf="stkpack"] .gcArt::before,[data-shelf="stkpack"] .gcArt::after,[data-shelf="stkfin"] .gcArt::before,[data-shelf="stkfin"] .gcArt::after{display:none!important}
   [data-shelf="stkpack"] .gcArt span,[data-shelf="stkfin"] .gcArt span{padding:4px 10px!important}
   #v2pack{background:radial-gradient(circle at 50% 38%,#1f3f86,#0a1838 70%)!important}`; document.head.appendChild(st); })();
+
+(function () { const st = document.createElement('style'); st.textContent = `.prT .pa .psStk,.psStk{display:block!important;width:40px!important;height:50px!important;min-width:40px;margin:-4px auto 0;border:4px solid #ffd24a;border-radius:7px;background:color-mix(in srgb,#ffd24a 30%,#fff) center/72% no-repeat;box-shadow:0 0 0 2px #b8860b,0 0 12px rgba(255,200,60,.7);transform:rotate(-5deg)}`; document.head.appendChild(st); })();
