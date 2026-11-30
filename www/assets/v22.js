@@ -2473,7 +2473,7 @@
   #meRes .bt{margin-top:auto;padding-top:12px}
   #meRes .bt button{width:100%;height:62px;border-radius:16px;border:3px solid #050A14;box-shadow:0 5px 0 #050A14;font:23px 'Lilita One',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
   #meRes .bt .ag{background:linear-gradient(#fff27f,#ffc61a 55%,#f0a000);color:#5a3300}#meRes .bt .ag.gem{background:linear-gradient(#d98fff,#a748f0 55%,#7e23d6);color:#fff}
-  #meRes .bt .hIco{width:24px;height:24px}
+  #meRes .bt .hIco{width:24px;height:24px}#meRes .bt .shb{height:54px;margin-bottom:10px;background:linear-gradient(#5aa8ff,#2f6fe0 55%,#1d4fb0);color:#fff;font-size:19px;gap:8px;animation:meShb 1.8s ease-in-out infinite}@keyframes meShb{0%,100%{transform:none}50%{transform:scale(1.03)}}
   #meRes .bt small{display:block;text-align:center;margin-top:8px;font-size:12px;color:#9fb3e0}
   #meRes.hold .in{visibility:hidden}
   #meRes .hero .plinth{position:absolute;left:4px;bottom:-4px;width:150px;height:30px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#5a7ac8,#203c80 60%,#0a1a40);border:3px solid #050A14;box-shadow:0 0 22px rgba(255,214,90,.55),inset 0 4px 0 rgba(255,255,255,.25)}
@@ -2528,7 +2528,7 @@
       <div class="hero"><span class="spot"></span><span class="plinth"></span><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n" data-to="${sc}">0</div><div class="u">RUNS${window._meBalls ? ` <small>(${window._meBalls} BALLS)</small>` : ''}</div>${isAT ? '<span class="nb at">ALL-TIME BEST!</span>' : newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Best this week: ${rk.best}${rk.balls ? ` (${rk.balls})` : ''}`}</span>${!isAT && at ? `<span class="bs">All-time best: ${at.s} (${at.b})</span>` : ''}</div></div>
       <div class="rk">#<em>${rk.rank}</em> ${T ? `IN ${DV.name} DIVISION` : 'IN YOUR GROUP'}${T ? (() => { const z = tdivZone(rk.rank); return `<span class="zn ${z}">${z === 'up' ? '▲ PROMOTION ZONE' : z === 'down' ? '▼ RELEGATION ZONE' : 'SAFE'}</span>`; })() : ''}<small>${T ? `Ends in ${passDaysLeftWeek()} day${passDaysLeftWeek() === 1 ? '' : 's'}` : 'New ground every Monday'}</small></div>
       ${wonHTML}${nxHTML}<div class="bd">${rows.join('')}</div>
-      <div class="bt"><button class="ag${!free && !T ? ' gem' : ''}" data-mea>PLAY AGAIN · ${free ? 'FREE' : cost}</button></div></div>`;
+      <div class="bt">${(newBest || isAT) ? `<button class="shb" data-mesh><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>SHARE YOUR ${isAT ? 'ALL-TIME BEST' : 'NEW BEST'}</button>` : ''}<button class="ag${!free && !T ? ' gem' : ''}" data-mea>PLAY AGAIN · ${free ? 'FREE' : cost}</button></div></div>`;
     try { paintPlayerTo(el.querySelector('#meP'), curLook()); } catch (e) {}
     try { el.querySelectorAll('canvas[data-av]').forEach(cv => paintPlayerTo(cv, cv.dataset.av ? rivalLook(cv.dataset.av) : curLook())); } catch (e) {}
     const big = newBest || isAT;
@@ -2537,7 +2537,7 @@
     const confetti = () => { const box = document.createElement('div'); box.className = 'cf'; const cols = ['#FFC93A', '#4fd46a', '#5aa8ff', '#ff7ad9', '#fff'];
       for (let i = 0; i < 46; i++) { const c = document.createElement('i'); c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${Math.random() * .5}s;animation-duration:${1.6 + Math.random() * 1.2}s;transform:rotate(${Math.random() * 360}deg)`; box.appendChild(c); }
       el.appendChild(box); setTimeout(() => box.remove(), 3600); };
-    el._share = { T, sc, b: window._meBalls || 0, name: T ? tw.name : 'ENDLESS INNINGS', rank: rk.rank };
+    el._share = { T, sc, b: window._meBalls || 0, name: T ? tw.name : 'ENDLESS INNINGS', rank: rk.rank, pb: newBest || isAT, at: isAT };
     const fr = window._meFresh; window._meFresh = null;
     if (fr && fr.length && window.p3Reveal) { el.classList.add('hold'); p3Reveal(fr.map(x => ({ bag: x.bag })), `${fr.map(x => x._m).join(' & ')} RUNS REACHED`, art, () => { el.classList.remove('hold'); setTimeout(countUp, 150); }); } else setTimeout(countUp, 250);
     el.classList.toggle('hasWon', !!wonHTML); el.classList.add('show');
@@ -2545,7 +2545,7 @@
   el.addEventListener('click', e => { const t = e.target;
     if (t.closest('[data-mex]')) { el.classList.remove('show'); try { document.getElementById('netsBack').click(); } catch (er) {} return; }
     if (t.closest('[data-mea]')) { el.classList.remove('show'); try { document.getElementById('netsAgain').click(); } catch (er) {} return; }
-    if (t.closest('[data-mesh]')) { const d = el._share || {}; const text = d.T ? `I scored ${d.sc}${d.b ? ` (${d.b} balls)` : ''} in the ${d.name} on Flicky Cricket. #${d.rank} in my group. Beat that! 🏏` : `I hit ${d.sc}${d.b ? ` off ${d.b} balls` : ''} in Endless Innings on Flicky Cricket. How far can you go? 🏏`;
+    if (t.closest('[data-mesh]')) { const d = el._share || {}; const text = (d.pb ? (d.at ? 'NEW ALL-TIME BEST! ' : 'NEW PB! ') : '') + (d.T ? `I scored ${d.sc}${d.b ? ` (${d.b} balls)` : ''} in the ${d.name} on Flicky Cricket. #${d.rank} in my group. Beat that! 🏏` : `I hit ${d.sc}${d.b ? ` off ${d.b} balls` : ''} in Endless Innings on Flicky Cricket. How far can you go? 🏏`) + (() => { try { return ' ' + Mates.link(); } catch (e) { return ''; } })();
       try { track('result_share', { mode: d.T ? 'tourney' : 'endless' }); } catch (er) {}
       (async () => { try { if (navigator.share) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); showMessage('COPIED · PASTE IT ANYWHERE', '#22c55e', 1800); } catch (er) {} })(); } });
 })();
@@ -2592,7 +2592,7 @@
   #mbPop .ls div.me{background:linear-gradient(90deg,#FFC93A,#f0a21a);color:#4a2a0c}#mbPop .ls div.me span:first-child{color:#4a2a0c}
   #mbPop .ls div.top span:first-child{color:#FFC93A}#mbPop .ls span:first-child{display:grid;place-items:center}.ch{flex:none;margin-left:2px;width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #050A14;background:linear-gradient(#5fd35f,#23912a);color:#fff;font:11px 'Lilita One',sans-serif;box-shadow:0 2px 0 #050A14}#mbPop .ls div{padding:6px 10px;gap:8px}
   #mbPop .em{padding:16px 8px;text-align:center;font-size:14px;color:#cfe0ff}
-  #mbPop .g{margin-top:12px;width:100%;height:52px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14;color:#fff;font:18px 'Lilita One'}
+  #mbPop .g small{display:block;font-size:11px;opacity:.9}#mbPop .g{margin-top:12px;width:100%;height:56px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14;color:#fff;font:18px 'Lilita One'}
   #meRes .tabs{display:flex;gap:6px;margin-top:10px}#meRes .tabs button{flex:1;height:34px;border-radius:10px;border:2px solid #050A14;background:#132a58;color:#9fb3e0;font:14px 'Lilita One'}#meRes .tabs button.on{background:#FFC93A;color:#4a2a0c}
   #meRes .tabs + .bd{margin-top:6px;max-height:212px;overflow:auto}#meRes .bd div span:first-child,#mbPop .ls span:first-child{line-height:1}
   .evGoal .duDraw.mb{display:table;margin:6px auto 0}`;
@@ -2617,7 +2617,7 @@
     const e = (SAVE.section('season').boards || {})[key] || {};
     pop.innerHTML = `<div class="c"><button class="x" data-mbx aria-label="Close">✕</button><h3>MATES</h3><p>${title} · this week</p><div class="ls"><div class="em">Loading…</div></div></div>`; pop.classList.add('show');
     const r = await rowsFor(key, { s: e.best, b: e.balls }, title);
-    pop.querySelector('.ls').innerHTML = r.html; paintAv(pop); if (!r.n) pop.querySelector('.c').insertAdjacentHTML('beforeend', '<button class="g" data-mbinv>INVITE A MATE</button>');
+    pop.querySelector('.ls').innerHTML = r.html; paintAv(pop); pop.querySelector('.c').insertAdjacentHTML('beforeend', '<button class="g" data-mbinv>INVITE A MATE<small>YOU BOTH GET A BAG</small></button>');
   };
   pop.addEventListener('click', ev => { const t = ev.target; if (t === pop || t.closest('[data-mbx]')) { pop.classList.remove('show'); return; }
     if (t.closest('[data-mbinv]')) { pop.classList.remove('show'); document.getElementById('meRes') && document.getElementById('meRes').classList.remove('show'); try { Mates.render(); document.getElementById('matesPanel').classList.add('show'); } catch (er) {} } });
@@ -2629,7 +2629,7 @@
       if (b.dataset.mbt === 'g') { bd.innerHTML = bd.dataset.g; return; }
       const sh = el._share || {}, key = sh.T ? tourneyKey(Math.max(1, currentLeagueIdx())) : endlessKey(), e = (SAVE.section('season').boards || {})[key] || {};
       bd.innerHTML = '<div><span></span><span>Loading…</span><span></span></div>'; const r = await rowsFor(key, { s: e.best, b: e.balls }, sh.T ? sh.name : 'ENDLESS INNINGS');
-      bd.innerHTML = r.html + (r.n ? '' : '<div style="justify-content:center"><button class="duDraw" data-mbinv2>INVITE A MATE ›</button></div>'); paintAv(bd); }, true);
+      bd.innerHTML = r.html + '<div style="justify-content:center"><button class="duDraw" data-mbinv2>+ INVITE A MATE · YOU BOTH GET A BAG</button></div>'; paintAv(bd); }, true);
     el.addEventListener('click', ev => { if (ev.target.closest('[data-mbinv2]')) { el.classList.remove('show'); try { document.getElementById('netsBack').click(); Mates.render(); document.getElementById('matesPanel').classList.add('show'); } catch (er) {} } }); };
   hook();
   // Modes cards: a MATES BOARD link on Endless and the tournament
