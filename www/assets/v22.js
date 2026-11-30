@@ -2224,7 +2224,11 @@
   #p3rv .sk{margin-top:12px;background:none;border:0;color:#cfe0ff;font:14px 'Lilita One'}
   @keyframes p3rvP{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
   @keyframes p3rvB{50%{transform:translateY(-8px)}}
-  @keyframes p3rvT{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}`;
+  @keyframes p3rvT{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
+  .p3.v4 .p3strip i{background:linear-gradient(#9cf06a,#4fc43a 55%,#2f9a26);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18),0 0 12px rgba(140,255,110,.7);border-right:3px solid #fff}
+  .p3.v4 .p3strip i s{position:absolute;right:-9px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px rgba(200,255,170,.95)}
+  .p3.v4 .p3ball.pop{animation:p3pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes p3pop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .p3.v4 .p3flag.pop{animation:p3fl .45s ease-out}@keyframes p3fl{50%{transform:translateX(-50%) scale(1.2)}}`;
   document.head.appendChild(st);
 
   const P = () => GAME_CONFIG.season.pass;
@@ -2242,12 +2246,15 @@
   function render() {
     const sh = document.querySelector('#passPanel .sheet'); if (!sh) return; const pp = document.getElementById('passPanel'); pp.classList.add('fs', 'p3'); pp.classList.remove('ps-road', 'ps-ball', 'ps-book');
     const c = P(), p = passState(), t = passTier(), m = _nowDate().getMonth(), fin = passReward(c.tiers, true), nxTier = Math.min(c.tiers, t + 1);
+    let seen = p.seenXp == null || p.seenXp > p.xp || window._p3keep != null ? p.xp : p.seenXp; const seenT = Math.min(c.tiers, Math.floor(seen / c.xpPerTier));
     let cols = '', canN = 0;
     for (let i = 1; i <= c.tiers; i++) { const x = X0 + (i - 1) * W, ms = passReward(i, true).milestone || i === c.tiers;
-      cols += `<div class="p3col" style="left:${x}px">${card(i, true, p, t, nxTier)}${ms ? '<span class="p3rib">BIG MOMENT</span>' : ''}<span class="p3ball${i <= t ? ' on' : ''}${i === nxTier && t < c.tiers ? ' now' : ''}">${i}</span>${card(i, false, p, t, nxTier)}</div>`;
+      cols += `<div class="p3col" style="left:${x}px">${card(i, true, p, t, nxTier)}${ms ? '<span class="p3rib">BIG MOMENT</span>' : ''}<span data-b="${i}" class="p3ball${i <= seenT ? ' on' : ''}${i === nxTier && t < c.tiers ? ' now' : ''}">${i}</span>${card(i, false, p, t, nxTier)}</div>`;
       if (i <= t) { if (!p.claimedFree.includes(i)) canN++; const pr = passReward(i, true); if (p.premium && !p.claimedPrem.includes(i) && !(pr.plus && !p.plus)) canN++; } }
-    const laneW = X0 + c.tiers * W + 40, inTier = t >= c.tiers ? c.xpPerTier : p.xp - t * c.xpPerTier;
-    const fillW = t >= c.tiers ? laneW : Math.max(14, X0 + (t - 1) * W + inTier / c.xpPerTier * W + (t ? 0 : -X0 + 10));
+    const laneW = X0 + c.tiers * W + 40;
+    const posOf = xp => { const tt = Math.min(c.tiers, Math.floor(xp / c.xpPerTier)); if (tt >= c.tiers) return laneW; const f = (xp - tt * c.xpPerTier) / c.xpPerTier; return tt ? X0 + (tt - 1) * W + f * W : 14 + f * (X0 - 14); };
+    const inOf = xp => Math.min(c.tiers, Math.floor(xp / c.xpPerTier)) >= c.tiers ? c.xpPerTier : Math.round(xp % c.xpPerTier);
+    const fillW = posOf(seen), inTier = inOf(seen);
     const days = passDaysLeft();
     const deal = p.premium ? '' : `<button class="p3deal2" data-p3pop="buy">${CAP}<span class="tx"><b>PREMIUM PASS</b><small>${PASS_MONTH_NAMES[m].slice(0, 3)} kit · platinum bag · 600 gems · 4 perks</small></span><span class="pr">${storePrice('pass_premium', c.premium)}</span></button>`;
     // tasks: this week's missions as dots
@@ -2260,10 +2267,20 @@
         <span class="lgPill"><i class="hIco hi-coin"></i><span>${career.coins.toLocaleString()}</span></span><span class="lgPill"><i class="hIco hi-gem"></i><span>${gems.toLocaleString()}</span></span></div>
       <div class="p3tabs"><button data-p3pop="perks"><i class="pki">${CAP}</i><span>PERKS<small>${p.premium ? '4/4 ON' : '0/4'}</small></span></button><button data-p3pop="bank"><img alt="" src="${REWARD_HEAP_ART.coins_m || REWARD_HEAP_ART.coins_s}"><span>BANK<small>${bankCoins().toLocaleString()}</small></span></button>${canN > 1 ? `<button class="ca" data-p3claimall><span>CLAIM ALL<small>${canN} READY</small></span></button>` : ''}</div>
       ${deal}
-      <div class="p3rw"><div class="p3road"><div class="p3lane" style="width:${laneW}px;--gb:${GB}"><div class="p3strip"><i style="width:${fillW}px"></i></div>${cols}${t < c.tiers ? `<span class="p3flag" style="left:${fillW}px">${inTier}/${c.xpPerTier} XP</span>` : ''}<div class="p3end" style="left:${X0 + c.tiers * W - 30}px"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"></div></div></div></div>
+      <div class="p3rw"><div class="p3road"><div class="p3lane" style="width:${laneW}px;--gb:${GB}"><div class="p3strip"><i style="width:${fillW}px"><s></s></i></div>${cols}${t < c.tiers ? `<span class="p3flag" style="left:${fillW}px">${inTier}/${c.xpPerTier} XP</span>` : ''}<div class="p3end" style="left:${X0 + c.tiers * W - 30}px"><img alt="" src="${CHEST_IMG_SRC[fin.bag]}"></div></div></div></div>
       <button class="p3task" data-p3pop="tasks"><span class="hd">PASS TASKS <em>${tDone}/${tasks.length}</em>${tReady ? `<em class="rd">${tReady} READY</em>` : ''}<em class="tm">⏱ ${wkLeft}D</em><span class="ar">›</span></span><span class="dots">${dots}</span></button></div>`;
     const road = sh.querySelector('.p3road');
-    requestAnimationFrame(() => { const x = X0 + (nxTier - 1) * W; road.scrollLeft = window._p3keep != null ? window._p3keep : Math.max(0, x - W * 1.55); window._p3keep = null; });
+    const anim = p.xp > seen;
+    requestAnimationFrame(() => { const x = X0 + (nxTier - 1) * W; road.scrollLeft = window._p3keep != null ? window._p3keep : Math.max(0, (anim ? posOf(seen) : x) - W * 1.55); window._p3keep = null;
+      if (!anim) { if (p.seenXp !== p.xp) { p.seenXp = p.xp; SAVE.save(); } return; }
+      const fi = sh.querySelector('.p3strip i'), fl = sh.querySelector('.p3flag'), from = seen, to = p.xp, dur = Math.min(2600, 900 + (to - from) * 1.2), t0 = performance.now(); let lastT = seenT;
+      p.seenXp = to; SAVE.save();
+      const step = now => { if (!fi.isConnected) return; const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), cur = from + (to - from) * e, w = posOf(cur);
+        fi.style.width = w + 'px'; if (fl) { fl.style.left = w + 'px'; fl.textContent = `${inOf(cur)}/${c.xpPerTier} XP`; }
+        const ct = Math.min(c.tiers, Math.floor(cur / c.xpPerTier)); while (lastT < ct) { lastT++; const b = sh.querySelector(`.p3ball[data-b="${lastT}"]`); if (b) { b.classList.add('on', 'pop'); try { playUiTap(); } catch (er) {} } }
+        road.scrollLeft = Math.max(road.scrollLeft, w - road.clientWidth * 0.6);
+        if (k < 1) requestAnimationFrame(step); else { fi.classList.add('done'); if (fl) fl.classList.add('pop'); } };
+      setTimeout(() => requestAnimationFrame(step), 450); });
     try { updatePassBtn(); } catch (e) {}
   }
   // pop-ups (✕ top right)
