@@ -2583,9 +2583,9 @@
   const st = document.createElement('style'); st.textContent = `
   #mbPop{position:fixed;inset:0;z-index:9700;display:none;place-items:center;background:rgba(5,10,24,.75);font-family:'Lilita One',sans-serif;color:#fff}
   #mbPop.show{display:grid}
-  #mbPop .c{position:relative;width:min(340px,90vw);max-height:78dvh;display:flex;flex-direction:column;border-radius:22px;border:4px solid #050A14;background:radial-gradient(circle at 50% 0%,#2b5fb8,#0f2550 70%);box-shadow:0 0 0 3px #4fd46a inset,0 8px 0 #050A14;padding:16px 14px}
+  #mbPop .c{position:relative;width:min(340px,90vw);max-height:78dvh;display:flex;flex-direction:column;border-radius:22px;border:4px solid #050A14;background:radial-gradient(circle at 50% 0%,#2b5fb8,#0f2550 70%);box-shadow:0 0 0 3px #FFC93A inset,0 8px 0 #050A14;padding:16px 14px}
   #mbPop .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:10px;border:2px solid #050A14;background:linear-gradient(#ff6a5a,#d42a1e);color:#fff;font:18px 'Lilita One';box-shadow:0 2px 0 #050A14}
-  #mbPop h3{margin:0;text-align:center;font-weight:400;font-size:26px;color:#7CE07C;text-shadow:0 3px 0 #0d3a12}#mbPop p{margin:2px 0 10px;text-align:center;font:700 12px system-ui,sans-serif;color:#cfe0ff}
+  #mbPop h3{margin:0;text-align:center;font-weight:400;font-size:26px;color:#FFC93A;text-shadow:0 3px 0 #5a2a00}#mbPop p{margin:2px 0 10px;text-align:center;font:700 12px system-ui,sans-serif;color:#cfe0ff}
   #mbPop .ls{overflow:auto;border-radius:14px;background:rgba(5,10,24,.55);border:2px solid #050A14}
   #mbPop .ls div{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:15px;border-top:1px solid rgba(255,255,255,.07)}#mbPop .ls div:first-child{border-top:0}
   #mbPop .ls span:first-child{width:28px;color:#9fb3e0}#mbPop .ls div > span:nth-of-type(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mbPop .ls small{font-size:11px;opacity:.7}
@@ -2603,9 +2603,9 @@
   .mr .nm{grid-row:1;grid-column:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mr .sc{grid-row:1;grid-column:4;text-align:right;font-size:17px;white-space:nowrap}.mr .sc small{font:700 10px system-ui,sans-serif;opacity:.7;margin-left:3px}
   .mr .gp{grid-row:2;grid-column:3;font:700 11px system-ui,sans-serif;opacity:.75;white-space:nowrap}
-  .mr .ch{grid-row:2;grid-column:4;justify-self:end;width:auto!important;height:28px!important;border-radius:9px!important;padding:0 9px!important;display:flex!important;align-items:center;gap:4px;font:12px 'Lilita One',sans-serif!important;margin:0!important}
+  .mr .ch{background:linear-gradient(#5aa8ff,#2f6fe0 55%,#1d4fb0)!important;grid-row:2;grid-column:4;justify-self:end;width:auto!important;height:28px!important;border-radius:9px!important;padding:0 9px!important;display:flex!important;align-items:center;gap:4px;font:12px 'Lilita One',sans-serif!important;margin:0!important}
   #mbPop .ls .mr{padding:8px 10px}
-  #mbPop p .hint{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:9px;background:rgba(79,212,106,.18);color:#bff5bf;font-size:12px}#mbPop p .hint b{color:#7CE07C}`;
+  #mbPop p .hint{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:9px;background:rgba(90,168,255,.18);color:#cfe0ff;font-size:12px}#mbPop p .hint b{color:#8cc4ff}`;
   document.head.appendChild(st);
   const pop = document.createElement('div'); pop.id = 'mbPop'; document.body.appendChild(pop);
   async function rowsFor(key, mine, title) {
