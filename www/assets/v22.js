@@ -2261,7 +2261,9 @@
   .p3.v4 .p3claim{top:58%}
   .p3.v4 .p3tick{z-index:3}
   .p3.v4 .p3cap{z-index:4}
-  .p3.v4 .p3flag{margin-top:-58px}`;
+  .p3.v4 .p3flag{margin-top:-58px}
+  .p3.v4 .p3card .ar.bg{top:-50px;height:110px;left:-12px;right:-12px}
+  .p3.v4 .p3card .ar.bg img{max-height:96px!important;max-width:128px!important;width:128px;object-fit:contain}`;
   document.head.appendChild(st);
 
   const P = () => GAME_CONFIG.season.pass;
@@ -2273,7 +2275,7 @@
     const r = passReward(tier, prem), list = prem ? p.claimedPrem : p.claimedFree, got = list.includes(tier), reached = tier <= t;
     const locked = prem && (!p.premium || (r.plus && !p.plus)), can = reached && !got && !locked;
     return `<div class="p3c ${prem ? 'pt' : 'ft'}${got ? ' got' : ''}${can ? ' can' : ''}${tier === nxTier && !got ? ' nx' : ''}"${can ? ` data-pass="${tier}:${prem ? 1 : 0}"` : ''}>
-      <div class="p3card"><span class="ar">${art(r)}</span><b class="nm">${label(r)}</b>${got ? '<i class="p3tick">✓</i>' : ''}${can ? '<i class="p3claim">CLAIM!</i>' : ''}${prem && !got && locked ? CAP : ''}</div></div>`;
+      <div class="p3card"><span class="ar${r.bag ? ' bg' : ''}">${art(r)}</span><b class="nm">${label(r)}</b>${got ? '<i class="p3tick">✓</i>' : ''}${can ? '<i class="p3claim">CLAIM!</i>' : ''}${prem && !got && locked ? CAP : ''}</div></div>`;
   }
   const bankCoins = () => { const c = P(), p = passState(); return Math.min(5000, Math.floor(Math.max(0, p.xp - c.tiers * c.xpPerTier) / 100) * 100) - (p.bankTaken || 0); };
   function render() {
