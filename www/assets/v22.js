@@ -796,7 +796,12 @@
   #v2pack .pfGlow{position:absolute;left:50%;top:30%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 70%,transparent),transparent 62%);pointer-events:none;z-index:0}
   #v2pack .pfScr > *:not(.pfGlow){position:relative;z-index:1}
   #v2pack .pfGo{width:min(290px,76vw)!important;height:60px!important;min-height:60px;font-size:22px!important;flex:none}
-  #v2pack .pfScr{padding-top:calc(max(var(--insT,0px),6px) + 10px)!important;justify-content:flex-start!important}
+  #v2pack .pfScr{padding-top:calc(max(var(--insT,0px),6px) + 10px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;justify-content:flex-start!important;gap:8px!important;overflow:hidden}
+  #v2pack .pfH{font-size:34px!important;line-height:1!important}
+  #v2pack .pfScr .pfTag{margin-bottom:-6px}
+  #v2pack .pfGrid{gap:4px!important}
+  #v2pack .pfSlot{aspect-ratio:.86!important}
+  #v2pack .pfRew{margin:-2px 0}
   #v2pack .pfX{position:fixed!important;right:14px;top:calc(max(var(--insT,0px),6px) + 8px);z-index:5!important;width:40px;height:40px;border-radius:50%;border:3px solid #050A14;background:linear-gradient(#3a4a6a,#1d2a44);box-shadow:0 3px 0 #050A14;color:#fff;font:20px/1 'Lilita One',sans-serif;display:grid;place-items:center}
   #v2pack .pfLater{background:none;border:0;color:#9fb3e0;font:15px 'Lilita One',sans-serif;letter-spacing:.06em;padding:6px 14px}
   #v2pack .pfRew.got img{animation:pfPop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -804,14 +809,14 @@
   @keyframes pfPop{50%{transform:scale(1.5)}}
   #v2pack .pfTag{font:15px 'Lilita One';letter-spacing:.1em;color:#ffd24a}
   #v2pack .pfH{margin:0;font-size:40px}
-  #v2pack .pfBig{position:relative;width:32%;max-width:128px}
+  #v2pack .pfBig{position:relative;width:32%;max-width:min(128px,calc(100dvh * .13))}
   #v2pack .pfBig .stk3{border:6px solid #fff;border-radius:12px;transform:rotate(-4deg);box-shadow:0 10px 18px rgba(0,0,0,.5)}
   #v2pack .pfBig .stk3.gold{border-color:#ffd24a}
   #v2pack .pfBig .tagn{position:absolute;top:-10px;right:-10px;z-index:3;padding:3px 10px;border-radius:10px;background:#e0352b;border:2px solid #050A14;box-shadow:0 2px 0 #050A14;color:#fff;font:14px 'Lilita One';transform:rotate(8deg)}
   #v2pack .pfBig .stk3.k{background-color:color-mix(in srgb,var(--acc) 55%,#fff)!important;background-size:72%!important;background-repeat:no-repeat!important}
   #v2pack .pfFly{animation:pfIn .6s cubic-bezier(.2,1.5,.4,1) both}
   @keyframes pfIn{0%{opacity:0;transform:translateY(-60px) scale(1.4) rotate(14deg)}100%{opacity:1;transform:rotate(-4deg)}}
-  #v2pack .pfPage{width:min(290px,76vw);border-radius:12px;border:3px solid #050A14;box-shadow:inset 0 0 0 3px #6b3d1e,0 5px 0 #050A14;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 34px no-repeat,linear-gradient(rgba(240,228,198,.4),rgba(232,216,180,.62)) 0 34px/100% 100% no-repeat,var(--pg) center 34px/cover no-repeat,#e6d6ae;padding:4px 8px 8px}
+  #v2pack .pfPage{width:min(290px,76vw,calc((100dvh - 470px) * .78));border-radius:12px;border:3px solid #050A14;box-shadow:inset 0 0 0 3px #6b3d1e,0 5px 0 #050A14;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 70%,#000)) top/100% 34px no-repeat,linear-gradient(rgba(240,228,198,.4),rgba(232,216,180,.62)) 0 34px/100% 100% no-repeat,var(--pg) center 34px/cover no-repeat,#e6d6ae;padding:4px 8px 8px}
   #v2pack .pfHd{height:30px;display:grid;place-items:center}#v2pack .pfHd img{height:34px;margin-top:-4px}
   #v2pack .pfGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
   #v2pack .pfSlot{aspect-ratio:.75;border-radius:5px;background:center/cover;font-style:normal}
