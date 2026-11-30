@@ -2274,7 +2274,7 @@
   #p3pop .tg{display:inline-block;font-size:12px;border-radius:8px;padding:2px 9px;border:2px solid #050A14;margin-bottom:2px}#p3pop .tg.p{background:#FFC93A;color:#4a2a0c}#p3pop .tg.f{background:#3a6ad0}
   #p3pop .rwA{height:150px;display:grid;place-items:center;margin:4px 0 8px}#p3pop .rwA img,#p3pop .rwA canvas{max-height:140px;max-width:200px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}#p3pop .rwA .bIco{width:120px;height:120px}
   #p3pop .rwA.kt{height:200px}#p3pop .rwA.kt canvas{height:190px!important;width:auto!important;max-height:none}
-  #p3pop .fx{display:flex;gap:6px;margin-bottom:10px}#p3pop .fx span{flex:1;border-radius:10px;background:rgba(0,0,0,.3);padding:5px 2px;font-size:15px}#p3pop .fx small{display:block;font-size:10px;color:#9fb3e0}
+  #p3pop .fx{display:flex;gap:6px;margin-bottom:10px}#p3pop .fx span{flex:1;border-radius:10px;background:rgba(0,0,0,.3);padding:5px 2px;font-size:15px}#p3pop .fx span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px}#p3pop .fx .hIco{width:40px;height:40px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}#p3pop .fx small{display:block;font-size:10px;color:#9fb3e0}
   #p3pop .st{margin:2px 0 10px;font-size:13px;color:#cfe0ff}#p3pop .st.ok{color:#7CE07C}#p3pop .st.pr{color:#FFC93A}`;
   document.head.appendChild(st);
 
@@ -2348,7 +2348,7 @@
       h = `<h3>PASS TASKS</h3><p>Finish tasks to move up the road. Matches earn XP too: +${c.xp.match}, or +${c.xp.match + c.xp.win} for a win.</p><div class="tl">${rows}</div>`; }
     if (kind === 'rw') { const [tier, pr] = String(arguments[1]).split(':').map(Number), r = passReward(tier, !!pr), cur = passTier(), got = (pr ? p.claimedPrem : p.claimedFree).includes(tier);
       let body = '';
-      if (r.bag) { const ct = CHEST_TYPES[r.bag]; body = `<div class="fx"><span><small>CARDS</small>${ct.cards.min}–${ct.cards.max}</span><span><small>COINS</small>${ct.coins.min}–${ct.coins.max}</span><span><small>GEMS</small>${ct.gems.min}–${ct.gems.max}</span></div>`; }
+      if (r.bag) { const ct = CHEST_TYPES[r.bag]; body = `<div class="fx"><span><i class="hIco hi-kit"></i>${ct.cards.min}–${ct.cards.max}<small>KIT CARDS</small></span><span><i class="hIco hi-coin"></i>${ct.coins.min}–${ct.coins.max}<small>COINS</small></span><span><i class="hIco hi-gem"></i>${ct.gems.min}–${ct.gems.max}<small>GEMS</small></span></div>`; }
       else if (r.cos) body = `<p>${r.kind === 'trim' ? 'Gold trim for this month\'s kit.' : 'This month\'s Pass kit, only available this season.'}</p>`;
       else if (r.sticker) body = '<p>A gold sticker for your album.</p>';
       else if (r.booster) { const bi = BOOSTER_INFO[r.booster]; body = `<p>${bi ? bi.desc : 'A random booster'} · use it before a match.</p>`; }
