@@ -2595,7 +2595,17 @@
   #mbPop .g small{display:block;font-size:11px;opacity:.9}#mbPop .g{margin-top:12px;width:100%;height:56px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14;color:#fff;font:18px 'Lilita One'}
   #meRes .tabs{display:flex;gap:6px;margin-top:10px}#meRes .tabs button{flex:1;height:34px;border-radius:10px;border:2px solid #050A14;background:#132a58;color:#9fb3e0;font:14px 'Lilita One'}#meRes .tabs button.on{background:#FFC93A;color:#4a2a0c}
   #meRes .tabs + .bd{margin-top:6px;max-height:212px;overflow:auto}#meRes .bd div span:first-child,#mbPop .ls span:first-child{line-height:1}
-  .evGoal .duDraw.mb{display:table;margin:6px auto 0}`;
+  .evGoal .duDraw.mb{display:table;margin:6px auto 0}
+  #mbPop .c{width:min(370px,94vw)}
+  .mr{display:grid!important;grid-template-columns:26px 34px 1fr auto;grid-template-rows:auto auto;column-gap:8px;row-gap:3px;align-items:center}
+  .mr .rk{grid-row:1/3;grid-column:1;display:grid;place-items:center;width:auto!important}
+  .mr .av{grid-row:1/3;grid-column:2}
+  .mr .nm{grid-row:1;grid-column:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mr .sc{grid-row:1;grid-column:4;text-align:right;font-size:17px;white-space:nowrap}.mr .sc small{font:700 10px system-ui,sans-serif;opacity:.7;margin-left:3px}
+  .mr .gp{grid-row:2;grid-column:3;font:700 11px system-ui,sans-serif;opacity:.75;white-space:nowrap}
+  .mr .ch{grid-row:2;grid-column:4;justify-self:end;width:auto!important;height:28px!important;border-radius:9px!important;padding:0 9px!important;display:flex!important;align-items:center;gap:4px;font:12px 'Lilita One',sans-serif!important;margin:0!important}
+  #mbPop .ls .mr{padding:8px 10px}
+  #mbPop p .hint{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:9px;background:rgba(79,212,106,.18);color:#bff5bf;font-size:12px}#mbPop p .hint b{color:#7CE07C}`;
   document.head.appendChild(st);
   const pop = document.createElement('div'); pop.id = 'mbPop'; document.body.appendChild(pop);
   async function rowsFor(key, mine, title) {
@@ -2605,7 +2615,8 @@
     if (!list.length) return { html: `<div class="em">No mates on this board yet.<br>Invite a mate and you'll both get a bag.</div>`, n: 0 };
     const meI = all.findIndex(x => x.me), mine2 = meI >= 0 ? all[meI] : null, CROWN = '<svg viewBox="0 0 24 18" width="22" height="17"><path d="M2 15 L3 5 L8 9 L12 2 L16 9 L21 5 L22 15 Z" fill="#FFC93A" stroke="#5a3300" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="2.5" r="1.6" fill="#fff6c8"/></svg>';
     window._mbBoard = title || '';
-    return { html: all.slice(0, 50).map((x, i) => `<div class="${x.me ? 'me' : ''}${i === 0 ? ' top' : ''}"><span>${i === 0 ? CROWN : '#' + (i + 1)}</span><i class="av${x.me ? ' me' : ''}"><canvas data-av="${x.me ? '' : String(x.name).replace(/"/g, '')}" width="10" height="10"></canvas></i><span>${x.flag || (x.me ? curLook().flag || '' : '')} ${x.name}</span><span>${x.s}${x.b ? ` <small>(${x.b})</small>` : ''}</span>${!x.me && mine2 ? `<button class="ch" data-mbch="${String(x.name).replace(/"/g, '')}" data-gap="${x.s - mine2.s}" data-mine="${mine2.s}" aria-label="Challenge"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 4l9 9M4 4h4M4 4v4M20 4l-9 9M20 4h-4M20 4v4M9 15l-4 4M15 15l4 4M7 13l4 4M17 13l-4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}</div>`).join(''), n: list.length, pos: meI + 1 };
+    const gapTxt = x => { const g = x.s - mine2.s; return g > 0 ? `${g} ahead of you` : g < 0 ? `${-g} behind you` : 'level with you'; };
+    return { html: all.slice(0, 50).map((x, i) => `<div class="mr${x.me ? ' me' : ''}${i === 0 ? ' top' : ''}"><span class="rk">${i === 0 ? CROWN : '#' + (i + 1)}</span><i class="av${x.me ? ' me' : ''}"><canvas data-av="${x.me ? '' : String(x.name).replace(/"/g, '')}" width="10" height="10"></canvas></i><span class="nm">${x.flag || (x.me ? curLook().flag || '' : '')} ${x.name}</span><span class="sc">${x.s}${x.b ? `<small>(${x.b})</small>` : ''}</span><span class="gp">${x.me ? 'you' : mine2 ? gapTxt(x) : ''}</span>${!x.me && mine2 ? `<button class="ch" data-mbch="${String(x.name).replace(/"/g, '')}" data-gap="${x.s - mine2.s}" data-mine="${mine2.s}"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 4l9 9M4 4h4M4 4v4M20 4l-9 9M20 4h-4M20 4v4M9 15l-4 4M15 15l4 4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>CHALLENGE</button>` : ''}</div>`).join(''), n: list.length, pos: meI + 1 };
   }
   const paintAv = root => { try { root.querySelectorAll('canvas[data-av]').forEach(cv => paintPlayerTo(cv, cv.dataset.av ? rivalLook(cv.dataset.av) : curLook())); } catch (e) {} };
   const challenge = function (name, gap) { const b = window._mbBoard || 'ENDLESS INNINGS';
@@ -2615,7 +2626,7 @@
   document.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('[data-mbch]'); if (!c) return; ev.stopPropagation(); challenge(c.dataset.mbch, c.dataset.gap, c.dataset.mine); }, true);
   window.showMatesBoard = async function (key, title) {
     const e = (SAVE.section('season').boards || {})[key] || {};
-    pop.innerHTML = `<div class="c"><button class="x" data-mbx aria-label="Close">✕</button><h3>MATES</h3><p>${title} · this week</p><div class="ls"><div class="em">Loading…</div></div></div>`; pop.classList.add('show');
+    pop.innerHTML = `<div class="c"><button class="x" data-mbx aria-label="Close">✕</button><h3>MATES</h3><p>${title} · this week<br><span class="hint">Tap <b>CHALLENGE</b> to send a mate your score</span></p><div class="ls"><div class="em">Loading…</div></div></div>`; pop.classList.add('show');
     const r = await rowsFor(key, { s: e.best, b: e.balls }, title);
     pop.querySelector('.ls').innerHTML = r.html; paintAv(pop); pop.querySelector('.c').insertAdjacentHTML('beforeend', '<button class="g" data-mbinv>INVITE A MATE<small>YOU BOTH GET A BAG</small></button>');
   };
