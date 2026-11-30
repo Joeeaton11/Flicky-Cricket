@@ -2499,11 +2499,12 @@
     if (mode !== 'tourney' || c.oo) { if (mode !== 'endless') return out; }
     let atNew = false; try { const a = SAVE.section('allTime'), cur = a[mode], b = window._meBalls || 0; if (!cur || r0 > cur.s || (r0 === cur.s && b && b < cur.b)) { atNew = !!cur || r0 > 0; a[mode] = { s: r0, b, at: Date.now() }; SAVE.save(); } window._meAtNew = atNew && !!cur; } catch (e) {}
     try { show(mode, board, li, r0, prevBest, prevBadges); } catch (e) { console.log(e); }
+    try { const O = window.FlickyOnline, t0 = Date.now(); if (O && O.on) { const iv = setInterval(() => { const o = O.ranks[board]; if (o && o.at > t0) { clearInterval(iv); const el = document.getElementById('meRes'); if (el && el.classList.contains('show') && !el.classList.contains('hold')) show(mode, board, li, r0, prevBest, prevBadges, true); } else if (Date.now() - t0 > 6000) clearInterval(iv); }, 400); } } catch (e) {}
     return out;
   };
-  function show(mode, board, li, sc, prevBest, prevBadges) {
+  function show(mode, board, li, sc, prevBest, prevBadges, quiet) {
     const T = mode === 'tourney', stt = boardStats(board), rk = BACKEND.rank(board, stt.mean, stt.sd); if (!rk) return;
-    const rb = BACKEND.rivalsB ? BACKEND.rivalsB(board, stt.mean, stt.sd) : [], rv = rb.map(x => x.s), of = rk.of || 100, pct = Math.max(1, Math.ceil((rk.pct != null ? rk.pct : rk.rank / of) * 100));
+    const others = rk.online && rk.list ? rk.list.filter(x => !x.me) : null, rb = others ? others.map(x => ({ s: x.s, b: x.b })) : BACKEND.rivalsB ? BACKEND.rivalsB(board, stt.mean, stt.sd) : [], rv = rb.map(x => x.s), of = rk.of || 100, pct = Math.max(1, Math.ceil((rk.pct != null ? rk.pct : rk.rank / of) * 100));
     const S = GAME_CONFIG.season, DV = tdiv(), R = DV.rew, tw = T ? tourneyWeek(li) : null, art = T ? `assets/ui/leagues/lg_${leagueOfScene(tw.scene)}_tall.webp` : `assets/ui/leagues/lg_${leagueOfScene(endlessScene())}_tall.webp`, at = allTimeBest(mode);
     // next prize (tournament) or next milestone (endless)
     let nxHTML = '', wonHTML = '';
@@ -2516,9 +2517,9 @@
       if (nx) nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[ENDLESS_BAGS[nx]]}"><span>${nx} RUNS · <b>${bagNm(ENDLESS_BAGS[nx])} BAG</b></span><span style="flex:none"><b>${nx - rk.best}</b> TO GO</span></div><div class="bar"><i style="width:${Math.max(4, rk.best / nx * 100)}%"></i><em>${rk.best} / ${nx}</em></div></div>`; }
     // five players around you, each with a face and flag
     const av = (n, me) => `<i class="av${me ? ' me' : ''}"><canvas data-av="${me ? '' : String(n).replace(/"/g, '')}" width="10" height="10"></canvas></i>`;
-    const fl = n => DUEL_FLAGS[[...String(n)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % DUEL_FLAGS.length];
+    const fl = n => { const o = others && others.find(x => x.name === n); if (o && o.flag) return o.flag; return DUEL_FLAGS[[...String(n)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % DUEL_FLAGS.length]; };
     const rows = []; const a = Math.max(1, Math.min(of - 4, rk.rank - 2));
-    for (let pos = a; pos < a + 5; pos++) { if (pos === rk.rank) rows.push(`<div class="me${T && pos <= TDIV_UP ? ' zu' : T && pos >= TDIV_DOWN ? ' zd' : ''}"><span>#${pos}</span>${av('', 1)}<span>${curLook().flag || ''} ${curLook().name || 'YOU'} (YOU)</span><span>${rk.best}${rk.balls ? ` <small>(${rk.balls})</small>` : ''}</span></div>`); else { const ix = pos < rk.rank ? pos - 1 : pos - 2; rows.push(`<div class="${T && pos <= TDIV_UP ? 'zu' : T && pos >= TDIV_DOWN ? 'zd' : ''}"><span>#${pos}</span>${av(rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix))}<span>${fl(rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix))} ${rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix)}</span><span>${rv[ix] != null ? rv[ix] : '-'}${rb[ix] ? ` <small>(${rb[ix].b})</small>` : ''}</span></div>`); } }
+    for (let pos = a; pos < a + 5; pos++) { if (pos === rk.rank) rows.push(`<div class="me${T && pos <= TDIV_UP ? ' zu' : T && pos >= TDIV_DOWN ? ' zd' : ''}"><span>#${pos}</span>${av('', 1)}<span>${curLook().flag || ''} ${curLook().name || 'YOU'} (YOU)</span><span>${rk.best}${rk.balls ? ` <small>(${rk.balls})</small>` : ''}</span></div>`); else { const ix = pos < rk.rank ? pos - 1 : pos - 2; rows.push(`<div class="${T && pos <= TDIV_UP ? 'zu' : T && pos >= TDIV_DOWN ? 'zd' : ''}"><span>#${pos}</span>${av(others ? ((others[ix] || {}).name || nm(ix)) : nm(ix))}<span>${fl(others ? ((others[ix] || {}).name || nm(ix)) : nm(ix))} ${others ? ((others[ix] || {}).name || nm(ix)) : nm(ix)}</span><span>${rv[ix] != null ? rv[ix] : '-'}${rb[ix] ? ` <small>(${rb[ix].b})</small>` : ''}</span></div>`); } }
     // play again cost
     const tk = ticketsToday(), free = tk[mode] < 1, cost = T ? `${(2 * THEMED_LEAGUES[Math.max(1, currentLeagueIdx())].entry).toLocaleString()} <i class="hIco hi-coin"></i>` : `${S.endless.ticketGems} <i class="hIco hi-gem"></i>`;
     const newBest = sc > prevBest && prevBest > 0, isAT = !!(at && sc > 0 && at.s === sc && (at.b || 0) === (window._meBalls || 0));
@@ -2532,14 +2533,14 @@
     try { paintPlayerTo(el.querySelector('#meP'), curLook()); } catch (e) {}
     try { el.querySelectorAll('canvas[data-av]').forEach(cv => paintPlayerTo(cv, cv.dataset.av ? rivalLook(cv.dataset.av) : curLook())); } catch (e) {}
     const big = newBest || isAT;
-    const countUp = () => { const n = el.querySelector('.sc .n'); if (!n) return; const to = +n.dataset.to, t0 = performance.now(), dur = Math.min(1400, 400 + to * 8);
+    const countUp = () => { const n = el.querySelector('.sc .n'); if (!n) return; if (quiet) { n.textContent = n.dataset.to; return; } const to = +n.dataset.to, t0 = performance.now(), dur = Math.min(1400, 400 + to * 8);
       const st2 = now => { const k = Math.min(1, (now - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); n.textContent = v; if (k < 1) requestAnimationFrame(st2); else { n.classList.add('pop'); if (big) confetti(); } }; requestAnimationFrame(st2); };
     const confetti = () => { const box = document.createElement('div'); box.className = 'cf'; const cols = ['#FFC93A', '#4fd46a', '#5aa8ff', '#ff7ad9', '#fff'];
       for (let i = 0; i < 46; i++) { const c = document.createElement('i'); c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${Math.random() * .5}s;animation-duration:${1.6 + Math.random() * 1.2}s;transform:rotate(${Math.random() * 360}deg)`; box.appendChild(c); }
       el.appendChild(box); setTimeout(() => box.remove(), 3600); };
     el._share = { T, sc, b: window._meBalls || 0, name: T ? tw.name : 'ENDLESS INNINGS', rank: rk.rank, pb: newBest || isAT, at: isAT };
-    const fr = window._meFresh; window._meFresh = null;
-    if (fr && fr.length && window.p3Reveal) { el.classList.add('hold'); p3Reveal(fr.map(x => ({ bag: x.bag })), `${fr.map(x => x._m).join(' & ')} RUNS REACHED`, art, () => { el.classList.remove('hold'); setTimeout(countUp, 150); }); } else setTimeout(countUp, 250);
+    const fr = quiet ? null : window._meFresh; if (!quiet) window._meFresh = null;
+    if (fr && fr.length && window.p3Reveal) { el.classList.add('hold'); p3Reveal(fr.map(x => ({ bag: x.bag })), `${fr.map(x => x._m).join(' & ')} RUNS REACHED`, art, () => { el.classList.remove('hold'); setTimeout(countUp, 150); }); } else setTimeout(countUp, quiet ? 0 : 250);
     el.classList.toggle('hasWon', !!wonHTML); el.classList.add('show');
   }
   el.addEventListener('click', e => { const t = e.target;
@@ -2647,4 +2648,135 @@
   // Modes cards: a MATES BOARD link on Endless and the tournament
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-mboard]'); if (!b) return; ev.stopPropagation(); ev.preventDefault();
     const k = b.dataset.mboard; showMatesBoard(k === 't' ? tourneyKey(Math.max(1, currentLeagueIdx())) : endlessKey(), k === 't' ? tourneyWeek(Math.max(1, currentLeagueIdx())).name : 'ENDLESS INNINGS'); }, true);
+})();
+
+// ── Online boards v3 (Nov 30, Joe): real groups of 100, fewer-balls tie-break online, basic cheat checks,
+// Monday results screen with promotion/relegation, mate overtake alerts, division badges, season honours.
+(function boardsV3() {
+  const O = window.FlickyOnline; if (!O) return;
+  const S = () => { const s = SAVE.section('online'); s.groups = s.groups || {}; return s; };
+  const okScore = (sc, b) => sc >= 0 && sc <= 2000 && (!b || sc <= b * 6);
+  // ---------- groups of 100: the first 100 players into a board make group 0, the next 100 group 1, ...
+  O.groupOf = async function (base) { const st = S(); if (st.groups[base] != null) return st.groups[base];
+    const F = O.F, ref = F.doc(O.db, 'groups', base);
+    const g = await F.runTransaction(O.db, async tx => { const d = await tx.get(ref); let n = 0, c = 0; if (d.exists()) { n = d.data().n || 0; c = d.data().c || 0; }
+      if (c >= 100) { n++; c = 0; } c++; if (d.exists()) tx.update(ref, { n, c }); else tx.set(ref, { n, c }); return n; });
+    st.groups[base] = g; SAVE.save(); return g; };
+  const gkey = (base, g) => `${base}:g${g}`;
+  // ---------- submit: your group's board (ranks) + the base board (mates search across groups)
+  O.submit = async function (key, score) {
+    if (!O.on) return; const e = (SAVE.section('season').boards || {})[key] || {}, balls = Math.round(e.balls || 0); score = Math.round(score);
+    if (!okScore(score, balls)) { track('board_reject', { key: key[0], score, balls }); return; }
+    try { const F = O.F, g = await O.groupOf(key), L = curLook();
+      const base = { name: O.cleanName(L.name), flag: String(L.flag || '').slice(0, 16), shirt: String(L.shirt || '').slice(0, 20), g: L.g === 'f' ? 'f' : 'm', uid: O.uid, score: e.best || score, at: F.serverTimestamp() };
+      let ext = {}; try { ext = { code: Mates.code(), mc: Mates.st().used || '', balls, dv: key[0] === 't' ? tdivState().d : 0 }; } catch (er) {}
+      for (const k of [gkey(key, g), key]) { const ref = F.doc(O.db, 'boards', k, 'scores', O.uid);
+        try { const cur = await F.getDoc(ref), c = cur.exists() ? cur.data() : null;
+          if (!c || base.score > (c.score || 0) || (base.score === c.score && balls && c.balls && balls < c.balls)) {
+            try { await F.setDoc(ref, Object.assign({}, base, ext)); O.matesOk = true; } catch (er) { O.matesOk = false; if (!c || base.score > (c.score || 0)) await F.setDoc(ref, base); } } } catch (er) {} }
+      await O.rankOf(key); } catch (er) { track('online_error', { where: 'submit3', msg: String(er && er.message || er).slice(0, 80) }); }
+  };
+  // ---------- rank inside your group, ties to fewer balls; keeps the whole sorted group for the result screen
+  O.rankOf = async function (key) {
+    if (!O.on) return null; const e = (SAVE.section('season').boards || {})[key]; if (!e) return null; const g = S().groups[key]; if (g == null) return null;
+    try { const F = O.F, snap = await F.getDocs(F.query(F.collection(O.db, 'boards', gkey(key, g), 'scores'), F.limit(100)));
+      const blk = (SAVE.section('online').blocked || []), mb = e.balls || 0;
+      const list = snap.docs.map(d => d.data()).filter(x => x.uid !== O.uid && !blk.includes(x.uid) && okScore(x.score || 0, x.balls || 0))
+        .map(x => ({ name: O.cleanName(x.name), s: x.score || 0, b: x.balls || 0, flag: x.flag || '', dv: x.dv || 0, uid: x.uid }));
+      list.push({ me: 1, name: curLook().name || 'YOU', s: e.best, b: mb, flag: curLook().flag || '' });
+      list.sort((a, b) => b.s - a.s || (a.b || 999) - (b.b || 999)); const rank = list.findIndex(x => x.me) + 1;
+      O.ranks[key] = { rank, of: 100, size: list.length, pct: rank / 100, best: e.best, balls: mb, top: list.slice(0, 5).map(x => x.s), topB: list.slice(0, 5).map(x => x.b), names: list.slice(0, 5).map(x => x.me ? null : x.name), list, online: true, at: Date.now() };
+      return O.ranks[key];
+    } catch (err) { track('online_error', { where: 'rank3', msg: String(err && err.message || err).slice(0, 80) }); return null; }
+  };
+  // ---------- Monday payout waits for real ranks when online play is configured
+  const _pay = window.payWeeklyBoards; let payWaiting = false;
+  window.payWeeklyBoards = function () {
+    const cfg = (GAME_CONFIG.online || {}).firebase || {};
+    if (cfg.apiKey && !O.on && !O._payReady && (window._payGiveUp || 0) < Date.now()) { if (!payWaiting) { payWaiting = true; const t0 = Date.now();
+        const iv = setInterval(async () => { if (O.on) { clearInterval(iv); try { const s = seasonState(), wk = weekKey(); await Promise.all(Object.keys(s.boards || {}).filter(k => k.split(':')[1] !== wk && !(s.boards[k] || {}).paid).map(k => O.rankOf(k))); } catch (e) {} O._payReady = true; payWaiting = false; _pay(); }
+          else if (Date.now() - t0 > 20000) { clearInterval(iv); window._payGiveUp = Date.now() + 864e5; payWaiting = false; _pay(); } }, 1000); }
+      return []; }
+    return _pay.apply(this, arguments); };
+  // ---------- division badge
+  const DVC = ['#c8834a', '#c9d3e6', '#FFC93A', '#5aa8ff', '#c77dff'];
+  window.divBadge = (d, size) => { d = Math.max(0, Math.min(4, d | 0)); const z = size || 22, nm = TDIVS[d].name;
+    return `<i class="dvB" title="${nm}" style="width:${z}px;height:${Math.round(z * 1.15)}px"><svg viewBox="0 0 20 23" width="${z}" height="${Math.round(z * 1.15)}"><path d="M10 1 L19 4 V11 C19 17 14.5 20.5 10 22 C5.5 20.5 1 17 1 11 V4 Z" fill="${DVC[d]}" stroke="#050A14" stroke-width="1.8"/><path d="M10 3.5 L16.5 5.6 V11 C16.5 15.6 13.2 18.4 10 19.6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><text x="10" y="15" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="10" fill="#14203a">${nm[0]}</text></svg></i>`; };
+  const st = document.createElement('style'); st.textContent = `
+  .dvB{display:inline-grid;place-items:center;vertical-align:middle;flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+  #wkRes{position:fixed;inset:0;z-index:9750;display:none;font-family:'Lilita One',sans-serif;color:#fff;text-align:center}
+  #wkRes.show{display:block}
+  #wkRes .bg{position:absolute;inset:0;background:center/cover;filter:blur(4px) brightness(.45);transform:scale(1.06)}
+  #wkRes .in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(max(var(--insT,0px),6px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 20px);box-sizing:border-box}
+  #wkRes small.k{font-size:13px;letter-spacing:.14em;color:#FFC93A}
+  #wkRes h2{margin:4px 0 0;font-weight:400;font-size:32px;text-shadow:0 3px 0 #050A14}
+  #wkRes .tn{font-size:15px;color:#cfe0ff;margin-top:2px}
+  #wkRes .pos{margin-top:18px;font-size:64px;line-height:1;text-shadow:0 5px 0 #050A14}#wkRes .pos em{font-style:normal;font-size:28px;color:#FFC93A}
+  #wkRes .sub{font-size:16px;color:#cfe0ff;margin-top:6px}
+  #wkRes .mv{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:14px}
+  #wkRes .mv .dvB{transform:scale(1)}#wkRes .mv .ar{font-size:34px;color:#4fd46a;animation:wkAr 1s ease-in-out infinite}#wkRes .mv .ar.dn{color:#ff7a6a}
+  #wkRes .mv .to{animation:wkUp .8s .5s cubic-bezier(.2,1.7,.4,1) both}
+  @keyframes wkUp{0%{transform:scale(.3) translateY(30px);opacity:0}100%{transform:none;opacity:1}}@keyframes wkAr{50%{transform:translateX(5px)}}
+  #wkRes .mvT{margin-top:10px;font-size:24px}#wkRes .mvT.up{color:#7CE07C}#wkRes .mvT.dn{color:#ff9a8a}#wkRes .mvT small{display:block;font-size:13px;color:#cfe0ff;margin-top:2px}
+  #wkRes .rows{margin-top:16px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px}
+  #wkRes .rw{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(10,24,52,.85);border:2px solid #050A14;text-align:left;font-size:15px}#wkRes .rw span{flex:1}#wkRes .rw b{font-weight:400;color:#FFC93A}#wkRes .rw img{height:34px}
+  #wkRes .go{margin-top:auto;width:100%;max-width:360px;height:62px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 5px 0 #050A14;color:#fff;font:22px 'Lilita One'}
+  #ovT{position:fixed;left:12px;right:12px;top:calc(max(var(--insT,0px),6px) + 58px);z-index:9600;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#2b5fb8,#173168);box-shadow:0 0 0 2px #FFC93A inset,0 5px 0 #050A14;font-family:'Lilita One',sans-serif;color:#fff;transform:translateY(calc(-100% - 220px));transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+  #ovT:not(.show){visibility:hidden;transition:transform .45s,visibility 0s .45s}#ovT.show{transform:none}#ovT .t{flex:1;font-size:14px;line-height:1.2}#ovT .t small{display:block;font:700 11px system-ui,sans-serif;color:#cfe0ff}
+  #ovT button{border:2px solid #050A14;border-radius:10px;background:linear-gradient(#5aa8ff,#2f6fe0);color:#fff;font:13px 'Lilita One';padding:6px 10px;box-shadow:0 2px 0 #050A14}#ovT .x{background:none;border:0;box-shadow:none;font-size:18px;padding:4px}
+  #ovT .av{position:relative;flex:none;width:36px;height:36px;overflow:visible;clip-path:inset(-14px -4px 0 -4px round 0 0 20px 20px)}#ovT .av:before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3a5aa8,#1a2a5a);border:2px solid #050A14;box-sizing:border-box}#ovT .av canvas{position:absolute;left:50%;top:-8%;height:400%;width:auto;transform:translateX(-50%)}
+  #v2honS .hn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#v2honS .hn span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.3);font-size:20px}#v2honS .hn small{font-size:10px;color:#9fb3e0;letter-spacing:.06em}`;
+  document.head.appendChild(st);
+  // ---------- honours (season trophy cabinet)
+  const H = () => { const h = SAVE.section('honours'); h.bestDiv = h.bestDiv || 0; h.wins = h.wins || 0; h.top10 = h.top10 || 0; h.promos = h.promos || 0; h.weeks = h.weeks || 0; h.eWins = h.eWins || 0; return h; };
+  // ---------- Monday results screen
+  const wk = document.createElement('div'); wk.id = 'wkRes'; document.body.appendChild(wk);
+  const rwL = r => [r.bag ? `${bagNm(r.bag)} BAG` : '', r.gems ? `${r.gems} GEMS` : '', r.coins ? `${r.coins} COINS` : ''].filter(Boolean).join(' + ');
+  window.showWeeklyResults = function (res) {
+    const t = res.find(x => x.kind === 't'), e = res.find(x => x.kind === 'e'), mv = res.move, h = H(), li = Math.max(1, currentLeagueIdx());
+    try { res.forEach(x => { if (x.kind === 't') { h.weeks++; if (x.rank === 1) h.wins++; if (x.rank <= 10) h.top10++; } else if (x.rank === 1) h.eWins++; }); if (mv && mv.move > 0) h.promos++; h.bestDiv = Math.max(h.bestDiv, tdivState().d); SAVE.save(); } catch (er) {}
+    const tw = t ? tourneyWeek(li, t.wk) : null, art = tw ? `assets/ui/leagues/lg_${leagueOfScene(tw.scene)}_tall.webp` : `assets/ui/leagues/lg_${li}_tall.webp`;
+    const dvFrom = mv ? mv.from : (t && t.div != null ? t.div : tdivState().d), dvTo = mv ? mv.to : dvFrom;
+    const mvHTML = mv && mv.move ? `<div class="mv">${divBadge(dvFrom, 54)}<span class="ar${mv.move < 0 ? ' dn' : ''}">${mv.move > 0 ? '▶' : '▶'}</span><span class="to">${divBadge(dvTo, 76)}</span></div>
+      <div class="mvT ${mv.move > 0 ? 'up' : 'dn'}">${mv.move > 0 ? `PROMOTED TO ${TDIVS[dvTo].name}!` : `DOWN TO ${TDIVS[dvTo].name}`}<small>${mv.move > 0 ? 'Bigger prizes this week' : mv.played ? 'Finish in the top 10 to go back up' : "You didn't play last week · top 10 go back up"}</small></div>`
+      : `<div class="mv"><span class="to">${divBadge(dvTo, 70)}</span></div><div class="mvT">STAYING IN ${TDIVS[dvTo].name}<small>Top 10 go up next Monday</small></div>`;
+    const rows = [t ? `<div class="rw"><img alt="" src="${CHEST_IMG_SRC[t.rew.bag] || CHEST_IMG_SRC.bronze}"><span>TOURNAMENT · <b>#${t.rank}</b></span>${rwL(t.rew)}</div>` : '', e ? `<div class="rw"><img alt="" src="${CHEST_IMG_SRC[e.rew.bag] || CHEST_IMG_SRC.bronze}"><span>ENDLESS · <b>#${e.rank}</b></span>${rwL(e.rew)}</div>` : ''].join('');
+    wk.innerHTML = `<div class="bg" style="background-image:url(${art})"></div><div class="in"><small class="k">LAST WEEK'S RESULTS</small><h2>${tw ? tw.name : 'WEEKLY RESULTS'}</h2><div class="tn">${TDIVS[dvFrom].name} DIVISION</div>
+      ${t ? `<div class="pos"><em>#</em>${t.rank}</div><div class="sub">${t.best} runs${t.balls ? ` (${t.balls} balls)` : ''} · in your group of 100</div>` : '<div class="pos" style="font-size:40px">DIDN\'T PLAY</div>'}
+      ${mvHTML}<div class="rows">${rows}</div><button class="go">${t || e ? 'COLLECT PRIZES' : 'CONTINUE'}</button></div>`;
+    wk.classList.add('show'); try { playAchievementChime(); } catch (er) {}
+    wk.querySelector('.go').onclick = () => { wk.classList.remove('show'); const rw = res.map(x => x.rew).filter(Boolean);
+      if (rw.length && window.p3Reveal) { const flat = []; rw.forEach(r => { if (r.bag) flat.push({ bag: r.bag }); if (r.gems) flat.push({ gems: r.gems }); if (r.coins) flat.push({ coins: r.coins }); }); p3Reveal(flat, "LAST WEEK'S PRIZES", art); } };
+  };
+  // ---------- division badge beside names on the Mates board, and yours on the result
+  const _mb = O.matesBoard; O.matesBoard = async function (key) { const r = await _mb.apply(this, arguments); return r; };
+  const mo = new MutationObserver(() => { document.querySelectorAll('#mbPop .mr .nm:not([data-dv]), #meRes .bd .mr .nm:not([data-dv])').forEach(n => { n.dataset.dv = 1; const row = n.closest('.mr'), nmTxt = n.textContent.trim();
+      let d = null; if (row.classList.contains('me')) d = tdivState().d; else { const L = window._lastMates || []; const m = L.find(x => nmTxt.endsWith(x.name)); if (m && m.dv != null) d = m.dv; }
+      if (d != null) n.insertAdjacentHTML('afterbegin', divBadge(d, 16) + ' '); }); });
+  mo.observe(document.body, { childList: true, subtree: true });
+  const _mb2 = O.matesBoard; O.matesBoard = async function (key) { const r = await _mb2.apply(this, arguments); window._lastMates = r || []; return r; };
+  // ---------- mate overtake alerts: when you open the game (and the Modes screen), tell you who passed you since last time
+  const ov = document.createElement('div'); ov.id = 'ovT'; document.body.appendChild(ov);
+  async function checkOvertakes() { try { const seen = SAVE.section('mateSeen'), out = [];
+      for (const [key, title] of [[endlessKey(), 'Endless'], [tourneyKey(Math.max(1, currentLeagueIdx())), 'the tournament']]) {
+        const e = (SAVE.section('season').boards || {})[key]; if (!e || !e.best) continue; const L = await O.matesBoard(key); if (!L) continue;
+        const prev = seen[key] || {}; L.forEach(m => { const before = prev[m.name]; if (m.s > e.best && (before == null || before <= e.best)) out.push({ m, title, key, gap: m.s - e.best }); });
+        seen[key] = Object.fromEntries(L.map(m => [m.name, m.s])); }
+      SAVE.save(); if (!out.length) return; const o = out[0];
+      ov.innerHTML = `<i class="av"><canvas data-av="${String(o.m.name).replace(/"/g, '')}" width="10" height="10"></canvas></i><span class="t">${o.m.name} just passed you in ${o.title}!<small>${o.m.s} runs · you need ${o.gap + 1} more${out.length > 1 ? ` · +${out.length - 1} more` : ''}</small></span><button data-ovs>SEE BOARD</button><button class="x" data-ovx aria-label="Close">✕</button>`;
+      try { paintPlayerTo(ov.querySelector('canvas'), rivalLook(o.m.name)); } catch (er) {}
+      ov.dataset.key = o.key; ov.dataset.t = o.title; ov.classList.add('show'); setTimeout(() => ov.classList.remove('show'), 9000);
+    } catch (e) {} }
+  window.checkOvertakes = checkOvertakes;
+  ov.addEventListener('click', e => { if (e.target.closest('[data-ovx]')) { ov.classList.remove('show'); return; } if (e.target.closest('[data-ovs]')) { ov.classList.remove('show'); try { showMatesBoard(ov.dataset.key, ov.dataset.t === 'Endless' ? 'ENDLESS INNINGS' : tourneyWeek(Math.max(1, currentLeagueIdx())).name); } catch (er) {} } });
+  const kick = () => { if (O.on || window._matesMock) checkOvertakes(); else setTimeout(kick, 3000); }; setTimeout(kick, 9000);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#eventsNavBtn')) setTimeout(checkOvertakes, 1500); }, true);
+  // ---------- season honours card on the Profile, under the trophy cabinet
+  const _rs = window.renderStatsScreen; if (typeof _rs === 'function') window.renderStatsScreen = function () { const r = _rs.apply(this, arguments);
+    try { const h = H(), d = Math.max(h.bestDiv, tdivState().d), body = document.getElementById('statsBody'); if (!body || (typeof statsTab !== 'undefined' && statsTab !== 'career')) return r;
+      let el = document.getElementById('v2honS'); if (!el) { el = document.createElement('div'); el.id = 'v2honS'; const cab = document.getElementById('v2cabS'); if (cab && cab.nextSibling) body.insertBefore(el, cab.nextSibling); else body.insertBefore(el, body.firstChild); }
+      const aT = allTimeBest('tourney'), aE = allTimeBest('endless');
+      el.innerHTML = `<div style="margin:4px 0 10px;padding:10px;border-radius:16px;border:3px solid #050A14;background:#14203a;font-family:'Lilita One',sans-serif;color:#fff"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">${divBadge(d, 24)}<span style="flex:1">WEEKLY HONOURS</span><span style="color:#FFC93A">BEST: ${TDIVS[d].name}</span></div>
+        <div class="hn"><span>${h.wins}<small>WEEKLY WINS</small></span><span>${h.top10}<small>TOP 10s</small></span><span>${h.promos}<small>PROMOTIONS</small></span><span>${aT ? aT.s : '-'}<small>TOURNEY BEST</small></span><span>${aE ? aE.s : '-'}<small>ENDLESS BEST</small></span><span>${h.weeks}<small>WEEKS PLAYED</small></span></div></div>`;
+    } catch (e) {} return r; };
 })();

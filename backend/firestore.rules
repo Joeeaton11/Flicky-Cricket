@@ -25,15 +25,28 @@ service cloud.firestore {
     match /boards/{key}/scores/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'flag', 'shirt', 'g', 'score', 'at', 'code', 'mc', 'balls'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'flag', 'shirt', 'g', 'score', 'at', 'code', 'mc', 'balls', 'dv'])
         && request.resource.data.uid == uid && okLook(request.resource.data)
         && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 5000
         // Nov 30: mates boards. code = your invite code, mc = the code you joined with, balls = balls faced (ties)
         && (!('code' in request.resource.data) || (request.resource.data.code is string && request.resource.data.code.matches('^[A-Z0-9]{0,6}$')))
         && (!('mc' in request.resource.data) || (request.resource.data.mc is string && request.resource.data.mc.matches('^[A-Z0-9]{0,6}$')))
-        && (!('balls' in request.resource.data) || (request.resource.data.balls is int && request.resource.data.balls >= 0 && request.resource.data.balls <= 2000))
+        && (!('balls' in request.resource.data) || (request.resource.data.balls is int && request.resource.data.balls >= 0 && request.resource.data.balls <= 2000
+              && (request.resource.data.balls == 0 || request.resource.data.score <= request.resource.data.balls * 6)))   // Nov 30: no more than six an over-ball
+        && (!('dv' in request.resource.data) || (request.resource.data.dv is int && request.resource.data.dv >= 0 && request.resource.data.dv <= 4))
         && request.resource.data.at == request.time
-        && (resource == null || request.resource.data.score > resource.data.score);
+        && (resource == null || request.resource.data.score > resource.data.score
+            || (request.resource.data.score == resource.data.score && 'balls' in request.resource.data && 'balls' in resource.data
+                && request.resource.data.balls > 0 && request.resource.data.balls < resource.data.balls));   // Nov 30: same runs off fewer balls
+    }
+
+    // Nov 30: groups of 100 per weekly board. n = the group being filled, c = players in it. Each new player adds one.
+    match /groups/{key} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['n', 'c']) && request.resource.data.n == 0 && request.resource.data.c == 1;
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['n', 'c'])
+        && ((request.resource.data.n == resource.data.n && request.resource.data.c == resource.data.c + 1 && request.resource.data.c <= 100)
+          || (request.resource.data.n == resource.data.n + 1 && request.resource.data.c == 1 && resource.data.c >= 100));
     }
 
     // reports of offensive names (read them in the Firebase console)
