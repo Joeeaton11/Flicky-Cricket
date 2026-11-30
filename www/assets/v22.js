@@ -2433,3 +2433,87 @@
     upd(); setInterval(upd, 2000); }
   add();
 })();
+
+// ── Tournament + Endless results (Nov 30, Joe): proper card · your player + score · rank in your group of 100 · next prize bar ·
+// the five players around you · Endless bags as pictures · Play again shows its cost · "<" back · small PRACTICE tag while offline.
+(function modeResV22() {
+  const st = document.createElement('style'); st.textContent = `
+  #meRes{position:fixed;inset:0;z-index:9400;display:none;font-family:'Lilita One',sans-serif;color:#fff;overflow:hidden}
+  #meRes.show{display:block}
+  #meRes .bg{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(4px) brightness(.5);transform:scale(1.06)}
+  #meRes .sh{position:absolute;inset:0;background:linear-gradient(rgba(1,22,44,.1),rgba(1,22,44,.55) 40%,#01162C 72%)}
+  #meRes .in{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(max(var(--insT,0px),6px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);box-sizing:border-box}
+  #meRes .top{display:flex;align-items:center;gap:10px;min-height:44px}
+  #meRes .top .evBack{flex:none}
+  #meRes .rib{flex:1;text-align:center;margin-right:44px}
+  #meRes .rib b{display:inline-block;font-weight:400;font-size:19px;padding:5px 18px;border-radius:10px;border:3px solid #050A14;background:linear-gradient(#ffe08a,#f0a21a);color:#4a2a0c;box-shadow:0 4px 0 #050A14;transform:rotate(-1.5deg)}
+  #meRes .rib.e b{background:linear-gradient(#ffb0ec,#d04ab0);color:#fff;text-shadow:0 2px 0 #5a0a48}
+  #meRes .prc{display:block;margin-top:6px;font-size:10px;letter-spacing:.1em;color:#9fb3e0}
+  #meRes .hero{position:relative;display:flex;align-items:flex-end;height:210px;margin-top:6px}
+  #meRes .hero canvas{height:220px;width:auto;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5));margin-left:-6px}
+  #meRes .sc{flex:1;text-align:center;padding-bottom:26px}
+  #meRes .sc .n{font-size:72px;line-height:.9;text-shadow:0 5px 0 #050A14}
+  #meRes .sc .u{font-size:20px;color:#cfe0ff}
+  #meRes .sc .nb{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:9px;background:#23912a;border:2px solid #050A14;font-size:13px}
+  #meRes .sc .bs{display:block;margin-top:8px;font-size:13px;color:#9fb3e0}
+  #meRes .rk{margin-top:6px;text-align:center;font-size:24px}#meRes .rk em{font-style:normal;color:#FFC93A}#meRes .rk small{display:block;font-size:12px;color:#9fb3e0;margin-top:2px}
+  #meRes .nx{margin:10px 0 0;padding:9px 12px;border-radius:14px;background:rgba(10,24,52,.85);border:2px solid #050A14}
+  #meRes .nx .l{display:flex;align-items:center;gap:8px;font-size:13px}#meRes .nx .l img{height:34px}#meRes .nx .l span{flex:1}#meRes .nx .l b{font-weight:400;color:#FFC93A}
+  #meRes .nx .bar{height:12px;border-radius:7px;background:#050A14;margin-top:6px;overflow:hidden}#meRes .nx .bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(#9cf06a,#2f9a26)}
+  #meRes .bd{margin-top:10px;border-radius:14px;background:rgba(10,24,52,.85);border:2px solid #050A14;overflow:hidden}
+  #meRes .bd div{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:14px;border-top:1px solid rgba(255,255,255,.07)}
+  #meRes .bd div:first-child{border-top:0}#meRes .bd div span:first-child{width:36px;color:#9fb3e0}#meRes .bd div span:nth-child(2){flex:1}
+  #meRes .bd div.me{background:linear-gradient(90deg,#FFC93A,#f0a21a);color:#4a2a0c}#meRes .bd div.me span:first-child{color:#4a2a0c}
+  #meRes .won{margin-top:10px;text-align:center}#meRes .won small{font-size:12px;color:#FFC93A;letter-spacing:.1em}
+  #meRes .won .bags{display:flex;justify-content:center;gap:14px;margin-top:4px}#meRes .won .bags span{display:flex;flex-direction:column;align-items:center;font-size:12px}#meRes .won .bags img{height:70px;animation:meBag .6s cubic-bezier(.2,1.7,.4,1) both}
+  @keyframes meBag{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+  #meRes .bt{margin-top:auto;padding-top:12px}
+  #meRes .bt button{width:100%;height:62px;border-radius:16px;border:3px solid #050A14;box-shadow:0 5px 0 #050A14;font:23px 'Lilita One',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+  #meRes .bt .ag{background:linear-gradient(#fff27f,#ffc61a 55%,#f0a000);color:#5a3300}#meRes .bt .ag.gem{background:linear-gradient(#d98fff,#a748f0 55%,#7e23d6);color:#fff}
+  #meRes .bt .hIco{width:24px;height:24px}
+  #meRes .bt small{display:block;text-align:center;margin-top:8px;font-size:12px;color:#9fb3e0}`;
+  document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'meRes'; document.body.appendChild(el);
+  const nm = i => BOARD_NAMES[(i * 7 + 5) % BOARD_NAMES.length];
+  const _me = window.modeEnd;
+  window.modeEnd = function () {
+    const c = window.chase || {}, mode = c.mode, board = c.board, li = c.leagueIdx || Math.max(1, currentLeagueIdx()), r0 = runs;
+    let prevBest = 0, prevBadges = {}; try { prevBest = ((SAVE.section('season').boards || {})[board] || {}).best || 0; prevBadges = Object.assign({}, seasonState().endlessBadges || {}); } catch (e) {}
+    const out = _me.apply(this, arguments);
+    if (mode !== 'tourney' || c.oo) { if (mode !== 'endless') return out; }
+    try { show(mode, board, li, r0, prevBest, prevBadges); } catch (e) { console.log(e); }
+    return out;
+  };
+  function show(mode, board, li, sc, prevBest, prevBadges) {
+    const T = mode === 'tourney', stt = T ? tourneyStats(li) : endlessStats(), rk = BACKEND.rank(board, stt.mean, stt.sd); if (!rk) return;
+    const rv = BACKEND.rivals ? BACKEND.rivals(board, stt.mean, stt.sd) : [], of = rk.of || 100, pct = Math.max(1, Math.ceil((rk.pct != null ? rk.pct : rk.rank / of) * 100));
+    const S = GAME_CONFIG.season, R = S.tournament.rewards, art = T ? `assets/ui/leagues/lg_${li}_tall.webp` : `assets/ui/leagues/lg_${leagueOfScene(endlessScene())}_tall.webp`;
+    // next prize (tournament) or next milestone (endless)
+    let nxHTML = '', wonHTML = '';
+    if (T) { const tiers = [[50, R.top50, 'TOP 50%'], [10, R.top10, 'TOP 10%'], [1, R.top1, 'TOP 1%']], nx = tiers.find(t => pct > t[0]);
+      if (nx) { const needRank = Math.max(1, Math.floor(nx[0] / 100 * of)), need = (rv[needRank - 1] || 0) + 1, from = Math.max(0, (rv[Math.min(rv.length - 1, Math.floor(0.5 * of))] || 0)), fill = Math.max(4, Math.min(100, rk.best / need * 100));
+        nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[nx[1].bag]}"><span>${nx[2]} · <b>${bagNm(nx[1].bag)} BAG${nx[1].gems ? ' + ' + nx[1].gems + ' GEMS' : ''}</b></span><span style="flex:none">BEAT <b>${need - 1}</b></span></div><div class="bar"><i style="width:${fill}%"></i></div></div>`; }
+      else nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC.gold}"><span>You're in the <b>TOP 1%</b> · hold on till Monday</span></div></div>`; }
+    else { const ms = S.endless.milestones, fresh = ms.filter(m => sc >= m && !prevBadges[m]), nx = ms.find(m => rk.best < m);
+      if (fresh.length) wonHTML = `<div class="won"><small>YOU WON</small><div class="bags">${fresh.map((m, i) => `<span><img alt="" style="animation-delay:${0.3 + i * 0.2}s" src="${CHEST_IMG_SRC[ENDLESS_BAGS[m]]}">${m} RUNS</span>`).join('')}</div></div>`;
+      if (nx) nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[ENDLESS_BAGS[nx]]}"><span>${nx} RUNS · <b>${bagNm(ENDLESS_BAGS[nx])} BAG</b></span><span style="flex:none"><b>${nx - rk.best}</b> TO GO</span></div><div class="bar"><i style="width:${Math.max(4, rk.best / nx * 100)}%"></i></div></div>`; }
+    // five players around you
+    const rows = []; const a = Math.max(1, Math.min(of - 4, rk.rank - 2));
+    for (let pos = a; pos < a + 5; pos++) { if (pos === rk.rank) rows.push(`<div class="me"><span>#${pos}</span><span>${curLook().name || 'YOU'} (YOU)</span><span>${rk.best}</span></div>`); else { const ix = pos < rk.rank ? pos - 1 : pos - 2; rows.push(`<div><span>#${pos}</span><span>${rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix)}</span><span>${rv[ix] != null ? rv[ix] : '-'}</span></div>`); } }
+    // play again cost
+    const tk = ticketsToday(), free = tk[mode] < 1, cost = T ? `${(2 * THEMED_LEAGUES[Math.max(1, currentLeagueIdx())].entry).toLocaleString()} <i class="hIco hi-coin"></i>` : `${S.endless.ticketGems} <i class="hIco hi-gem"></i>`;
+    const newBest = sc > prevBest && prevBest > 0;
+    el.innerHTML = `<div class="bg" style="background-image:url(${art})"></div><div class="sh"></div><div class="in">
+      <div class="top"><button class="evBack" data-mex aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="rib${T ? '' : ' e'}"><b>${T ? 'WEEKLY TOURNAMENT' : 'ENDLESS INNINGS'}</b>${rk.online ? '' : '<span class="prc">PRACTICE BOARD · ONLINE SOON</span>'}</div></div>
+      <div class="hero"><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n">${sc}</div><div class="u">RUNS</div>${newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Your best this week: ${rk.best}`}</span></div></div>
+      <div class="rk">#<em>${rk.rank}</em> IN YOUR GROUP<small>${of} players · top ${pct}% · ${T ? `ends in ${passDaysLeftWeek()} day${passDaysLeftWeek() === 1 ? '' : 's'}` : 'new ground every Monday'}</small></div>
+      ${wonHTML}${nxHTML}<div class="bd">${rows.join('')}</div>
+      <div class="bt"><button class="ag${!free && !T ? ' gem' : ''}" data-mea>PLAY AGAIN · ${free ? 'FREE' : cost}</button></div></div>`;
+    try { paintPlayerTo(el.querySelector('#meP'), curLook()); } catch (e) {}
+    el.classList.add('show');
+  }
+  el.addEventListener('click', e => { const t = e.target;
+    if (t.closest('[data-mex]')) { el.classList.remove('show'); try { document.getElementById('netsBack').click(); } catch (er) {} return; }
+    if (t.closest('[data-mea]')) { el.classList.remove('show'); try { document.getElementById('netsAgain').click(); } catch (er) {} } });
+})();
