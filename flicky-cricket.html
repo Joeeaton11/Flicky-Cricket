@@ -22974,8 +22974,39 @@ function tourneyStats(idx) { return tourneyStatsDiv(tdivState().d); }
 function boardStats(key) { if (key[0] !== 't') return endlessStats(); if (key.includes(':d')) return tourneyStatsDiv(+key.split(':d')[1]); const b = +key.split(':b')[1]; const m = leagueTarget(THEMED_LEAGUES[b === 1 ? 5 : b === 2 ? 13 : 23]); return { mean: Math.round(m * 0.95), sd: Math.round(m * 0.28) }; }
 // ---------- Endless Innings: weekly ground, unlimited balls, 1 wicket, one second life ----------
 // Nov 30 (Joe): each week's tournament has its own name and ground; same name for everyone, ground picked from grounds you've reached
-const TOURNEY_NAMES = ['FLOODLIGHT SHIELD', 'MONSOON CLASSIC', 'GOLDEN BAT TROPHY', 'SUPER SIX SHOWDOWN', 'BOUNDARY BASH', 'TWILIGHT TROPHY', 'BIG HIT CLASSIC', 'SUMMER SLAM', 'SKYSCRAPER SERIES', 'CENTURY CUP'];
-function tourneyWeek(cur) { const r = _seeded('tw' + weekKey()), name = TOURNEY_NAMES[Math.floor(r() * TOURNEY_NAMES.length)], sc = allScenesUpTo(Math.max(1, cur || currentLeagueIdx())); return { name, scene: sc[Math.floor(_seeded('ts' + weekKey() + cur)() * sc.length)] }; }
+// Nov 30 (Joe): names match the type of ground
+const TOURNEY_NAMES_BY = [
+  [/^(tg|tm|tr|ts|tv|ty)_/, ['GULLY GAUNTLET', 'BACKYARD BASH', 'STREET SIXES']],
+  [/^te_/, ['FLOODLIGHT SHIELD', 'TWILIGHT TROPHY', 'SUNSET SERIES']],
+  [/^tc_/, ['BEACH BASH', 'TIDE TURNER TROPHY', 'SURF & SIXES']],
+  [/^tf_/, ['CARNIVAL CUP', 'BIG TOP BASH', 'FAIRGROUND FRENZY']],
+  [/^(tl|to|th)_/, ['COUNTY CLASSIC', 'SUMMER SHIELD', 'VILLAGE TO VICTORY']],
+  [/^ta_/, ['SUNBURN SERIES', 'SOUTHERN CROSS CUP', 'SUMMER SLAM']],
+  [/^td_/, ['DESERT SIX-HIT', 'OASIS OPEN', 'SANDSTORM SHIELD']],
+  [/^tsl_/, ['SPICE ISLAND SERIES', 'TEA COUNTRY CUP', 'MONSOON CLASSIC']],
+  [/^ti_/, ['MONSOON CLASSIC', 'MAIDAN MASTERS', 'FESTIVAL OF SIXES']],
+  [/^tcc_/, ['CALYPSO CUP', 'ISLAND SIXES', 'STEEL DRUM SHIELD']],
+  [/^tsa_/, ['HIGHVELD SHIELD', 'CAPE CLASSIC', 'SAFARI SIXES']],
+  [/^tbd_/, ['DELTA DERBY', 'RIVER CITY ROUND', 'MONSOON MASTERS']],
+  [/^tnz_/, ['FERN TROPHY', 'LONG WHITE CLOUD CUP', 'HARBOUR HIT']],
+  [/^tpi_/, ['PIRATE PLUNDER', 'SKULL & SIXES', 'TREASURE TROPHY']],
+  [/^tpk_/, ['SWING KINGS CUP', 'MOUNTAIN PASS CUP', 'CITY OF LIGHTS SERIES']],
+  [/^thw_/, ['FRIGHT NIGHT', 'GHOUL GAUNTLET', 'PUMPKIN PARTY']],
+  [/^tfr_/, ['SHOWDOWN AT SUNDOWN', 'GOLD RUSH CUP', 'RODEO ROUND-UP']],
+  [/^tfz_/, ['FROSTBITE FINALS', 'ICE AGE CUP', 'POLAR PLUNGE']],
+  [/^tco_/, ['MOON SHOT CUP', 'ZERO-G SERIES', 'STAR SIXES']],
+  [/^tin_/, ['LAVA LASHES', 'RING OF FIRE CUP', 'MAGMA MASTERS']],
+  [/^tne_/, ['NEON NIGHTS', 'SKYSCRAPER SERIES', 'CIRCUIT SIXES']],
+  [/^tju_/, ['JUNGLE JAMBOREE', 'VINE SWING CUP', 'DINO DASH']],
+  [/^tkn_/, ["KNIGHTS' JOUST", 'CASTLE CLASSIC', 'ROYAL SIEGE']],
+  [/^tbr_/, ['COG & CRANK CUP', 'AIRSHIP ACES', 'STEAM SIXES']],
+  [/^twz_/, ['SPELLBINDER CUP', "WIZARD'S WAGER", "DRAGON'S DUEL"]],
+  [/^tdp_/, ['DEEP SEA DERBY', 'CORAL CUP', 'SUNKEN SIXES']],
+  [/^tet_/, ['GLADIATOR GAMES', "PHARAOH'S CUP", 'EMPIRE SHIELD']],
+];
+const TOURNEY_NAMES = ['BIG HIT CLASSIC', 'CENTURY CUP', 'BOUNDARY BASH'];
+function tourneyWeek(cur) { const sc = allScenesUpTo(Math.max(1, cur || currentLeagueIdx())), scene = sc[Math.floor(_seeded('ts' + weekKey() + cur)() * sc.length)];
+  const set = (TOURNEY_NAMES_BY.find(x => x[0].test(scene)) || [null, TOURNEY_NAMES])[1]; return { name: set[Math.floor(_seeded('tw' + weekKey())() * set.length)], scene }; }
 function allTimeBest(mode) { const a = SAVE.section('allTime'); return a[mode] || null; }
 const ENDLESS_BAGS = { 50: 'bronze', 100: 'silver', 200: 'gold' };   // Nov 30 (Joe): Endless milestones pay a bag, once a season
 function endlessKey() { return `e:${weekKey()}`; }
@@ -24223,13 +24254,13 @@ function renderCompeteV2() {
     const tfill = !rk ? 0 : rk <= 1 ? 100 : rk <= 10 ? 50 + (10 - rk) / 9 * 50 : rk <= 50 ? (50 - rk) / 40 * 50 : 0;
     const tw = tourneyWeek(cur), atT = allTimeBest('tourney'), atE = allTimeBest('endless');
     posters.push(poster({ k: 'tourney', ico: 'tourney', col: '#FFC93A', lg: leagueOfScene(tw.scene), timer: `ENDS IN <b>${passDaysLeftWeek()} DAYS</b>`, name: tw.name, tag: `${DV.name} DIVISION · WEEKLY TOURNAMENT`,
-      goal: (trk && trk.best ? `YOU: <em>${trk.best}</em> RUNS · <em>#${trk.rank}</em> OF 100<small class="duPot tz ${tdivZone(trk.rank)}">${tdivZone(trk.rank) === 'up' ? `▲ PROMOTION ZONE · ${TDIVS[tdivState().d + 1].name} NEXT WEEK` : tdivZone(trk.rank) === 'down' ? '▼ RELEGATION ZONE · PLAY AGAIN TO CLIMB' : `SAFE · TOP ${TDIV_UP} GO UP`}</small>` : `MOST RUNS OFF <em>${matchBand(cur).balls}</em> BALLS<small class="duPot">TOP ${TDIV_UP} GO UP · EVERYONE WHO PLAYS GETS A ${bagNm(DV.rew.all.bag)} BAG</small>`) + (atT ? `<small class="duPot atb">ALL-TIME BEST ${atT.s} (${atT.b})</small>` : ''),
+      goal: (trk && trk.best ? `YOU: <em>${trk.best}</em> RUNS · <em>#${trk.rank}</em> OF 100<small class="duPot tz ${tdivZone(trk.rank)}">${tdivZone(trk.rank) === 'up' ? `▲ PROMOTION ZONE · ${TDIVS[tdivState().d + 1].name} NEXT WEEK` : tdivZone(trk.rank) === 'down' ? '▼ RELEGATION ZONE · PLAY AGAIN TO CLIMB' : `SAFE · TOP ${TDIV_UP} GO UP`}</small>` : `MOST RUNS OFF <em>${matchBand(cur).balls}</em> BALLS<small class="duPot">TOP ${TDIV_UP} GO UP · EVERYONE WHO PLAYS GETS A ${bagNm(DV.rew.all.bag)} BAG</small>`) + (atT ? `<small class="duPot atb">ALL-TIME BEST ${atT.s} (${atT.b})</small>` : '') + '<button class="duDraw mb" data-mboard="t">MATES BOARD ›</button>',
       road: track(tiers.map((t, i) => ({ r: t[2], label: t[1], sub: t[3], done: rk && rk <= t[0], next: (!rk && i === 0) || (rk && rk > t[0] && (i === 0 || rk <= tiers[i - 1][0])) })), tfill),
       rules: `${matchBand(cur).balls} balls, 2 wickets, as many runs as you can. Your best score this week counts; ties go to fewer balls. You're in a group of 100 in the ${DV.name.toLowerCase()} division: the top ${TDIV_UP} go up a division next week and the bottom ${100 - TDIV_DOWN + 1} go down (not from Club, and never in your first week up). Not playing counts as finishing bottom. Everyone who plays gets a ${bagNm(DV.rew.all.bag).toLowerCase()} bag.${trk ? boardHtml(trk) : ''}`,
       btn: play('tourney', todo.tourney, (2 * THEMED_LEAGUES[cur].entry).toLocaleString() + '<i class="hIco hi-coin"></i>') }));
     const badges = seasonState().endlessBadges || {}, eb = erk ? erk.best : 0, ms = GAME_CONFIG.season.endless.milestones;
     posters.push(poster({ k: 'endless', ico: 'endless', col: '#ff7ad9', lg: leagueOfScene(es), timer: `NEW GROUND IN <b>${passDaysLeftWeek()} DAYS</b>`, name: 'ENDLESS INNINGS', tag: `${THEMED_LEAGUES[leagueOfScene(es)].name} · ONE WICKET · NO BALL LIMIT`,
-      goal: (eb ? `YOUR BEST <em>${eb}</em> RUNS` : `HOW FAR CAN YOU GO?`) + (atE ? `<small class="duPot atb">ALL-TIME BEST ${atE.s} (${atE.b})</small>` : ''),
+      goal: (eb ? `YOUR BEST <em>${eb}</em> RUNS` : `HOW FAR CAN YOU GO?`) + (atE ? `<small class="duPot atb">ALL-TIME BEST ${atE.s} (${atE.b})</small>` : '') + '<button class="duDraw mb" data-mboard="e">MATES BOARD ›</button>',
       road: track(ms.map((m, i) => ({ r: { bag: ENDLESS_BAGS[m] }, label: `${m} RUNS`, sub: `${bagNm(ENDLESS_BAGS[m])} BAG`, done: !!badges[m] || eb >= m, next: eb < m && (i === 0 || eb >= ms[i - 1]) })), Math.min(100, eb / ms[ms.length - 1] * 100)),
       rules: `Unlimited balls and one wicket, with one second life. Reach ${ms.map(m => `${m} runs for a ${bagNm(ENDLESS_BAGS[m]).toLowerCase()} bag`).join(', ')} (once a season). Ranked like the tournament.${erk ? boardHtml(erk) : ''}`,
       btn: play('endless', todo.endless, S.endless.ticketGems + '<i class="hIco hi-gem"></i>') }));

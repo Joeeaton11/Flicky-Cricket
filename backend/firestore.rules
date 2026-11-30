@@ -25,9 +25,13 @@ service cloud.firestore {
     match /boards/{key}/scores/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'flag', 'shirt', 'g', 'score', 'at'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'flag', 'shirt', 'g', 'score', 'at', 'code', 'mc', 'balls'])
         && request.resource.data.uid == uid && okLook(request.resource.data)
         && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 5000
+        // Nov 30: mates boards. code = your invite code, mc = the code you joined with, balls = balls faced (ties)
+        && (!('code' in request.resource.data) || (request.resource.data.code is string && request.resource.data.code.matches('^[A-Z0-9]{0,6}$')))
+        && (!('mc' in request.resource.data) || (request.resource.data.mc is string && request.resource.data.mc.matches('^[A-Z0-9]{0,6}$')))
+        && (!('balls' in request.resource.data) || (request.resource.data.balls is int && request.resource.data.balls >= 0 && request.resource.data.balls <= 2000))
         && request.resource.data.at == request.time
         && (resource == null || request.resource.data.score > resource.data.score);
     }

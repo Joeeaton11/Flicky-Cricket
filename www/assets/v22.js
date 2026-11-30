@@ -2523,3 +2523,81 @@
       (async () => { try { if (navigator.share) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); showMessage('COPIED · PASTE IT ANYWHERE', '#22c55e', 1800); } catch (er) {} })(); } });
 })();
 (function () { const st = document.createElement('style'); st.textContent = `.duPot.tz.up{color:#7CE07C}.duPot.tz.down{color:#ff7a6a}.duPot.tz.safe{color:#cfe0ff}`; document.head.appendChild(st); })();
+
+// ── Mates boards (Nov 30, Joe): Endless (and the tournament) against your actual mates: people you invited, the mate who
+// invited you, the others they invited, and your club. Board entries carry your invite code (code), the code you joined
+// with (mc) and balls faced. Needs backend/firestore.rules published; until then the extra fields are dropped and the
+// board says "coming soon" rather than breaking your score.
+(function matesBoards() {
+  const O = window.FlickyOnline; if (!O) return;
+  O.submit = async function (key, score) {
+    if (!O.on) return; const F = O.F, ref = F.doc(O.db, 'boards', key, 'scores', O.uid);
+    try { const cur = await F.getDoc(ref); score = Math.round(score);
+      if (!cur.exists() || score > (cur.data().score || 0)) { const L = curLook(), e = (SAVE.section('season').boards || {})[key] || {};
+        const base = { name: O.cleanName(L.name), flag: String(L.flag || '').slice(0, 16), shirt: String(L.shirt || '').slice(0, 20), g: L.g === 'f' ? 'f' : 'm', uid: O.uid, score, at: F.serverTimestamp() };
+        let ext = {}; try { ext = { code: Mates.code(), mc: Mates.st().used || '', balls: Math.round(e.balls || 0) }; } catch (er) {}
+        try { await F.setDoc(ref, Object.assign({}, base, ext)); O.matesOk = true; } catch (er) { O.matesOk = false; await F.setDoc(ref, base); } }
+      await O.rankOf(key); } catch (e) { track('online_error', { where: 'submit', msg: String(e && e.message || e).slice(0, 80) }); }
+  };
+  O.matesBoard = async function (key) {
+    if (window._matesMock) return window._matesMock;
+    if (!O.on) return null; const F = O.F, col = F.collection(O.db, 'boards', key, 'scores'), got = new Map(), add = d => { const x = d.data && d.data(); if (x && x.uid) got.set(x.uid, x); };
+    let my = '', used = ''; try { my = Mates.code(); used = Mates.st().used || ''; } catch (e) {}
+    const qs = []; if (my) qs.push(F.getDocs(F.query(col, F.where('mc', '==', my), F.limit(50))));
+    if (used) { qs.push(F.getDocs(F.query(col, F.where('code', '==', used), F.limit(1)))); qs.push(F.getDocs(F.query(col, F.where('mc', '==', used), F.limit(50)))); }
+    (await Promise.allSettled(qs)).forEach(r => { if (r.status === 'fulfilled') r.value.docs.forEach(add); });
+    try { if (window.FlickyClub && FlickyClub.mine()) { if (!FlickyClub.members || !FlickyClub.members.length) await FlickyClub.load();
+        const ds = await Promise.allSettled((FlickyClub.members || []).map(m => m.uid).filter(Boolean).slice(0, 30).map(u => F.getDoc(F.doc(O.db, 'boards', key, 'scores', u))));
+        ds.forEach(r => { if (r.status === 'fulfilled' && r.value.exists()) add(r.value); }); } } catch (e) {}
+    got.delete(O.uid); const blk = (SAVE.section('online').blocked || []);
+    return [...got.values()].filter(x => !blk.includes(x.uid)).map(x => ({ name: O.cleanName(x.name), s: x.score || 0, b: x.balls || 0, flag: x.flag || '' }));
+  };
+  // pop-up: you + your mates, best first, ties to fewer balls
+  const st = document.createElement('style'); st.textContent = `
+  #mbPop{position:fixed;inset:0;z-index:9700;display:none;place-items:center;background:rgba(5,10,24,.75);font-family:'Lilita One',sans-serif;color:#fff}
+  #mbPop.show{display:grid}
+  #mbPop .c{position:relative;width:min(340px,90vw);max-height:78dvh;display:flex;flex-direction:column;border-radius:22px;border:4px solid #050A14;background:radial-gradient(circle at 50% 0%,#2b5fb8,#0f2550 70%);box-shadow:0 0 0 3px #4fd46a inset,0 8px 0 #050A14;padding:16px 14px}
+  #mbPop .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:10px;border:2px solid #050A14;background:linear-gradient(#ff6a5a,#d42a1e);color:#fff;font:18px 'Lilita One';box-shadow:0 2px 0 #050A14}
+  #mbPop h3{margin:0;text-align:center;font-weight:400;font-size:26px;color:#7CE07C;text-shadow:0 3px 0 #0d3a12}#mbPop p{margin:2px 0 10px;text-align:center;font:700 12px system-ui,sans-serif;color:#cfe0ff}
+  #mbPop .ls{overflow:auto;border-radius:14px;background:rgba(5,10,24,.55);border:2px solid #050A14}
+  #mbPop .ls div{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:15px;border-top:1px solid rgba(255,255,255,.07)}#mbPop .ls div:first-child{border-top:0}
+  #mbPop .ls span:first-child{width:28px;color:#9fb3e0}#mbPop .ls span:nth-child(2){flex:1}#mbPop .ls small{font-size:11px;opacity:.7}
+  #mbPop .ls div.me{background:linear-gradient(90deg,#FFC93A,#f0a21a);color:#4a2a0c}#mbPop .ls div.me span:first-child{color:#4a2a0c}
+  #mbPop .ls div.top span:first-child{color:#FFC93A}
+  #mbPop .em{padding:16px 8px;text-align:center;font-size:14px;color:#cfe0ff}
+  #mbPop .g{margin-top:12px;width:100%;height:52px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14;color:#fff;font:18px 'Lilita One'}
+  #meRes .tabs{display:flex;gap:6px;margin-top:10px}#meRes .tabs button{flex:1;height:34px;border-radius:10px;border:2px solid #050A14;background:#132a58;color:#9fb3e0;font:14px 'Lilita One'}#meRes .tabs button.on{background:#FFC93A;color:#4a2a0c}
+  #meRes .tabs + .bd{margin-top:6px;max-height:160px;overflow:auto}#meRes .bd div span:first-child,#mbPop .ls span:first-child{line-height:1}
+  .duDraw.mb{margin-top:6px}`;
+  document.head.appendChild(st);
+  const pop = document.createElement('div'); pop.id = 'mbPop'; document.body.appendChild(pop);
+  async function rowsFor(key, mine) {
+    const list = (await O.matesBoard(key).catch(() => null));
+    if (list == null) return { html: `<div class="em">Mates boards switch on with online play.<br>Invite a mate now and you'll both get a bag.</div>`, n: 0 };
+    const all = list.concat(mine && mine.s ? [{ name: (curLook().name || 'YOU') + ' (YOU)', s: mine.s, b: mine.b, me: 1 }] : []).sort((a, b) => b.s - a.s || (a.b || 999) - (b.b || 999));
+    if (!list.length) return { html: `<div class="em">No mates on this board yet.<br>Invite a mate and you'll both get a bag.</div>`, n: 0 };
+    return { html: all.slice(0, 50).map((x, i) => `<div class="${x.me ? 'me' : ''}${i === 0 ? ' top' : ''}"><span>${i === 0 ? '👑' : '#' + (i + 1)}</span><span>${x.name}</span><span>${x.s}${x.b ? ` <small>(${x.b})</small>` : ''}</span></div>`).join(''), n: list.length, pos: all.findIndex(x => x.me) + 1 };
+  }
+  window.showMatesBoard = async function (key, title) {
+    const e = (SAVE.section('season').boards || {})[key] || {};
+    pop.innerHTML = `<div class="c"><button class="x" data-mbx aria-label="Close">✕</button><h3>MATES</h3><p>${title} · this week</p><div class="ls"><div class="em">Loading…</div></div></div>`; pop.classList.add('show');
+    const r = await rowsFor(key, { s: e.best, b: e.balls });
+    pop.querySelector('.ls').innerHTML = r.html; if (!r.n) pop.querySelector('.c').insertAdjacentHTML('beforeend', '<button class="g" data-mbinv>INVITE A MATE</button>');
+  };
+  pop.addEventListener('click', ev => { const t = ev.target; if (t === pop || t.closest('[data-mbx]')) { pop.classList.remove('show'); return; }
+    if (t.closest('[data-mbinv]')) { pop.classList.remove('show'); document.getElementById('meRes') && document.getElementById('meRes').classList.remove('show'); try { Mates.render(); document.getElementById('matesPanel').classList.add('show'); } catch (er) {} } });
+  // result screen: GROUP | MATES tabs over the board
+  const mo = new MutationObserver(() => { const el = document.getElementById('meRes'); if (!el || !el.classList.contains('show') || el.querySelector('.tabs')) return; const bd = el.querySelector('.bd'); if (!bd) return;
+    bd.insertAdjacentHTML('beforebegin', '<div class="tabs"><button class="on" data-mbt="g">YOUR GROUP</button><button data-mbt="m">MATES</button></div>'); bd.dataset.g = bd.innerHTML; });
+  const hook = () => { const el = document.getElementById('meRes'); if (!el) return setTimeout(hook, 500); mo.observe(el, { attributes: true, attributeFilter: ['class'], childList: true });
+    el.addEventListener('click', async ev => { const b = ev.target.closest('[data-mbt]'); if (!b) return; ev.stopPropagation(); const bd = el.querySelector('.bd'); el.querySelectorAll('[data-mbt]').forEach(x => x.classList.toggle('on', x === b));
+      if (b.dataset.mbt === 'g') { bd.innerHTML = bd.dataset.g; return; }
+      const sh = el._share || {}, key = sh.T ? tourneyKey(Math.max(1, currentLeagueIdx())) : endlessKey(), e = (SAVE.section('season').boards || {})[key] || {};
+      bd.innerHTML = '<div><span></span><span>Loading…</span><span></span></div>'; const r = await rowsFor(key, { s: e.best, b: e.balls });
+      bd.innerHTML = r.html + (r.n ? '' : '<div style="justify-content:center"><button class="duDraw" data-mbinv2>INVITE A MATE ›</button></div>'); }, true);
+    el.addEventListener('click', ev => { if (ev.target.closest('[data-mbinv2]')) { el.classList.remove('show'); try { document.getElementById('netsBack').click(); Mates.render(); document.getElementById('matesPanel').classList.add('show'); } catch (er) {} } }); };
+  hook();
+  // Modes cards: a MATES BOARD link on Endless and the tournament
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-mboard]'); if (!b) return; ev.stopPropagation(); ev.preventDefault();
+    const k = b.dataset.mboard; showMatesBoard(k === 't' ? tourneyKey(Math.max(1, currentLeagueIdx())) : endlessKey(), k === 't' ? tourneyWeek(Math.max(1, currentLeagueIdx())).name : 'ENDLESS INNINGS'); }, true);
+})();
