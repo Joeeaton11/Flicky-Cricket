@@ -783,13 +783,13 @@
       <div class="pfPage" style="--pg:url(assets/ui/leagues/lg_${li}_bg.webp)"><div class="pfHd"><img alt="" src="assets/ui/badges/lb${li}.webp"></div>
         <div class="pfGrid">${pg.map((x, k) => k === slot ? `<i class="pfSlot land${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : a.have[x.id] ? `<i class="pfSlot got${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : `<i class="pfSlot miss${x.gold ? ' g' : ''}"><em>${k + 1}</em></i>`).join('')}</div></div>
       ${done && !a.claimed[li] ? `<div class="pfRew"><img alt="" src="${ART.bag('gold')}"><span>+</span><img alt="" src="${ART.gem || ART.gemS}"><span>${gemsR}</span></div>
-        <button class="v2go gold pfGo" data-pfclaim="${li}">CLAIM REWARD</button>` : `<button class="v2go gold pfGo" data-album="open">OPEN ALBUM</button>`}
-      <button class="pfLater" data-v2back="result">${done ? 'LATER' : 'BACK TO SHOP'}</button></div>`;
+        <button class="v2go gold pfGo" data-pfclaim="${li}">CLAIM REWARD</button>` : `<button class="v2go gold pfGo" data-v2back="result">CONTINUE</button><button class="pfLater" data-album="open">VIEW ALBUM ›</button>`}
+      <button class="pfX" data-v2back="result" aria-label="Close">✕</button></div>`;
     o.classList.add('show'); snd('sparkle'); }
   document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-pfclaim]'); if (!b) return; e.stopImmediatePropagation(); tap();
     const li = +b.dataset.pfclaim, a = A(); if (a.claimed[li]) return; a.claimed[li] = Date.now(); save(); grantReward({ bag: 'gold', gems: 40 + li * 5 }); snd('levelup'); trk('album_page', { page: li, from: 'finisher' });
     const rw = b.parentElement.querySelector('.pfRew'); if (rw) { rw.classList.add('got'); rw.insertAdjacentHTML('beforeend', '<b class="ok">COLLECTED!</b>'); }
-    b.removeAttribute('data-pfclaim'); b.dataset.album = 'open'; b.textContent = 'OPEN ALBUM'; const l = b.parentElement.querySelector('.pfLater'); if (l) l.textContent = 'DONE'; }, true);
+    b.removeAttribute('data-pfclaim'); b.dataset.v2back = 'result'; b.textContent = 'CONTINUE'; }, true);
   window.__showFinish = showFinish;
   { const st = document.createElement('style'); st.textContent = `
   #v2pack .pfScr{gap:10px;position:relative}
@@ -797,6 +797,7 @@
   #v2pack .pfScr > *:not(.pfGlow){position:relative;z-index:1}
   #v2pack .pfGo{width:min(290px,76vw)!important;height:60px!important;min-height:60px;font-size:22px!important;flex:none}
   #v2pack .pfScr{padding-top:calc(max(var(--insT,0px),6px) + 10px)!important;justify-content:flex-start!important}
+  #v2pack .pfX{position:fixed!important;right:14px;top:calc(max(var(--insT,0px),6px) + 8px);z-index:5!important;width:40px;height:40px;border-radius:50%;border:3px solid #050A14;background:linear-gradient(#3a4a6a,#1d2a44);box-shadow:0 3px 0 #050A14;color:#fff;font:20px/1 'Lilita One',sans-serif;display:grid;place-items:center}
   #v2pack .pfLater{background:none;border:0;color:#9fb3e0;font:15px 'Lilita One',sans-serif;letter-spacing:.06em;padding:6px 14px}
   #v2pack .pfRew.got img{animation:pfPop .5s cubic-bezier(.2,1.6,.4,1)}
   #v2pack .pfRew .ok{font-weight:400;color:#7CE07C;margin-left:6px}
