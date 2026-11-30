@@ -4527,7 +4527,10 @@ const GAME_CONFIG = {
     // Oct 30: the separate daily gift and the weekly mission list were folded in here and into the weekly bag (sim re-run)
     calendar: [ { coins: 150 }, { booster: 'power_bat' }, { coins: 300 }, { gems: 25 }, { bag: 'silver' }, { coins: 600 }, { bag: 'gold', gems: 50 } ],
     giftRotation: [ { coins: 150 }, { booster: 'random' }, { gems: 5 }, { bag: 'wooden' } ],
-    missions: { dailyCount: 3, weeklyCount: 5, dailyCoins: [50, 150], dailyAllBag: 'bronze', weeklyCoins: [300, 800], weeklyAllBag: 'gold', weekBagDays: 4, weekBagCoins: 1500 },
+    // Nov 30 (Joe: "a heck of a lot of free stuff"): freebies trimmed. One daily reward (the 7-day calendar), 1 free bag a day,
+    // smaller mission coins, video calendar pays coins/boosters not gems, 2 ad-gem videos a day. All knobs here.
+    giftOn: false, freeBagsPerDay: 1, missionCoinScale: 0.6,
+    missions: { dailyCount: 3, weeklyCount: 5, dailyCoins: [30, 90], dailyAllBag: 'bronze', weeklyCoins: [300, 800], weeklyAllBag: 'gold', weekBagDays: 4, weekBagCoins: 1500 },
     stars: { ballsSpareFor2: 3, ballsSpareFor3: 6, coinsPer10Stars: 100 },
     trophyRoadEvery: 2,
   },
@@ -4555,7 +4558,7 @@ const GAME_CONFIG = {
       { free: true, r: { bag: 'gold', coins: 600 } } ] },
     gemPacks: [ { price: 0.99, gems: 80 }, { price: 4.99, gems: 450 }, { price: 9.99, gems: 1000, tag: 'MOST POPULAR' }, { price: 19.99, gems: 2200 }, { price: 49.99, gems: 6000 } ],
     firstBuyDoubled: true, maxPopupOffersPerSession: 1,
-    ads: { interstitialEvery: 3, noInterstitialFirstMatches: 5, noAdAfterLoss: true, minGapSec: 180, afterRewardedGapSec: 120, noAdsForPayers: true, interstitialMaxPerDay: 6, rewardedGemsPerDay: 3, rewardedGems: 5, rewardedCoinsPerDay: 3 },
+    ads: { interstitialEvery: 3, noInterstitialFirstMatches: 5, noAdAfterLoss: true, minGapSec: 180, afterRewardedGapSec: 120, noAdsForPayers: true, interstitialMaxPerDay: 6, rewardedGemsPerDay: 2, rewardedGems: 5, rewardedCoinsPerDay: 3 },
   },
   mates: { boost: 1, boostUntil: '' },
   socials: { instagram: 'https://www.instagram.com/flickycricket', tiktok: 'https://www.tiktok.com/@flicky.cricket', youtube: '', x: '' },   // Nov 17: FOLLOW FLICKY buttons (live settings can fill YouTube/X)
@@ -5930,7 +5933,7 @@ function saveDailyChests(state) {
 }
 function claimDailyChest() {
   const state = loadDailyChests();
-  if (state.claimed >= 2) return false;
+  if (state.claimed >= (GAME_CONFIG.daily.freeBagsPerDay || 2)) return false;
   // a free bag needs an empty cabinet; if none, it waits until one is free
   const emptySlot = chestSlots.findIndex(s => s === null);
   if (emptySlot === -1) return false;
@@ -5941,7 +5944,7 @@ function claimDailyChest() {
   return true;
 }
 function dailyChestsRemaining() {
-  return Math.max(0, 2 - loadDailyChests().claimed);
+  return Math.max(0, (GAME_CONFIG.daily.freeBagsPerDay || 2) - loadDailyChests().claimed);
 }
 
 function getUpgradeCoinCost(item, level) {
@@ -21293,7 +21296,7 @@ function claimCalendar() {
   return label;
 }
 function giftIndex(offset) { const rot = GAME_CONFIG.daily.giftRotation; const day = Math.floor((_nowDate() - new Date(2026, 0, 1)) / 864e5) + (offset || 0); return ((day % rot.length) + rot.length) % rot.length; }
-function giftReady() { return dailyState().giftClaimedOn !== todayKey(); }
+function giftReady() { if (GAME_CONFIG.daily.giftOn === false) return false; return dailyState().giftClaimedOn !== todayKey(); }
 function claimGift() {
   const d = dailyState(); if (!giftReady()) return null;
   const label = grantReward(GAME_CONFIG.daily.giftRotation[giftIndex(0)]);
@@ -21304,26 +21307,26 @@ function claimGift() {
 
 // ---------- missions: 3 daily from a pool, 5 weekly ----------
 const MISSION_POOL_DAILY = [
-  { id: 'six2', text: 'Hit 2 sixes', ev: 'six', goal: 2, coins: 60 },
-  { id: 'four5', text: 'Hit 5 fours', ev: 'four', goal: 5, coins: 60 },
-  { id: 'win1', text: 'Win a match', ev: 'win', goal: 1, coins: 80 },
-  { id: 'win2', text: 'Win 2 matches', ev: 'win', goal: 2, coins: 120 },
-  { id: 'r30', text: 'Score 30+ in a match', ev: 'runs30', goal: 1, coins: 80 },
-  { id: 'clean', text: 'Win without losing a wicket', ev: 'win_clean', goal: 1, coins: 120 },
-  { id: 'play3', text: 'Play 3 matches', ev: 'play', goal: 3, coins: 50 },
-  { id: 'perf3', text: 'Hit 3 PERFECT shots', ev: 'perfect', goal: 3, coins: 60 },
-  { id: 'runs60', text: 'Score 60 runs in total', ev: 'runs', goal: 60, coins: 70 },
-  { id: 'spare', text: 'Win with 3+ balls to spare', ev: 'win_spare', goal: 1, coins: 100 },
-  { id: 'nets20', text: 'Face 20 balls in the Nets', ev: 'nets_ball', goal: 20, coins: 50 },
-  { id: 'bnd10', text: 'Hit 10 fours or sixes', ev: 'boundary', goal: 10, coins: 100 },
-  { id: 'boost', text: 'Use a booster', ev: 'booster', goal: 1, coins: 60 },
-  { id: 'bag1', text: 'Open a bag', ev: 'bag', goal: 1, coins: 50 },
-  { id: 'upg1', text: 'Upgrade a kit item', ev: 'upgrade', goal: 1, coins: 80 },
-  { id: 'six4', text: 'Hit 4 sixes', ev: 'six', goal: 4, coins: 120 },
-  { id: 'r50', text: 'Score 50+ in a match', ev: 'runs50', goal: 1, coins: 150 },
-  { id: 'play5', text: 'Play 5 matches', ev: 'play', goal: 5, coins: 80 },
-  { id: 'bnd15', text: 'Hit 15 fours or sixes', ev: 'boundary', goal: 15, coins: 150 },
-  { id: 'str3', text: 'Get a 3-win streak', ev: 'streak3', goal: 1, coins: 150 },
+  { id: 'six2', text: 'Hit 2 sixes', ev: 'six', goal: 2, coins: 40 },
+  { id: 'four5', text: 'Hit 5 fours', ev: 'four', goal: 5, coins: 40 },
+  { id: 'win1', text: 'Win a match', ev: 'win', goal: 1, coins: 50 },
+  { id: 'win2', text: 'Win 2 matches', ev: 'win', goal: 2, coins: 70 },
+  { id: 'r30', text: 'Score 30+ in a match', ev: 'runs30', goal: 1, coins: 50 },
+  { id: 'clean', text: 'Win without losing a wicket', ev: 'win_clean', goal: 1, coins: 70 },
+  { id: 'play3', text: 'Play 3 matches', ev: 'play', goal: 3, coins: 30 },
+  { id: 'perf3', text: 'Hit 3 PERFECT shots', ev: 'perfect', goal: 3, coins: 40 },
+  { id: 'runs60', text: 'Score 60 runs in total', ev: 'runs', goal: 60, coins: 40 },
+  { id: 'spare', text: 'Win with 3+ balls to spare', ev: 'win_spare', goal: 1, coins: 60 },
+  { id: 'nets20', text: 'Face 20 balls in the Nets', ev: 'nets_ball', goal: 20, coins: 30 },
+  { id: 'bnd10', text: 'Hit 10 fours or sixes', ev: 'boundary', goal: 10, coins: 60 },
+  { id: 'boost', text: 'Use a booster', ev: 'booster', goal: 1, coins: 40 },
+  { id: 'bag1', text: 'Open a bag', ev: 'bag', goal: 1, coins: 30 },
+  { id: 'upg1', text: 'Upgrade a kit item', ev: 'upgrade', goal: 1, coins: 50 },
+  { id: 'six4', text: 'Hit 4 sixes', ev: 'six', goal: 4, coins: 70 },
+  { id: 'r50', text: 'Score 50+ in a match', ev: 'runs50', goal: 1, coins: 90 },
+  { id: 'play5', text: 'Play 5 matches', ev: 'play', goal: 5, coins: 50 },
+  { id: 'bnd15', text: 'Hit 15 fours or sixes', ev: 'boundary', goal: 15, coins: 90 },
+  { id: 'str3', text: 'Get a 3-win streak', ev: 'streak3', goal: 1, coins: 90 },
 ];
 const MISSION_POOL_WEEKLY = [
   { id: 'w_win10', text: 'Win 10 matches', ev: 'win', goal: 10, coins: 400 },
@@ -22293,7 +22296,7 @@ function renderShopV2(container) {
   // ---------- DEALS ----------
   let deal = '';
   // Nov 8 (layout review): the free daily gift leads the shop
-  try { const gr = giftReady(), g = GAME_CONFIG.daily.giftRotation[giftIndex(0)] || {}, gl = g.coins ? g.coins + ' COINS' : g.gems ? g.gems + ' GEMS' : g.bag ? 'A FREE BAG' : 'A BOOSTER';
+  if (GAME_CONFIG.daily.giftOn !== false) try { const gr = giftReady(), g = GAME_CONFIG.daily.giftRotation[giftIndex(0)] || {}, gl = g.coins ? g.coins + ' COINS' : g.gems ? g.gems + ' GEMS' : g.bag ? 'A FREE BAG' : 'A BOOSTER';
     const mid = new Date(); mid.setHours(24, 0, 0, 0); const left = Math.max(0, mid - Date.now()), hh = Math.floor(left / 36e5), mm = Math.floor(left % 36e5 / 6e4);
     deal += wide({ attr: ' data-shelf="gift"', tint: '#22c55e', art: `<img alt="" style="width:100%;height:100%;object-fit:contain;padding:10px;box-sizing:border-box" src="${g.gems ? REWARD_HEAP_ART.gems_s : g.bag && typeof CHEST_IMG_SRC !== 'undefined' ? CHEST_IMG_SRC[g.bag] : REWARD_HEAP_ART.coins_s}">`, name: 'FREE DAILY GIFT', sub: gr ? `Today: ${gl}` : `Next gift in ${hh}h ${mm}m`,
       btn: gr ? 'CLAIM' : 'CLAIMED', btnCls: gr ? '' : 'goal', btnAttr: gr ? ' data-act="gift"' : ' disabled' }); } catch (e) {}
@@ -25676,7 +25679,7 @@ function styShopShelf(hd, tile) {
 function openStyle(kind) { if (kind) styKind = kind; try { closeAllScreens(); } catch (e) {} try { openPlayerScreen('edit'); } catch (e) {} plTab = 'style'; renderPlayerScreen(); }
 
 // ═══ 12TH MAN CALENDAR: watch one short video a day (Mon–Sun) for that day's reward; all seven = bonus bag ═══
-const ADCAL_REWARDS = [{ bag: 'silver' }, { booster: 'power_bat', boosterCount: 2 }, { gems: 30 }, { booster: 'golden_ball', boosterCount: 2 }, { bag: 'silver' }, { coins: 'scaled' }, { gems: 50 }];
+const ADCAL_REWARDS = [{ bag: 'silver' }, { booster: 'power_bat', boosterCount: 2 }, { coins: 'scaled' }, { booster: 'golden_ball', boosterCount: 2 }, { bag: 'silver' }, { coins: 'scaled' }, { booster: 'lucky_grip', boosterCount: 2 }];   // Nov 30: no gems
 const ADCAL_BONUS = { bag: 'gold' };
 function adCalState() { const s = SAVE.section('adcal'), wk = weekKey(); if (s.week !== wk) { s.week = wk; s.got = [0, 0, 0, 0, 0, 0, 0]; s.bonus = 0; SAVE.save(); } return s; }
 function adCalDay() { return (_nowDate().getDay() + 6) % 7; }
