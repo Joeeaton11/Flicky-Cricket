@@ -22928,8 +22928,13 @@ FEATURE_UNLOCKS.pass = { when: () => (career.matchesPlayed || 0) >= 5, msg: 'NEW
 const BACKEND = {
   mode: 'local',
   rivals(key, mean, sd) { const r = _seeded('rv' + key); const out = []; for (let i = 0; i < 99; i++) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); out.push(Math.max(0, Math.round(mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)))); } return out.sort((a, b) => b - a); },
-  submit(key, score) { const b = SAVE.section('season'); b.boards = b.boards || {}; const e = b.boards[key] = b.boards[key] || { best: 0, entries: 0 }; e.entries++; if (score > e.best) e.best = score; SAVE.save(); return e; },
-  rank(key, mean, sd) { const e = (SAVE.section('season').boards || {})[key]; if (!e) return null; const rv = this.rivals(key, mean, sd); const above = rv.filter(x => x > e.best).length; return { rank: above + 1, of: 100, pct: (above + 1) / 100, best: e.best, top: rv.slice(0, 5) }; },
+  submit(key, score, balls) { const b = SAVE.section('season'); b.boards = b.boards || {}; const e = b.boards[key] = b.boards[key] || { best: 0, entries: 0 }; e.entries++; balls = balls || 0;
+    if (score > e.best || (score === e.best && balls && (!e.balls || balls < e.balls))) { e.best = score; e.balls = balls; } SAVE.save(); return e; },
+  // Nov 30 (Joe): ties on runs go to whoever faced fewer balls. Practice rivals get a seeded balls-faced figure to match.
+  rivalsB(key, mean, sd) { const sc = this.rivals(key, mean, sd), r = _seeded('rb' + key), T = key[0] === 't';
+    let mx = 18; try { if (T) { const bd = +key.split(':b')[1]; mx = matchBand(bd === 1 ? 5 : bd === 2 ? 13 : 23).balls; } } catch (e) {}
+    return sc.map(s => ({ s, b: T ? (r() < 0.65 ? mx : Math.max(6, Math.round(mx * (0.55 + r() * 0.4)))) : Math.max(1, Math.round(s / (0.9 + r() * 0.9))) })).sort((x, y) => y.s - x.s || x.b - y.b); },
+  rank(key, mean, sd) { const e = (SAVE.section('season').boards || {})[key]; if (!e) return null; const rb = this.rivalsB(key, mean, sd), mb = e.balls || 0; const above = rb.filter(x => x.s > e.best || (x.s === e.best && mb && x.b < mb)).length; return { rank: above + 1, of: 100, pct: (above + 1) / 100, best: e.best, balls: mb, top: rb.slice(0, 5).map(x => x.s), topB: rb.slice(0, 5).map(x => x.b) }; },
 };
 // Nov 15 (Joe): until real online play is connected, rivals and ranks are labelled as practice.
 const PRACTICE = () => BACKEND.mode === 'local';
@@ -23431,12 +23436,12 @@ function modeEnd() {
     else line = `${runs} of ${c.target} · ${spare ? spare + ' balls left' : 'all balls used'}`;
     SAVE.save();
   } else if (c.mode === 'tourney') {
-    BACKEND.submit(c.board, runs); try { FlickyCloud.submit('weekly', runs); } catch (e) {} const st = tourneyStats(c.leagueIdx), rk = BACKEND.rank(c.board, st.mean, st.sd);
+    BACKEND.submit(c.board, runs, c.used || 0); try { FlickyCloud.submit('weekly', runs); } catch (e) {} const st = tourneyStats(c.leagueIdx), rk = BACKEND.rank(c.board, st.mean, st.sd);
     title = 'TOURNAMENT'; line = `${runs} runs · your best ${rk.best} · ${rk.online ? '' : 'practice '}rank #${rk.rank} of ${rk.of}`; extra = `Ends in ${passDaysLeftWeek()} day${passDaysLeftWeek() === 1 ? '' : 's'} · top 1% gold bag + 200 gems`;
   } else if (c.mode === 'duel') {
     const r = duelEnd(c); title = r.title; line = r.line; extra = r.extra; c._duelRes = r.res; c._duelAgain = r.again; if (r.cup) c.mode = 'cup'; else if (r.ui) window._duelUi = Object.assign(r.ui, { again: r.again });
   } else if (c.mode === 'endless') {
-    BACKEND.submit(c.board, runs); try { FlickyCloud.submit('endless', runs); } catch (e) {} const st = endlessStats(), rk = BACKEND.rank(c.board, st.mean, st.sd);
+    BACKEND.submit(c.board, runs, c.used || 0); try { FlickyCloud.submit('endless', runs); } catch (e) {} const st = endlessStats(), rk = BACKEND.rank(c.board, st.mean, st.sd);
     const ms = GAME_CONFIG.season.endless.milestones.filter(m => runs >= m), s = seasonState(); s.endlessBadges = s.endlessBadges || {};
     const fresh = ms.filter(m => !s.endlessBadges[m]); fresh.forEach(m => { s.endlessBadges[m] = Date.now(); try { grantReward({ bag: ENDLESS_BAGS[m] }); } catch (er) {} }); SAVE.save();
     title = 'ENDLESS'; line = `${runs} runs · best ${rk.best} · ${rk.online ? '' : 'practice '}rank #${rk.rank} of ${rk.of}`; if (fresh.length) extra = `${fresh.map(m => `${m} RUNS: ${bagNm(ENDLESS_BAGS[m])} BAG`).join(' · ')}`;
@@ -24060,8 +24065,8 @@ function buyEventBundle() { const ev = activeEvent(); if (!ev) return; const st 
 })();
 function boardHtml(rk) {
   if (!rk) return '<small>No score yet this week.</small>';
-  const rows = rk.top.slice(0, 3).map((s, i) => `<span>${i + 1}</span><span>${rk.online ? (rk.names[i] || curLook().name + ' (YOU)') : BOARD_NAMES[(i * 7 + rk.top.length) % BOARD_NAMES.length]}</span><span>${s}</span>`).join('');
-  return `${!rk.online ? '<em class="pracTag">PRACTICE BOARD · ONLINE SOON</em>' : ''}<div class="cpBoard">${rows}${rk.online && rk.rank <= 3 ? '' : `<span class="me">${rk.rank}</span><span class="me">${curLook().name} (YOU)</span><span class="me">${rk.best}</span>`}</div>`;
+  const rows = rk.top.slice(0, 3).map((s, i) => `<span>${i + 1}</span><span>${rk.online ? (rk.names[i] || curLook().name + ' (YOU)') : BOARD_NAMES[(i * 7 + rk.top.length) % BOARD_NAMES.length]}</span><span>${s}${rk.topB && rk.topB[i] ? ` <small>(${rk.topB[i]})</small>` : ''}</span>`).join('');
+  return `${!rk.online ? '<em class="pracTag">PRACTICE BOARD · ONLINE SOON</em>' : ''}<div class="cpBoard">${rows}${rk.online && rk.rank <= 3 ? '' : `<span class="me">${rk.rank}</span><span class="me">${curLook().name} (YOU)</span><span class="me">${rk.best}${rk.balls ? ` <small>(${rk.balls})</small>` : ''}</span>`}</div>`;
 }
 function renderCompete() {
   if (window.EVENTS_V2 !== false) return renderCompeteV2();   // Events v4 posters (Joe signed off Oct 30); EVENTS_V2 = false shows the old sheet

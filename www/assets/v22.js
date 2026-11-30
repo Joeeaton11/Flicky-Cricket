@@ -2462,9 +2462,9 @@
   #meRes .nx .bar{height:12px;border-radius:7px;background:#050A14;margin-top:6px;overflow:hidden}#meRes .nx .bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(#9cf06a,#2f9a26)}
   #meRes .bd{margin-top:10px;border-radius:14px;background:rgba(10,24,52,.85);border:2px solid #050A14;overflow:hidden}
   #meRes .bd div{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:14px;border-top:1px solid rgba(255,255,255,.07)}
-  #meRes .bd div:first-child{border-top:0}#meRes .bd div span:first-child{width:36px;color:#9fb3e0}#meRes .bd div span:nth-child(2){flex:1}
+  #meRes .bd div:first-child{border-top:0}#meRes .bd div span:first-child{width:36px;color:#9fb3e0}#meRes .bd div span:nth-child(2){flex:1}#meRes .bd small{font-size:11px;opacity:.7}#meRes .sc .u small{font-size:13px;color:#9fb3e0}
   #meRes .bd div.me{background:linear-gradient(90deg,#FFC93A,#f0a21a);color:#4a2a0c}#meRes .bd div.me span:first-child{color:#4a2a0c}
-  #meRes .won{margin-top:10px;text-align:center}#meRes .won small{font-size:12px;color:#FFC93A;letter-spacing:.1em}
+  #meRes .won{margin-top:6px;text-align:center}#meRes.hasWon .hero{height:170px}#meRes.hasWon .hero canvas{height:180px}#meRes.hasWon .won .bags img{height:58px}#meRes .won small{font-size:12px;color:#FFC93A;letter-spacing:.1em}
   #meRes .won .bags{display:flex;justify-content:center;gap:14px;margin-top:4px}#meRes .won .bags span{display:flex;flex-direction:column;align-items:center;font-size:12px}#meRes .won .bags img{height:70px;animation:meBag .6s cubic-bezier(.2,1.7,.4,1) both}
   @keyframes meBag{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
   #meRes .bt{margin-top:auto;padding-top:12px}
@@ -2477,7 +2477,7 @@
   const nm = i => BOARD_NAMES[(i * 7 + 5) % BOARD_NAMES.length];
   const _me = window.modeEnd;
   window.modeEnd = function () {
-    const c = window.chase || {}, mode = c.mode, board = c.board, li = c.leagueIdx || Math.max(1, currentLeagueIdx()), r0 = runs;
+    const c = window.chase || {}, mode = c.mode, board = c.board, li = c.leagueIdx || Math.max(1, currentLeagueIdx()), r0 = runs; window._meBalls = c.used || 0;
     let prevBest = 0, prevBadges = {}; try { prevBest = ((SAVE.section('season').boards || {})[board] || {}).best || 0; prevBadges = Object.assign({}, seasonState().endlessBadges || {}); } catch (e) {}
     const out = _me.apply(this, arguments);
     if (mode !== 'tourney' || c.oo) { if (mode !== 'endless') return out; }
@@ -2486,7 +2486,7 @@
   };
   function show(mode, board, li, sc, prevBest, prevBadges) {
     const T = mode === 'tourney', stt = T ? tourneyStats(li) : endlessStats(), rk = BACKEND.rank(board, stt.mean, stt.sd); if (!rk) return;
-    const rv = BACKEND.rivals ? BACKEND.rivals(board, stt.mean, stt.sd) : [], of = rk.of || 100, pct = Math.max(1, Math.ceil((rk.pct != null ? rk.pct : rk.rank / of) * 100));
+    const rb = BACKEND.rivalsB ? BACKEND.rivalsB(board, stt.mean, stt.sd) : [], rv = rb.map(x => x.s), of = rk.of || 100, pct = Math.max(1, Math.ceil((rk.pct != null ? rk.pct : rk.rank / of) * 100));
     const S = GAME_CONFIG.season, R = S.tournament.rewards, art = T ? `assets/ui/leagues/lg_${li}_tall.webp` : `assets/ui/leagues/lg_${leagueOfScene(endlessScene())}_tall.webp`;
     // next prize (tournament) or next milestone (endless)
     let nxHTML = '', wonHTML = '';
@@ -2499,19 +2499,19 @@
       if (nx) nxHTML = `<div class="nx"><div class="l"><img alt="" src="${CHEST_IMG_SRC[ENDLESS_BAGS[nx]]}"><span>${nx} RUNS · <b>${bagNm(ENDLESS_BAGS[nx])} BAG</b></span><span style="flex:none"><b>${nx - rk.best}</b> TO GO</span></div><div class="bar"><i style="width:${Math.max(4, rk.best / nx * 100)}%"></i></div></div>`; }
     // five players around you
     const rows = []; const a = Math.max(1, Math.min(of - 4, rk.rank - 2));
-    for (let pos = a; pos < a + 5; pos++) { if (pos === rk.rank) rows.push(`<div class="me"><span>#${pos}</span><span>${curLook().name || 'YOU'} (YOU)</span><span>${rk.best}</span></div>`); else { const ix = pos < rk.rank ? pos - 1 : pos - 2; rows.push(`<div><span>#${pos}</span><span>${rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix)}</span><span>${rv[ix] != null ? rv[ix] : '-'}</span></div>`); } }
+    for (let pos = a; pos < a + 5; pos++) { if (pos === rk.rank) rows.push(`<div class="me"><span>#${pos}</span><span>${curLook().name || 'YOU'} (YOU)</span><span>${rk.best}${rk.balls ? ` <small>(${rk.balls})</small>` : ''}</span></div>`); else { const ix = pos < rk.rank ? pos - 1 : pos - 2; rows.push(`<div><span>#${pos}</span><span>${rk.online && rk.names ? (rk.names[ix] || nm(ix)) : nm(ix)}</span><span>${rv[ix] != null ? rv[ix] : '-'}${rb[ix] ? ` <small>(${rb[ix].b})</small>` : ''}</span></div>`); } }
     // play again cost
     const tk = ticketsToday(), free = tk[mode] < 1, cost = T ? `${(2 * THEMED_LEAGUES[Math.max(1, currentLeagueIdx())].entry).toLocaleString()} <i class="hIco hi-coin"></i>` : `${S.endless.ticketGems} <i class="hIco hi-gem"></i>`;
     const newBest = sc > prevBest && prevBest > 0;
     el.innerHTML = `<div class="bg" style="background-image:url(${art})"></div><div class="sh"></div><div class="in">
       <div class="top"><button class="evBack" data-mex aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="rib${T ? '' : ' e'}"><b>${T ? 'WEEKLY TOURNAMENT' : 'ENDLESS INNINGS'}</b>${rk.online ? '' : '<span class="prc">PRACTICE BOARD · ONLINE SOON</span>'}</div></div>
-      <div class="hero"><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n">${sc}</div><div class="u">RUNS</div>${newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Your best this week: ${rk.best}`}</span></div></div>
-      <div class="rk">#<em>${rk.rank}</em> IN YOUR GROUP<small>${of} players · top ${pct}% · ${T ? `ends in ${passDaysLeftWeek()} day${passDaysLeftWeek() === 1 ? '' : 's'}` : 'new ground every Monday'}</small></div>
+      <div class="hero"><canvas id="meP" width="10" height="10"></canvas><div class="sc"><div class="n">${sc}</div><div class="u">RUNS${window._meBalls ? ` <small>(${window._meBalls} BALLS)</small>` : ''}</div>${newBest ? '<span class="nb">NEW BEST!</span>' : ''}<span class="bs">${newBest || !prevBest ? '' : `Your best this week: ${rk.best}`}</span></div></div>
+      <div class="rk">#<em>${rk.rank}</em> IN YOUR GROUP<small>${of} players · ties go to fewer balls · ${T ? `ends in ${passDaysLeftWeek()} day${passDaysLeftWeek() === 1 ? '' : 's'}` : 'new ground every Monday'}</small></div>
       ${wonHTML}${nxHTML}<div class="bd">${rows.join('')}</div>
       <div class="bt"><button class="ag${!free && !T ? ' gem' : ''}" data-mea>PLAY AGAIN · ${free ? 'FREE' : cost}</button></div></div>`;
     try { paintPlayerTo(el.querySelector('#meP'), curLook()); } catch (e) {}
-    el.classList.add('show');
+    el.classList.toggle('hasWon', !!wonHTML); el.classList.add('show');
   }
   el.addEventListener('click', e => { const t = e.target;
     if (t.closest('[data-mex]')) { el.classList.remove('show'); try { document.getElementById('netsBack').click(); } catch (er) {} return; }
