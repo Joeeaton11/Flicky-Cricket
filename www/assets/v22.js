@@ -1881,7 +1881,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
         if (mn) paintPlayerTo(mn, win ? me : rl); if (rv) paintPlayerTo(rv, win ? rl : me); } } catch (e) {} return r; };
 })();
 
-// Nov 27 (Joe): knocked out of the Cup? Buy back in once per cup (£0.99) and replay the round you lost
+// Nov 27 (Joe): knocked out of the Cup? Buy back in once per cup (£1.99 from Dec 1) and replay the round you lost
 (function cupReentry() {
   const st = document.createElement('style'); st.textContent = `
   .cupBack{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc(100% - 28px);max-width:400px;height:66px;margin-top:8px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#ffd34d,#f0a21a);box-shadow:0 0 0 2px #fff3c4 inset,0 5px 0 #050A14;color:#4a2a0c;font:22px/1 'Lilita One',sans-serif;justify-content:center}
@@ -1897,15 +1897,15 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
   { const _ca = window.cupAfterDuel; if (typeof _ca === 'function') window.cupAfterDuel = function () { const before = career.coins; const r = _ca.apply(this, arguments);
       try { const run = cupState().run; if (run && run.out) { run.outCoins = Math.max(0, career.coins - before); SAVE.save(); } } catch (e) {} return r; }; }
   function buyBack() {
-    const price = typeof storePrice === 'function' ? storePrice('cup_reentry', 0.99) : '£0.99';
-    buyRealMoney('cup_reentry', 0.99, () => { const cs = cupState(), run = cs.run; if (!run || !run.out) return '';
+    const price = typeof storePrice === 'function' ? storePrice('cup_reentry', 1.99) : '£1.99';
+    buyRealMoney('cup_reentry', 1.99, () => { const cs = cupState(), run = cs.run; if (!run || !run.out) return '';
       const lost = run.path.pop(); run.out = false; run.revived = Date.now(); if (run.outCoins) { career.coins = Math.max(0, career.coins - run.outCoins); run.outCoins = 0; try { saveCareerStats(); } catch (e) {} } if (lost) run.round = lost.round; SAVE.save();
       try { track('cup_reentry', { round: run.round }); } catch (e) {}
       setTimeout(() => { try { document.getElementById('duelRes').className = ''; document.getElementById('cupDraw') && document.getElementById('cupDraw').classList.remove('show'); playCup(); } catch (e) {} }, 400);
       return 'BACK IN THE CUP!'; });
     return price; }
   window.cupBuyBack = buyBack;
-  const label = () => `BACK IN THE CUP · ${typeof storePrice === 'function' ? storePrice('cup_reentry', 0.99) : '£0.99'}<small>REPLAY THE ROUND · ONCE PER CUP</small>`;
+  const label = () => `BACK IN THE CUP · ${typeof storePrice === 'function' ? storePrice('cup_reentry', 1.99) : '£1.99'}<small>REPLAY THE ROUND · ONCE PER CUP</small>`;
   const _dr = window.showDuelResult; if (typeof _dr === 'function') window.showDuelResult = function (u) { const r = _dr.apply(this, arguments);
     try { if (u && u.cup && u.res === 'lose' && can()) { const el = document.getElementById('duelRes'), ag = el.querySelector('.drAgain');
         if (ag && !el.querySelector('.cupBack')) { const b = document.createElement('button'); b.className = 'cupBack hero'; b.innerHTML = label() + '<i class="cbT"><i></i></i>'; b.onclick = e => { e.stopPropagation(); try { playUiTap(); } catch (er) {} buyBack(); }; ag.parentNode.insertBefore(b, ag);
