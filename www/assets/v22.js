@@ -2924,7 +2924,7 @@
   // after the exhibition: point them at where the real climb starts
   setInterval(() => { try { if (!window._showcase || (career.matchesPlayed || 0) !== 1) return; const rs = document.getElementById('resultScreen'); if (!rs || !rs.classList.contains('rs-visible')) return;
       if (document.getElementById('scJourney')) return; const b = document.createElement('div'); b.id = 'scJourney';
-      b.innerHTML = '<b>EXHIBITION OVER!</b><span>Now start your journey from the gully to grounds like this one</span>';
+      b.innerHTML = '<b>EXHIBITION OVER!</b><span>Now your career starts in the gully. Win to climb the leagues</span>';
       rs.appendChild(b); setTimeout(() => { b.classList.add('off'); setTimeout(() => b.remove(), 600); }, 4200); } catch (e) {} }, 400);
   const st = document.createElement('style'); st.textContent = `#scJourney{position:fixed;left:50%;top:calc(max(var(--insT,0px),6px) + 62px);transform:translateX(-50%);z-index:70;width:min(340px,88vw);padding:10px 14px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#2b5fb8,#173168);box-shadow:0 0 0 2px #FFC93A inset,0 5px 0 #050A14;color:#fff;font-family:'Lilita One',sans-serif;text-align:center;animation:scIn .45s cubic-bezier(.2,1.6,.4,1);transition:opacity .5s}
   #scJourney b{display:block;font-weight:400;font-size:20px;color:#FFC93A}#scJourney span{font-size:13px}#scJourney.off{opacity:0}@keyframes scIn{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}`;
