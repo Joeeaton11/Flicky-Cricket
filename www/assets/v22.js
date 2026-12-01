@@ -2073,15 +2073,7 @@
   #passPanel.p3{padding:0!important}#passPanel.p3 .sheet{padding:0!important;display:block!important;background:radial-gradient(ellipse 120% 60% at 50% 0%,#14306a,#0a1b3c 55%,#01162C)!important;overflow:hidden!important;height:100%!important;max-height:none!important;border:0!important;border-radius:0!important}
   .p3{position:relative;height:100%;display:flex;flex-direction:column;font-family:'Lilita One',sans-serif;color:#fff;padding:calc(max(var(--insT,0px),6px) + 14px) 0 calc(env(safe-area-inset-bottom,0px) + 6px);box-sizing:border-box}
   .p3 .evTop{padding:0 12px;position:relative;display:flex;align-items:center;gap:8px;min-height:44px}.p3 .evTop .evTitle{position:static;flex:1;transform:none;margin:0;font-size:22px;text-align:left}
-  .p3deal{margin:8px 12px 0;border-radius:16px;border:3px solid #FFC93A;background:linear-gradient(#ffe08a,#f0a21a);box-shadow:0 4px 0 #050A14;color:#4a2a0c;padding:6px 10px 6px}
   .p3deal small{font-size:11px;letter-spacing:.06em;color:#7a3a00}
-  .p3eq{display:flex;align-items:center;gap:6px;margin-top:2px}
-  .p3eq .pr{font-size:24px;background:#23912a;color:#fff;border:2px solid #050A14;border-radius:10px;padding:1px 8px;box-shadow:0 2px 0 #050A14;white-space:nowrap}
-  .p3eq .eq{font-size:22px}
-  .p3eq .it canvas{height:50px!important;width:auto!important}.p3eq .it{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10px;min-width:0}.p3eq .it img,.p3eq .it canvas{height:44px;max-width:100%;object-fit:contain}
-  .p3pk{font-size:11px;text-align:center;margin-top:3px}.p3pk b{font-weight:400;color:#4a2a0c}
-  .p3on{margin:8px 12px 0;border-radius:14px;background:rgba(255,201,58,.15);border:2px solid #FFC93A;padding:6px 10px;font-size:13px;color:#ffd24a;text-align:center}.p3on small{display:block;font-size:11px;color:#fff}
-  .p3tier{display:flex;justify-content:space-between;align-items:center;margin:6px 12px;font-size:12px;gap:6px}.p3tier .r{display:flex;gap:6px}.p3tier .p3lab{position:static}.p3tier .tb{background:#FFC93A;color:#4a2a0c;border-radius:9px;padding:2px 8px}.p3tier .mx{color:#cfe0ff;align-self:center}
   .p3road{position:relative;flex:1;min-height:300px;max-height:480px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-top:3px solid #050A14;border-bottom:3px solid #050A14;background:repeating-linear-gradient(90deg,#4f9a3a 0 48px,#5aa843 48px 96px)}
   .p3road::-webkit-scrollbar{display:none}
   .p3lane{position:relative;height:100%;background:linear-gradient(rgba(255,214,90,.22),rgba(255,214,90,0) 42%,rgba(0,0,0,0) 60%,rgba(40,90,200,.22))}
@@ -2109,19 +2101,8 @@
   .p3ball.on{background-image:var(--gb);background-size:118%;color:#4a2a0c;text-shadow:0 1px 0 #fff6c0}
   .p3ball.now{width:50px;height:50px;margin:-25px 0 0 -25px;font-size:18px}
   .p3ball.now:after{content:'';position:absolute;inset:-7px;border:3px solid #c0262e;border-radius:50% 46% 52% 44%;transform:rotate(-8deg);opacity:.9}
-  .p3lab{position:sticky;left:8px;display:inline-block;z-index:5;font:700 12px "Courier New",monospace;letter-spacing:.12em;padding:3px 10px;border-radius:3px;background:#0f3d24;color:#fff;border:3px solid #5a3a1a;box-shadow:0 3px 0 rgba(0,0,0,.45)}
-  .p3labs{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:6}
-  .p3lab.lp{color:#ffd24a;border-color:#c9921e}
-  .p3rw{position:relative;flex:1;display:flex;min-height:300px;max-height:480px}.p3rw .p3road{flex:1}.p3tools{display:flex;gap:6px}
-  .p3tools button{border:2px solid #050A14;border-radius:10px;box-shadow:0 2px 0 #050A14;font:13px 'Lilita One';padding:4px 9px}
-  .p3ca{background:linear-gradient(#5fd35f,#23912a);color:#fff}.p3all{background:#f3efe2;color:#14284a}
+  .p3rw{position:relative;flex:1;display:flex;min-height:300px;max-height:480px}.p3rw .p3road{flex:1}
   .p3end{position:absolute;top:50%;width:62px;height:44px;margin:-22px 0 0 -31px;border-radius:10px;background:#fff;border:2px solid #050A14;display:grid;place-items:center;z-index:4}.p3end img{height:30px}
-  .p3chl{margin:8px 12px 0;height:36px;border-radius:12px;background:#132a58;border:2px solid #050A14;display:flex;align-items:center;padding:0 12px;font:13px 'Lilita One',sans-serif;gap:4px;color:#fff;width:calc(100% - 24px);text-align:left}.p3chl{position:relative;overflow:hidden}.p3chl .f{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(35,145,42,.55),rgba(95,211,95,.55))}.p3chl .tx{position:relative;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p3chl b{font-weight:400;color:#bff5bf}.p3chl > span:last-child{position:relative;margin-left:6px;font-size:20px}
-  .p3buy{margin:4px 12px 0;padding-top:16px;position:relative}
-  .p3buy .w{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;background:#e0352b;border:2px solid #050A14;border-radius:9px;padding:1px 10px;font-size:12px;white-space:nowrap}
-  .p3buy button.go{width:100%;height:66px;border-radius:18px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 5px 0 #050A14;color:#fff;font:23px 'Lilita One'}
-  .p3buy button.go small{display:block;font-size:12px;opacity:.9}
-  .p3buy .lk{display:block;margin:8px auto 0;background:none;border:0;color:#ffd24a;font:13px 'Lilita One'}
   /* tier-up pop-up */
   #p3tu{position:fixed;inset:0;z-index:9700;display:none;place-items:center;background:rgba(5,10,24,.78);font-family:'Lilita One',sans-serif;color:#fff}
   #p3tu.show{display:grid}
@@ -2135,9 +2116,6 @@
   #p3tu .g{width:100%;height:54px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14;color:#fff;font:19px 'Lilita One'}
   #p3tu .l{margin-top:10px;background:none;border:0;color:#ffd24a;font:13px 'Lilita One'}
   .p3.v4 .evTitle{display:flex;flex-direction:column;line-height:1}.p3.v4 .evTitle small{font-size:11px;color:#ffd24a;margin-top:3px}
-  .p3tabs{display:flex;gap:8px;margin:8px 12px 0}
-  .p3tabs button{flex:1;height:46px;border-radius:12px;border:2px solid #050A14;background:linear-gradient(#2a4f96,#173168);box-shadow:0 3px 0 #050A14;display:flex;align-items:center;gap:6px;padding:0 8px;color:#fff;font:15px 'Lilita One',sans-serif;text-align:left}
-  .p3tabs .pki{width:32px;height:32px;border-radius:50%;background:linear-gradient(#ffe08a,#e0a01a);border:2px solid #050A14;display:grid;place-items:center;font-style:normal;color:#7a3a00;font-size:18px}.p3tabs button img{height:32px;width:36px;object-fit:contain}.p3tabs button small{display:block;font-size:11px;color:#ffd24a}.p3tabs button.ca{background:linear-gradient(#5fd35f,#23912a);justify-content:center}.p3tabs button.ca small{color:#fff}
   .p3deal2{display:flex;align-items:center;gap:10px;margin:8px 12px 0;padding:6px 8px 6px 12px;border-radius:14px;border:3px solid #050A14;background:linear-gradient(110deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 42%,rgba(255,255,255,0) 54%),linear-gradient(#ffe08a,#f0a21a);box-shadow:0 4px 0 #050A14;color:#4a2a0c;text-align:left;font-family:'Lilita One',sans-serif}
   .p3deal2 .p3cap{position:static;margin:0}.p3deal2 .p3cap svg{width:40px;height:28px}
   .p3deal2 .tx{flex:1;min-width:0}.p3deal2 .tx b{display:block;font-weight:400;font-size:17px}.p3deal2 .tx small{font-size:11px;color:#7a3a00}
@@ -2176,11 +2154,6 @@
   #passPanel.p3 .sheet{position:relative}
   .p3bg{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(6px) brightness(.45) saturate(1.1);transform:scale(1.08);pointer-events:none}
   .p3.v4{position:relative;z-index:1}
-  .p3.v4 .p3tabs{margin-top:14px}
-  .p3.v4 .p3tabs button{height:54px;border:3px solid #050A14;border-radius:14px;background:linear-gradient(#3a63b0,#1a3878);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 4px 0 #050A14;font-size:17px;overflow:visible;position:relative;padding-left:58px}
-  .p3.v4 .p3tabs button img,.p3.v4 .p3tabs .pki{position:absolute;left:4px;bottom:4px;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
-  .p3.v4 .p3tabs .pki{background:none;border:0;display:grid;place-items:center}.p3.v4 .p3tabs .pki .p3cap{position:static;margin:0}.p3.v4 .p3tabs .pki svg{width:50px;height:36px}
-  .p3.v4 .p3tabs button.ca{padding-left:8px}
   .p3.v4 .p3road{background:repeating-linear-gradient(90deg,rgba(79,154,58,.93) 0 59px,rgba(90,168,67,.93) 59px 118px)}
   .p3.v4 .p3col{width:118px;margin-left:-59px}
   .p3.v4 .p3c{left:5px;right:5px}
@@ -2238,8 +2211,6 @@
   .p3rb b{display:block!important;position:absolute!important;left:0;right:0;bottom:4px;text-align:center;z-index:2;font-weight:400;font-size:11px!important;line-height:1;color:#fff!important;text-shadow:0 1px 0 #050A14;visibility:visible!important;opacity:1!important}
   .p3rb u{position:absolute;right:-8px;top:-8px;text-decoration:none;background:#e0352b;border:2px solid #050A14;border-radius:8px;font-size:10px;padding:0 4px;color:#fff}.p3rb u.on{background:#23912a}
   .p3rb.lk img{filter:grayscale(.8) brightness(.8)}.p3rb.lk u{background:#5c6578}
-  .p3.v4 .p3tabs{display:none}
-  .p3caF{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;height:42px;padding:0 22px;border-radius:13px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 4px 0 #050A14,0 0 14px rgba(124,224,124,.7);color:#fff;font:17px 'Lilita One',sans-serif;white-space:nowrap}
   .p3.v4 .p3rw{position:relative}
   .p3.v4 .p3strip{height:62px;margin-top:-31px}
   .p3.v4 .p3ball{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:18px}
@@ -2249,7 +2220,7 @@
   .p3.v4 .p3rib{margin-top:-44px}
   .p3bg{filter:blur(5px) brightness(.62) saturate(1.15)}
   .p3.v4 .p3road{background:repeating-linear-gradient(90deg,rgba(79,154,58,.8) 0 59px,rgba(90,168,67,.8) 59px 118px)}
-  .p3.v4 .evTop + .p3tabs + .p3deal2,.p3.v4 .p3deal2{margin-top:12px}
+  .p3.v4 .p3deal2{margin-top:12px}
   .p3.v4 .p3c.pt{bottom:calc(50% + 62px)}.p3.v4 .p3c.ft{top:calc(50% + 70px)}
   .p3.v4 .p3c.pt .p3card{transform-origin:50% 100%}.p3.v4 .p3c.ft .p3card{transform-origin:50% 0}
   .p3.v4 .p3c.pt.nx .p3card{animation:p3bU 1.6s ease-in-out infinite}.p3.v4 .p3c.ft.nx .p3card{animation:p3bD 1.6s ease-in-out infinite}
@@ -2391,14 +2362,9 @@
   document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target : null; if (!t) return;
     const cp = t.closest('#passPanel.p3 [data-pass]'); if (cp) { e.stopImmediatePropagation(); const road = document.querySelector('#passPanel .p3road'); window._p3keep = road ? road.scrollLeft : null;
       const [tier, prem] = cp.dataset.pass.split(':').map(Number), r = passReward(tier, !!prem); if (claimPassTier(tier, !!prem)) { try { hapticBig(); } catch (er) {} reveal([r]); } render(); return; }
-    if (t.closest('[data-p3claimall]')) { e.stopImmediatePropagation(); const p = passState(), tt = passTier(), out = [];
-      for (let i = 1; i <= tt; i++) { const rf = passReward(i, false); if (claimPassTier(i, false)) out.push(rf); if (p.premium) { const rp = passReward(i, true); if (claimPassTier(i, true)) out.push(rp); } }
-      try { playUiTap(); hapticBig(); } catch (er) {} if (out.length) reveal(out); const road = document.querySelector('#passPanel .p3road'); window._p3keep = road ? road.scrollLeft : null; render(); return; }
-    if (t.closest('[data-p3all]')) { e.stopImmediatePropagation(); const road = document.querySelector('#passPanel .p3road'); if (road) road.scrollTo({ left: road.scrollLeft < 40 ? road.scrollWidth : 0, behavior: 'smooth' }); return; }
     const pq = t.closest('#passPanel [data-p3pop]'); if (pq) { e.stopImmediatePropagation(); openPop(pq.dataset.p3pop); return; }
     const rw = t.closest('#passPanel [data-p3rw]'); if (rw) { e.stopImmediatePropagation(); openPop('rw', rw.dataset.p3rw); return; }
     if (t.closest('#passPanel [data-p3pin]')) { e.stopImmediatePropagation(); const road = document.querySelector('#passPanel .p3road'); if (road) road.scrollTo({ left: road.scrollWidth, behavior: 'smooth' }); return; }
-    if (t.closest('[data-p3today]')) { e.stopImmediatePropagation(); try { document.getElementById('passPanel').classList.remove('show'); openToday(); } catch (er) {} return; }
   }, true);
 
   // tier-up pop-up after a match
@@ -2867,6 +2833,7 @@
   let firstHit = false, explained = false, lastWord = null;
   const zonePx = () => { const cv = document.querySelector('canvas'); const r = cv.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + (PITCH_BOTTOM() - 30) / H * r.height }; };
   setInterval(() => { try {
+      if ((career.matchesPlayed || 0) > 0 && !hand.classList.contains('on') && !tip.classList.contains('on')) return;   // Dec 1: idle after the first match
       const firstMatch = (career.matchesPlayed || 0) === 0 && window.chase && window.chase.mode === 'league';
       const log = (window.chase && window.chase.log) || [], n = log.length, missed2 = n >= 2 && [log[n - 1], log[n - 2]].every(v => v === 'W' || v === 0);
       const approaching = (state === 'ballcoming' && ball && ball.z >= (ball.zoneCenter || .92) - 0.3) || (typeof tutorialActive !== 'undefined' && tutorialActive && /SWIPE/.test(tutorialPrompt || ''));
@@ -2917,6 +2884,7 @@
   const nice = document.createElement('div'); nice.id = 'gapNice'; nice.textContent = 'THROUGH THE GAP!'; document.body.appendChild(nice);
   let drawnFor = -1, shown = false;
   setInterval(() => { try {
+      if (!window._gapBall && !w.classList.contains('on')) { shown = false; return; }
       const cv = document.querySelector('canvas'), rc = cv.getBoundingClientRect(), sx = rc.width / W, sy = rc.height / H;
       const bx = rc.left + rc.width / 2, by = rc.top + (PITCH_BOTTOM() - 30) * sy;
       const on = !!window._gapBall && (state === 'ready' || state === 'ballcoming');
@@ -2962,3 +2930,62 @@
   #scJourney b{display:block;font-weight:400;font-size:20px;color:#FFC93A}#scJourney span{font-size:13px}#scJourney.off{opacity:0}@keyframes scIn{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}`;
   document.head.appendChild(st);
 })();
+
+// ── Analytics check (Dec 1): the events we need to replace the simulations with real numbers. All go through track().
+(function analyticsV22() {
+  const once = (k, data) => { try { const s = SAVE.section('funnel'); if (s[k]) return; s[k] = Date.now(); SAVE.save(); track('funnel_' + k, Object.assign({ m: career.matchesPlayed || 0, s: (SAVE.section('match').sessions || 0) }, data || {})); } catch (e) {} };
+  window.funnelOnce = once;
+  setInterval(() => { try { const n = career.matchesPlayed || 0; [1, 2, 3, 5, 10, 20, 50].forEach(k => { if (n >= k) once('match' + k + '_end', { won: window._lastWon ? 1 : 0 }); }); } catch (e) {} }, 2000);
+  once('first_open');
+  // milestone funnel from existing events
+  const _t = window.track;
+  window.track = function (name, data) { const r = _t.apply(this, arguments);
+    try { const n = career.matchesPlayed || 0;
+      if (name === 'match_start') { if (n === 0) once('match1_start'); if (n === 1) once('match2_start'); }
+      if (name === 'match_end') window._lastWon = !!(data && data.won);
+      if (name === 'bag_open') once('first_bag_open');
+      if (name === 'purchase' || name === 'offer_bought') once('first_purchase', { what: (data && (data.offer || data.product)) || '' });
+      if (name === 'feature_unlocked' && /compete/.test((data && data.features) || '')) once('modes_unlocked');
+      if (name === 'duel_end') once('first_duel');
+      if (name === 'creator_skip') once('player_skipped');
+    } catch (e) {}
+    return r; };
+  // where each reward video came from (last thing tapped)
+  let lastTap = '';
+  document.addEventListener('pointerdown', e => { try { const el = e.target.closest('button,[data-mode],[data-pass],[data-act],[data-shelf],.hv2b'); if (!el) return;
+      lastTap = el.id || (el.dataset && (el.dataset.mode || el.dataset.act || el.dataset.shelf)) || String(el.className || '').split(' ')[0] || el.tagName; } catch (er) {} }, true);
+  const _rv = window.showRewardedVideo;
+  if (typeof _rv === 'function') window.showRewardedVideo = function (ok, fail) { const place = lastTap || 'unknown', t0 = Date.now(); track('ad_rewarded_start', { place, m: career.matchesPlayed || 0 });
+    return _rv.call(this, function () { track('ad_rewarded_done', { place, secs: Math.round((Date.now() - t0) / 1000) }); return ok && ok.apply(this, arguments); }, function () { track('ad_rewarded_fail', { place }); return fail && fail.apply(this, arguments); }); };
+  // full-screen ads
+  const hookI = () => { const A = window._admob; if (!A || !A.showInterstitial) return setTimeout(hookI, 3000); if (A._fcHooked) return; A._fcHooked = 1; const _si = A.showInterstitial.bind(A);
+    A.showInterstitial = function () { track('ad_interstitial', { m: career.matchesPlayed || 0 }); return _si.apply(this, arguments); }; };
+  hookI();
+  // first-match coaching: first swipe timing, gap lesson, leaving mid-match
+  let lastTW = null, firstSwipeDone = false;
+  setInterval(() => { try { if ((career.matchesPlayed || 0) > 0) return; const tw = window._timingWord; if (!tw || tw === lastTW) return; lastTW = tw;
+      const n = ((window.chase && window.chase.log) || []).length;
+      if (!firstSwipeDone) { firstSwipeDone = true; once('first_swipe', { word: tw.text }); }
+      if (window._gapBall) setTimeout(() => { const a = shotHistory[shotHistory.length - 1]; once('gap_lesson', { hit_gap: a != null && a > 64 && a < 130 ? 1 : 0, angle: Math.round(a || 0) }); }, 300);
+    } catch (e) {} }, 150);
+  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState !== 'hidden' || (career.matchesPlayed || 0) > 0) return; if (!window.chase || typeof state === 'undefined' || state === 'menu') return;
+      track('ftue_left_mid_match', { ball: ((window.chase.log) || []).length, runs: typeof runs !== 'undefined' ? runs : 0 }); } catch (e) {} });
+  // first 3 matches: what they tap on the result screen and first tap on Home
+  document.addEventListener('click', e => { try { const n = career.matchesPlayed || 0; if (n < 1 || n > 3) return; const el = e.target.closest('button,.hv2b,#homeLeagueCard,#homePlayer'); if (!el) return;
+      const rs = document.getElementById('resultScreen'); const id = el.id || String(el.className || '').split(' ')[0];
+      if (rs && rs.classList.contains('rs-visible') && el.closest('#resultScreen, #npInvite')) { once('result_tap_m' + n, { tap: id }); return; }
+      if (typeof onHomeOnly === 'function' && onHomeOnly()) once('home_tap_m' + n, { tap: id }); } catch (er) {} }, true);
+  // Pass, mates, starter
+  document.addEventListener('click', e => { try { const t = e.target;
+      if (t.closest('[data-p3pop]')) track('pass_popup', { which: t.closest('[data-p3pop]').dataset.p3pop });
+      if (t.closest('[data-p3rw]')) track('pass_preview', { tier: t.closest('[data-p3rw]').dataset.p3rw });
+      if (t.closest('#passPanel [data-pass]')) track('pass_claim', { tier: t.closest('[data-pass]').dataset.pass });
+      if (t.closest('[data-buypass]')) track('pass_buy_tap', { plus: t.closest('[data-buypass]').dataset.buypass === 'plus' ? 1 : 0 });
+      if (t.closest('[data-mboard]')) track('mates_board_open', { from: 'modes', board: t.closest('[data-mboard]').dataset.mboard });
+      if (t.closest('[data-mbt="m"]')) track('mates_board_open', { from: 'result' });
+      if (t.closest('[data-mbinv],[data-mbinv2],#npInvite')) track('mates_invite_tap', { from: t.closest('#npInvite') ? 'first_result' : 'mates_board' });
+      if (t.closest('#ofNo')) track('offer_dismissed', {});
+    } catch (er) {} }, true);
+  const _rp = window.renderPass; if (typeof _rp === 'function') window.renderPass = function () { try { const pp = document.getElementById('passPanel'); if (!(pp && pp.classList.contains('show'))) track('pass_open', { tier: passTier(), premium: passState().premium ? 1 : 0 }); once('first_pass_open'); } catch (e) {} return _rp.apply(this, arguments); };
+})();
+(function () { const st = document.createElement('style'); st.textContent = `.sgRoad{display:block;margin-top:8px;padding:3px 12px;border-radius:10px;background:rgba(255,201,58,.14);border:1.5px solid rgba(255,201,58,.6);color:#FFC93A;font:12px 'Lilita One',sans-serif;letter-spacing:.06em}`; document.head.appendChild(st); })();
