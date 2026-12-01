@@ -2903,8 +2903,7 @@
     return r; };
   const st = document.createElement('style'); st.textContent = `
   #gapW{position:fixed;inset:0;z-index:57;pointer-events:none;display:none}#gapW.on{display:block}
-  #gapW path{fill:rgba(124,224,124,.28);stroke:#7CE07C;stroke-width:3;stroke-dasharray:8 6;animation:gapP 1.2s ease-in-out infinite}
-  @keyframes gapP{50%{fill:rgba(124,224,124,.45)}}
+  #gapW .gl{animation:gapP 1.6s ease-in-out infinite}@keyframes gapP{50%{opacity:.75}}
   #gapW text{font:20px 'Lilita One',sans-serif;fill:#fff;stroke:#0d4a12;stroke-width:4px;paint-order:stroke}
   #npHand.gap.on{animation:npCut 1.1s cubic-bezier(.3,.1,.3,1) infinite}
   #npTrail.gap.on{animation:npCutT 1.1s cubic-bezier(.3,.1,.3,1) infinite}
@@ -2923,7 +2922,13 @@
       if (on && drawnFor !== innerWidth) { drawnFor = innerWidth; const R = Math.min(rc.width * .5, 200);
         const pt = a => [bx + Math.sin(a * Math.PI / 180) * R, by - Math.cos(a * Math.PI / 180) * R * .8];
         const [x1, y1] = pt(GAP[0]), [x2, y2] = pt(GAP[1]), [lx, ly] = pt((GAP[0] + GAP[1]) / 2);
-        w.innerHTML = `<svg width="100%" height="100%"><path d="M${bx + 20},${by} L${x1},${y1} A${R},${R * .8} 0 0 1 ${x2},${y2} Z"/><text x="${Math.min(lx - 6, innerWidth - 70)}" y="${ly + 58}" text-anchor="middle">HIT THE GAP</text></svg>`; }
+        const d = `M${bx + 20},${by} L${x1},${y1} A${R},${R * .8} 0 0 1 ${x2},${y2} Z`;
+        w.innerHTML = `<svg width="100%" height="100%"><defs>
+          <radialGradient id="gapG" gradientUnits="userSpaceOnUse" cx="${bx}" cy="${by}" r="${R}"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset=".3" stop-color="#b8f58a" stop-opacity=".8"/><stop offset=".7" stop-color="#7CE07C" stop-opacity=".45"/><stop offset="1" stop-color="#4fc43a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gapS" gradientUnits="userSpaceOnUse" cx="${bx}" cy="${by}" r="${R}"><stop offset="0" stop-color="#fff" stop-opacity="0"><animate attributeName="offset" values="0;.75" dur="1.3s" repeatCount="indefinite"/></stop><stop offset=".12" stop-color="#fff" stop-opacity=".7"><animate attributeName="offset" values=".12;.9" dur="1.3s" repeatCount="indefinite"/></stop><stop offset=".24" stop-color="#fff" stop-opacity="0"><animate attributeName="offset" values=".24;1" dur="1.3s" repeatCount="indefinite"/></stop></radialGradient>
+          <filter id="gapB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+          <g filter="url(#gapB)"><path class="gl" d="${d}" fill="url(#gapG)"/><path d="${d}" fill="url(#gapS)"/></g>
+          <text x="${Math.min(lx - 6, innerWidth - 70)}" y="${ly + 58}" text-anchor="middle">HIT THE GAP</text></svg>`; }
       w.classList.toggle('on', on);
       const h = document.getElementById('npHand'), t = document.getElementById('npTrail'); if (h) h.classList.toggle('gap', !!window._gapBall); if (t) t.classList.toggle('gap', !!window._gapBall);
       if (window._gapBall && state === 'hit' && !shown) { shown = true; const a = shotHistory[shotHistory.length - 1];
