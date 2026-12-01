@@ -2822,9 +2822,9 @@
   #resultScreen.npOne #rs-playAgainBtn{flex:1!important;width:auto!important;min-width:0!important;height:66px!important;font-size:26px!important;grid-column:1!important}
   #resultScreen.npOne #r2Double{height:36px!important;font-size:13px!important;opacity:.9}
   #npInvite{grid-column:1/-1;display:block;margin:4px auto 0;background:none;border:0;color:#9fd4ff;font:14px 'Lilita One',sans-serif;text-decoration:underline;text-underline-offset:3px}
-  #npHand{position:fixed;left:50%;top:60%;z-index:60;width:64px;height:64px;margin-left:12px;pointer-events:none;display:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+  #npHand{position:fixed;left:50%;top:60%;z-index:60;width:64px;height:64px;margin-left:12px;transform-origin:32px 4px;pointer-events:none;display:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
   #npHand.on{display:block;animation:npSwipe 1.1s cubic-bezier(.3,.1,.3,1) infinite}
-  @keyframes npSwipe{0%{transform:translateY(40px);opacity:0}15%{opacity:1}70%{transform:translateY(-70px);opacity:1}100%{transform:translateY(-90px);opacity:0}}
+  @keyframes npSwipe{0%{transform:translateY(40px) rotate(-22deg);opacity:0}15%{opacity:1}70%{transform:translateY(-70px) rotate(-22deg);opacity:1}100%{transform:translateY(-90px) rotate(-22deg);opacity:0}}
   #npHand i{position:absolute;left:24px;top:-2px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 12px #fff}
   #npTrail{position:fixed;left:50%;top:60%;z-index:59;width:24px;height:170px;margin:4px 0 0 32px;border-radius:12px 12px 50% 50%;pointer-events:none;display:none;transform-origin:50% 0;
     background:linear-gradient(to bottom,#fff 0,#fff6c8 10%,#ffc93a 30%,rgba(255,110,40,.85) 55%,rgba(220,40,30,.4) 80%,rgba(220,40,30,0));box-shadow:0 0 14px 4px rgba(255,190,60,.8);filter:blur(.6px)}
