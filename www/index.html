@@ -4558,7 +4558,7 @@ const GAME_CONFIG = {
       { free: true, r: { bag: 'gold', coins: 600 } } ] },
     gemPacks: [ { price: 0.99, gems: 80 }, { price: 4.99, gems: 450 }, { price: 9.99, gems: 1000, tag: 'MOST POPULAR' }, { price: 19.99, gems: 2200 }, { price: 49.99, gems: 6000 } ],
     firstBuyDoubled: true, maxPopupOffersPerSession: 1,
-    ads: { interstitialEvery: 3, noInterstitialFirstMatches: 5, noAdAfterLoss: true, minGapSec: 180, afterRewardedGapSec: 120, noAdsForPayers: true, interstitialMaxPerDay: 6, rewardedGemsPerDay: 2, rewardedGems: 5, rewardedCoinsPerDay: 3 },
+    ads: { interstitialEvery: 3, noInterstitialFirstMatches: 5, noInterstitialInstallDay: true, noAdAfterLoss: true, minGapSec: 180, afterRewardedGapSec: 120, noAdsForPayers: true, interstitialMaxPerDay: 5, doubleCoinsPerDay: 3, keepTrophyPerDay: 5, adCoinsPerDay: 2, rewardedGemsPerDay: 2, rewardedGems: 5, rewardedCoinsPerDay: 2 },
   },
   mates: { boost: 1, boostUntil: '' },
   socials: { instagram: 'https://www.instagram.com/flickycricket', tiktok: 'https://www.tiktok.com/@flicky.cricket', youtube: '', x: '' },   // Nov 17: FOLLOW FLICKY buttons (live settings can fill YouTube/X)
@@ -5398,6 +5398,7 @@ async function showInterstitialIfDue() {
   if (adsRemoved || !window._admob) return;
   const A = GAME_CONFIG.shop.ads;   // Nov 16: all three can be changed remotely (live/config.json)
   if ((career && career.matchesPlayed || 0) < A.noInterstitialFirstMatches) return;
+  if (A.noInterstitialInstallDay) { const m = SAVE.section('match'); if (m.installedAt && new Date(m.installedAt).toDateString() === new Date().toDateString()) return; }   // Dec 1: install day is ad-free
   // Nov 18 (ad research): payers never see interstitials; at least minGapSec between them; none just after a rewarded video
   if (A.noAdsForPayers && ((SAVE.data && SAVE.data.purchases) || []).some(p => !p.test)) return;
   gamesPlayedSinceAd++;
@@ -13862,7 +13863,7 @@ function showResultScreen(d) {
   // watch an ad to double the coins (wins only)
   const dbl = $('r2Double');
   const canDouble = d.beatTarget && d.coinsEarned > 0 && r2DoubleLeft() > 0;
-  const canKeep = !d.beatTarget && lg && d.trophyDelta < 0 && r2DoubleLeft() > 0;   // UX pass (Oct 30): losses are when players care most
+  const canKeep = !d.beatTarget && lg && d.trophyDelta < 0 && r2DoubleLeft('keep') > 0;   // UX pass (Oct 30): losses are when players care most
   dbl.classList.toggle('hidden', !canDouble && !canKeep); dbl.disabled = false;
   dbl.classList.toggle('keep', !!canKeep);
   if (canKeep) {
@@ -13870,7 +13871,7 @@ function showResultScreen(d) {
     dbl.onclick = () => {
       if (dbl.disabled) return; dbl.disabled = true; playUiTap();
       showRewardedVideo(() => {
-        r2DoubleUse();
+        r2DoubleUse('keep');
         trophyState.count += -d.trophyDelta; saveTrophies(); track('ad_keep_trophy', { trophies: -d.trophyDelta });
         $('r2TrophyVal').textContent = '0'; $('r2TrophySub').textContent = 'KEPT!'; $('r2Trophy').classList.add('up');
         dbl.innerHTML = 'TROPHY KEPT!';
@@ -14000,11 +14001,13 @@ function r2Fly(fromId, toId, valId, cls, from, to) {
   }
 }
 const R2_DOUBLE_MAX = 5;   // double-coin ads per day
-function r2DoubleLeft() {
-  try { const s = JSON.parse(SAVE.getItem('flickyDoubleAds') || '{}'); return R2_DOUBLE_MAX - (s.date === todayKey() ? s.n || 0 : 0); } catch (e) { return R2_DOUBLE_MAX; }
+function r2DoubleLeft(kind) {   // Dec 1: double-coins and keep-trophies have their own daily caps
+  const max = kind === 'keep' ? (GAME_CONFIG.shop.ads.keepTrophyPerDay || 5) : (GAME_CONFIG.shop.ads.doubleCoinsPerDay || R2_DOUBLE_MAX), key = kind === 'keep' ? 'flickyKeepAds' : 'flickyDoubleAds';
+  try { const s = JSON.parse(SAVE.getItem(key) || '{}'); return max - (s.date === todayKey() ? s.n || 0 : 0); } catch (e) { return max; }
 }
-function r2DoubleUse() {
-  try { const used = R2_DOUBLE_MAX - r2DoubleLeft() + 1; SAVE.setItem('flickyDoubleAds', JSON.stringify({ date: todayKey(), n: used })); } catch (e) {}
+function r2DoubleUse(kind) {
+  const max = kind === 'keep' ? (GAME_CONFIG.shop.ads.keepTrophyPerDay || 5) : (GAME_CONFIG.shop.ads.doubleCoinsPerDay || R2_DOUBLE_MAX), key = kind === 'keep' ? 'flickyKeepAds' : 'flickyDoubleAds';
+  try { const used = max - r2DoubleLeft(kind) + 1; SAVE.setItem(key, JSON.stringify({ date: todayKey(), n: used })); } catch (e) {}
 }
 // rewarded video: native AdMob plugin in the app; in a browser on file/localhost it just grants (for testing)
 async function showRewardedVideo(onReward, onFail) {
@@ -25730,7 +25733,7 @@ function adCalShelf(wide) { const s = adCalState(), n = s.got.filter(Boolean).le
   return wide({ attr: ' data-shelf="adcal"', tint: '#6a5cf0', art: `<span class="upArt">${adCalArt(r)}</span>`, timer: `DAY ${adCalDay() + 1} ENDS IN <b>${fmtLeft(mid - _nowDate())}</b>`, name: '12TH MAN CALENDAR',
     mid: `<div class="gcBar purple"><i style="width:${n / 7 * 100}%"></i><span>${n} / 7 THIS WEEK · ALL 7 = GOLD BAG</span></div>`, sub: 'Watch a short video each day for that day\'s reward', btn: adCalReady() ? '▶ WATCH' : 'OPEN', btnAttr: ' data-act="adcal"' }); }
 // ═══ WATCH AN AD FOR COINS (Shop): 3 a day, sized to your league ═══
-let AD_COINS_PER_DAY = 3;
+let AD_COINS_PER_DAY = (GAME_CONFIG.shop.ads.adCoinsPerDay || 3);
 GEM_AD_REWARD = GAME_CONFIG.shop.ads.rewardedGems; GEM_AD_DAILY_MAX = GAME_CONFIG.shop.ads.rewardedGemsPerDay; AD_COINS_PER_DAY = GAME_CONFIG.shop.ads.rewardedCoinsPerDay;
 function adCoinsState() { const s = SAVE.section('adcoins'); if (s.day !== todayKey()) { s.day = todayKey(); s.n = 0; SAVE.save(); } return s; }
 function adCoinsAmount() { const lg = THEMED_LEAGUES[Math.max(1, currentLeagueIdx())]; return Math.max(400, Math.round(lg.entry * 0.6 / 50) * 50); }
