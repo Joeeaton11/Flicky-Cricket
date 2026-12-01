@@ -2883,3 +2883,51 @@
       if (!firstMatch) { firstHit = false; explained = false; }
     } catch (e) {} }, 100);
 })();
+
+// ── First match, ball 2 (Dec 1, Joe): teach the gap. Short ball outside off, point left open, glowing wedge
+// "HIT THE GAP FOR A FOUR", the hand demonstrates a cut. Off side = screen right (the bat side of our right-hander).
+(function gapLesson() {
+  const GAP = [72, 122];   // screen angles (0 = straight back past the bowler, + = right)
+  const isBall2 = () => (career.matchesPlayed || 0) === 0 && window.chase && window.chase.mode === 'league' && ((window.chase.log || []).length === 1);
+  const _sbs = window.startBallSequence;
+  if (typeof _sbs === 'function') window.startBallSequence = function () {
+    const r = _sbs.apply(this, arguments);
+    try { if (isBall2()) {
+      // short and wide outside off, a touch slower so there's time to see it
+      ball.targetX = 0.6; ball.lineSide = 1; ball.turn = 0; ball.zoneCenter = 0.86; ballSpeed *= 0.8;
+      // field: clear the right side between cover and third man, so point is open
+      const right = fielders.filter(f => f.slotPool !== 'keeper' && Math.sin(f.angle * Math.PI / 180) > 0.25);
+      right.forEach(f => { const a = f.angle; if (a > GAP[0] - 18 && a < GAP[1] + 18) f.angle = a < 97 ? GAP[0] - 28 : GAP[1] + 26; });
+      layoutFielders(false); window._gapBall = true;
+    } else window._gapBall = false; } catch (e) {}
+    return r; };
+  const st = document.createElement('style'); st.textContent = `
+  #gapW{position:fixed;inset:0;z-index:57;pointer-events:none;display:none}#gapW.on{display:block}
+  #gapW path{fill:rgba(124,224,124,.28);stroke:#7CE07C;stroke-width:3;stroke-dasharray:8 6;animation:gapP 1.2s ease-in-out infinite}
+  @keyframes gapP{50%{fill:rgba(124,224,124,.45)}}
+  #gapW text{font:20px 'Lilita One',sans-serif;fill:#fff;stroke:#0d4a12;stroke-width:4px;paint-order:stroke}
+  #npHand.gap.on{animation:npCut 1.1s cubic-bezier(.3,.1,.3,1) infinite}
+  #npTrail.gap.on{animation:npCutT 1.1s cubic-bezier(.3,.1,.3,1) infinite}
+  @keyframes npCut{0%{transform:translate(-30px,6px) rotate(-60deg);opacity:0}15%{opacity:1}70%{transform:translate(70px,-6px) rotate(-60deg);opacity:1}100%{transform:translate(85px,-8px) rotate(-60deg);opacity:0}}
+  @keyframes npCutT{0%{transform:translate(-30px,6px) rotate(94deg) scaleY(0);opacity:0}15%{opacity:1}70%{transform:translate(70px,-6px) rotate(94deg) scaleY(1);opacity:1}100%{transform:translate(85px,-8px) rotate(94deg) scaleY(.6);opacity:0}}
+  #gapNice{position:fixed;left:50%;z-index:62;transform:translateX(-50%);font:34px 'Lilita One',sans-serif;color:#7CE07C;-webkit-text-stroke:2px #0d4a12;text-shadow:0 4px 0 #0d4a12;pointer-events:none;opacity:0;white-space:nowrap}
+  #gapNice.on{animation:npNice 1.6s cubic-bezier(.2,1.6,.4,1) forwards}`;
+  document.head.appendChild(st);
+  const w = document.createElement('div'); w.id = 'gapW'; document.body.appendChild(w);
+  const nice = document.createElement('div'); nice.id = 'gapNice'; nice.textContent = 'THROUGH THE GAP!'; document.body.appendChild(nice);
+  let drawnFor = -1, shown = false;
+  setInterval(() => { try {
+      const cv = document.querySelector('canvas'), rc = cv.getBoundingClientRect(), sx = rc.width / W, sy = rc.height / H;
+      const bx = rc.left + rc.width / 2, by = rc.top + (PITCH_BOTTOM() - 30) * sy;
+      const on = !!window._gapBall && (state === 'ready' || state === 'ballcoming');
+      if (on && drawnFor !== innerWidth) { drawnFor = innerWidth; const R = Math.min(rc.width * .5, 200);
+        const pt = a => [bx + Math.sin(a * Math.PI / 180) * R, by - Math.cos(a * Math.PI / 180) * R * .8];
+        const [x1, y1] = pt(GAP[0]), [x2, y2] = pt(GAP[1]), [lx, ly] = pt((GAP[0] + GAP[1]) / 2);
+        w.innerHTML = `<svg width="100%" height="100%"><path d="M${bx + 20},${by} L${x1},${y1} A${R},${R * .8} 0 0 1 ${x2},${y2} Z"/><text x="${Math.min(lx - 6, innerWidth - 70)}" y="${ly + 58}" text-anchor="middle">HIT THE GAP</text></svg>`; }
+      w.classList.toggle('on', on);
+      const h = document.getElementById('npHand'), t = document.getElementById('npTrail'); if (h) h.classList.toggle('gap', !!window._gapBall); if (t) t.classList.toggle('gap', !!window._gapBall);
+      if (window._gapBall && state === 'hit' && !shown) { shown = true; const a = shotHistory[shotHistory.length - 1];
+        if (a != null && a > GAP[0] - 8 && a < GAP[1] + 8) { nice.style.top = (by + 40) + 'px'; nice.classList.remove('on'); void nice.offsetWidth; nice.classList.add('on'); try { hapticBig(); } catch (e) {} } }
+      if (!window._gapBall) shown = false;
+    } catch (e) {} }, 80);
+})();
