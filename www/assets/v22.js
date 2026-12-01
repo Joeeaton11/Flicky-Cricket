@@ -2802,3 +2802,51 @@
   document.head.appendChild(st);
 })();
 (function () { const st = document.createElement('style'); st.textContent = `.bagConfirmCard{position:relative}.bagConfirmCard .bcX{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:10px;border:2px solid #050A14;background:linear-gradient(#ff6a5a,#d42a1e);color:#fff;font:17px 'Lilita One',sans-serif;box-shadow:0 2px 0 #050A14;z-index:2}.bagConfirmCard:has(.bcX) .bagConfirmQ{padding:0 34px}`; document.head.appendChild(st); })();
+
+// ── Psychology pass (Dec 1, Joe): one clear next step everywhere a new player stalls.
+// Home: for the first 3 matches PLAY is the only thing asking for attention (no red/free badges, + pills dimmed), bigger PLAY
+// with a "beat N" line. Result: one big NEXT MATCH, Continue becomes "<" top-left, extras smaller, day-one invite line.
+// First ball: a moving finger shows the swipe beside the batter.
+(function psychPass() {
+  const st = document.createElement('style'); st.textContent = `
+  body.newbie #hv2L .tg, body.newbie #hv2L .dt, body.newbie #inboxBtn .dt, body.newbie #menuChestBadge, body.newbie #homeCoinPill .hPlus, body.newbie #homeGemPill .hPlus, body.newbie #matesBtn{display:none!important}
+  body.newbie #hv2L{opacity:.75}
+  body.newbie #startBtn{animation:npPulse 1.8s ease-in-out infinite}
+  @keyframes npPulse{0%,100%{box-shadow:0 6px 0 #8a5a00,0 0 0 0 rgba(255,214,90,.0)}50%{box-shadow:0 6px 0 #8a5a00,0 0 0 12px rgba(255,214,90,.35)}}
+  #homePlayBtns{position:relative}#npBeat{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% - 10px);z-index:3;white-space:nowrap;padding:2px 12px;border-radius:10px;background:#14203a;border:2px solid #050A14;font-size:13px!important;display:block;text-align:center;pointer-events:none;font:15px 'Lilita One',sans-serif;color:#fff;text-shadow:0 2px 0 #050A14;letter-spacing:.04em}#npBeat b{color:#FFC93A;font-weight:400}
+  #resultScreen.npOne #rs-menuBtn{position:fixed!important;left:12px!important;top:calc(max(var(--insT,0px),6px) + 8px)!important;width:44px!important;height:44px!important;min-width:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:transparent!important;overflow:hidden;z-index:50;display:grid!important;place-items:center;flex:none!important}
+  #resultScreen.npOne #rs-menuBtn *{display:none!important}#resultScreen.npOne #rs-menuBtn,#resultScreen #r2Btns #rs-menuBtn.np{max-width:44px!important;min-width:44px!important;text-indent:-999px!important;white-space:nowrap!important}
+  #resultScreen.npOne #r2Btns{grid-template-columns:1fr auto!important}
+  body.npRes #homeProfileBtn{display:none!important}#resultScreen.npOne #r2Team{left:64px!important}#resultScreen.npOne #rs-menuBtn{max-height:44px!important;min-height:44px!important;box-sizing:border-box!important}
+  #resultScreen.npOne #rs-menuBtn::after{content:'';width:12px;height:12px;border-left:3.5px solid #fff;border-bottom:3.5px solid #fff;transform:translateX(2px) rotate(45deg)}
+  #resultScreen.npOne #rs-playAgainBtn{flex:1!important;width:auto!important;min-width:0!important;height:66px!important;font-size:26px!important;grid-column:1!important}
+  #resultScreen.npOne #r2Double{height:36px!important;font-size:13px!important;opacity:.9}
+  #npInvite{grid-column:1/-1;display:block;margin:4px auto 0;background:none;border:0;color:#9fd4ff;font:14px 'Lilita One',sans-serif;text-decoration:underline;text-underline-offset:3px}
+  #npHand{position:fixed;left:50%;top:60%;z-index:60;width:64px;height:64px;margin-left:12px;pointer-events:none;display:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+  #npHand.on{display:block;animation:npSwipe 1.1s cubic-bezier(.3,.1,.3,1) infinite}
+  @keyframes npSwipe{0%{transform:translateY(40px);opacity:0}15%{opacity:1}70%{transform:translateY(-70px);opacity:1}100%{transform:translateY(-90px);opacity:0}}
+  #npHand i{position:absolute;left:24px;top:-2px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 12px #fff}`;
+  document.head.appendChild(st);
+  const newbie = () => (career.matchesPlayed || 0) < 3;
+  // home
+  const tick = () => { try { const nb = newbie(); document.body.classList.toggle('newbie', nb);
+      const btn = document.getElementById('startBtn'); if (!btn) return; let line = document.getElementById('npBeat');
+      if (nb) { if (!line) { line = document.createElement('span'); line.id = 'npBeat'; (document.getElementById('homePlayBtns') || btn.parentElement).appendChild(line); }
+        let tgt = 34; try { tgt = leagueTarget(THEMED_LEAGUES[selectedLeagueIdx()]); } catch (e) {} line.innerHTML = `NEXT MATCH · <b>BEAT ${tgt}</b>`; }
+      else if (line) line.remove(); } catch (e) {} };
+  tick(); setInterval(tick, 1200);
+  // result
+  const rsTick = () => { try { const rs = document.getElementById('resultScreen'); if (!rs) return; const vis = rs.classList.contains('rs-visible');
+      const pa = document.getElementById('rs-playAgainBtn'); document.body.classList.toggle('npRes', !!vis); if (!vis || !pa) return; rs.classList.add('npOne'); const mb = document.getElementById('rs-menuBtn'); if (mb) { mb.classList.add('np'); mb.setAttribute('aria-label', 'Back'); }
+      const lab = pa.firstChild && pa.firstChild.nodeType === 3 ? pa.firstChild : null; if (lab && /PLAY AGAIN/.test(lab.textContent)) lab.textContent = 'NEXT MATCH ';
+      [...pa.childNodes].forEach(n => { if (n.nodeType === 3 && /PLAY AGAIN/.test(n.textContent)) n.textContent = n.textContent.replace('PLAY AGAIN', 'NEXT MATCH'); });
+      pa.querySelectorAll('span,b').forEach(n => { if (n.children.length === 0 && /PLAY AGAIN/.test(n.textContent)) n.textContent = n.textContent.replace('PLAY AGAIN', 'NEXT MATCH'); });
+      if ((career.matchesPlayed || 0) <= 2 && !document.getElementById('npInvite')) { const b = document.createElement('button'); b.id = 'npInvite'; b.textContent = 'Invite a mate · you both get a bag ›';
+        const row = pa.parentElement; row.appendChild(b); b.onclick = e => { e.stopPropagation(); try { Mates.render(); document.getElementById('matesPanel').classList.add('show'); } catch (er) {} }; }
+      if ((career.matchesPlayed || 0) > 2) { const b = document.getElementById('npInvite'); if (b) b.remove(); } } catch (e) {} };
+  setInterval(rsTick, 300);
+  // first-ball finger
+  const hand = document.createElement('div'); hand.id = 'npHand'; hand.innerHTML = '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M26 30V10a5 5 0 0 1 10 0v16l12 3c4 1 6 4 5 8l-3 16c-1 4-4 7-8 7H30c-3 0-5-1-7-4L13 40c-2-3-1-6 2-7 2-1 5 0 6 2l5 6z" fill="#fff" stroke="#050A14" stroke-width="3" stroke-linejoin="round"/></svg><i></i>';
+  document.body.appendChild(hand);
+  setInterval(() => { try { const on = typeof tutorialActive !== 'undefined' && tutorialActive && (state === 'ballcoming' || state === 'ready') && /SWIPE/.test(tutorialPrompt || ''); hand.classList.toggle('on', !!on); } catch (e) {} }, 120);
+})();
