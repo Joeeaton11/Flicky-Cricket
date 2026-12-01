@@ -2871,9 +2871,9 @@
       const log = (window.chase && window.chase.log) || [], n = log.length, missed2 = n >= 2 && [log[n - 1], log[n - 2]].every(v => v === 'W' || v === 0);
       const approaching = (state === 'ballcoming' && ball && ball.z >= (ball.zoneCenter || .92) - 0.3) || (typeof tutorialActive !== 'undefined' && tutorialActive && /SWIPE/.test(tutorialPrompt || ''));
       const coach = firstMatch && approaching && (n < 2 || missed2);
-      const z = zonePx(); hand.style.left = (z.x + 12) + 'px'; hand.style.top = (z.y - 22) + 'px'; hand.style.marginLeft = '0'; trail.style.left = (z.x + 32) + 'px'; trail.style.top = (z.y - 18) + 'px'; trail.style.marginLeft = '0'; trail.style.marginTop = '0';
+      const z = zonePx(), hx = window._gapBall ? 12 : 52; hand.style.left = (z.x + hx) + 'px'; hand.style.top = (z.y - 22) + 'px'; hand.style.marginLeft = '0'; trail.style.left = (z.x + hx + 20) + 'px'; trail.style.top = (z.y - 18) + 'px'; trail.style.marginLeft = '0'; trail.style.marginTop = '0';
       ring.style.left = z.x + 'px'; ring.style.top = z.y + 'px';
-      hand.classList.toggle('on', !!coach); trail.classList.toggle('on', !!coach); ring.classList.toggle('on', !!(firstMatch && approaching && n < 3));
+      hand.classList.toggle('on', !!coach); trail.classList.toggle('on', !!coach); ring.classList.remove('on'); window._npZonePulse = !!(firstMatch && n < 3);
       tip.classList.toggle('on', !!(coach && missed2 && n >= 2)); if (coach && missed2) { tip.textContent = 'SWIPE FASTER FOR A SIX!'; tip.style.top = (z.y + 52) + 'px'; }
       const tw = window._timingWord;
       if (firstMatch && tw && tw !== lastWord) { lastWord = tw;
@@ -2899,7 +2899,8 @@
       const right = fielders.filter(f => f.slotPool !== 'keeper' && Math.sin(f.angle * Math.PI / 180) > 0.25);
       right.forEach(f => { const a = f.angle; if (a > GAP[0] - 18 && a < GAP[1] + 18) f.angle = a < 97 ? GAP[0] - 28 : GAP[1] + 26; });
       layoutFielders(false); window._gapBall = true;
-    } else window._gapBall = false; } catch (e) {}
+    } else { window._gapBall = false;
+} } catch (e) {}
     return r; };
   const st = document.createElement('style'); st.textContent = `
   #gapW{position:fixed;inset:0;z-index:57;pointer-events:none;display:none}#gapW.on{display:block}
@@ -2907,8 +2908,8 @@
   #gapW text{font:20px 'Lilita One',sans-serif;fill:#fff;stroke:#0d4a12;stroke-width:4px;paint-order:stroke}
   #npHand.gap.on{animation:npCut 1.1s cubic-bezier(.3,.1,.3,1) infinite}
   #npTrail.gap.on{animation:npCutT 1.1s cubic-bezier(.3,.1,.3,1) infinite}
-  @keyframes npCut{0%{transform:translate(-30px,6px) rotate(-60deg);opacity:0}15%{opacity:1}70%{transform:translate(70px,-6px) rotate(-60deg);opacity:1}100%{transform:translate(85px,-8px) rotate(-60deg);opacity:0}}
-  @keyframes npCutT{0%{transform:translate(-30px,6px) rotate(94deg) scaleY(0);opacity:0}15%{opacity:1}70%{transform:translate(70px,-6px) rotate(94deg) scaleY(1);opacity:1}100%{transform:translate(85px,-8px) rotate(94deg) scaleY(.6);opacity:0}}
+  @keyframes npCut{0%{transform:translate(-30px,30px) rotate(-60deg);opacity:0}15%{opacity:1}70%{transform:translate(70px,20px) rotate(-60deg);opacity:1}100%{transform:translate(85px,18px) rotate(-60deg);opacity:0}}
+  @keyframes npCutT{0%{transform:translate(-30px,30px) rotate(94deg) scaleY(0);opacity:0}15%{opacity:1}70%{transform:translate(70px,20px) rotate(94deg) scaleY(1);opacity:1}100%{transform:translate(85px,18px) rotate(94deg) scaleY(.6);opacity:0}}
   #gapNice{position:fixed;left:50%;z-index:62;transform:translateX(-50%);font:34px 'Lilita One',sans-serif;color:#7CE07C;-webkit-text-stroke:2px #0d4a12;text-shadow:0 4px 0 #0d4a12;pointer-events:none;opacity:0;white-space:nowrap}
   #gapNice.on{animation:npNice 1.6s cubic-bezier(.2,1.6,.4,1) forwards}`;
   document.head.appendChild(st);
@@ -2936,3 +2937,10 @@
       if (!window._gapBall) shown = false;
     } catch (e) {} }, 80);
 })();
+
+// game's own yellow hitting zone pulses for the first 3 balls of the first match (replaces the extra white ring)
+(function () { const _dz = window.drawZoneIndicator; if (typeof _dz !== 'function') return;
+  window.drawZoneIndicator = function () { if (!window._npZonePulse || state !== 'ballcoming' || tutorialActive) return _dz.apply(this, arguments);
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 150), r = 35 + 6 * pulse;
+    ctx.fillStyle = `rgba(244,208,63,${0.4 + 0.25 * pulse})`; ctx.beginPath(); ctx.arc(W / 2, PITCH_BOTTOM() - 30, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(244,208,63,${0.8 + 0.2 * pulse})`; ctx.lineWidth = 2; ctx.stroke(); }; })();
