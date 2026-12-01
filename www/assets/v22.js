@@ -1,3 +1,7 @@
+// Dec 1 (sweep 7): one shared tick runs all of 2.2's always-on checks (was 14 separate timers), and rests while the app is in the background.
+window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setInterval(() => { if (document.hidden) return; const now = Date.now();
+  for (const j of jobs) if (now - j.last >= j.ms) { j.last = now; try { j.fn(); } catch (e) {} } }, 250);
+  return function (fn, ms) { jobs.push({ fn, ms: Math.max(250, ms || 250), last: Date.now() }); return jobs.length; }; })();
 // ═══ Flicky 2.2 (Nov 22, Joe: "build the optimal version") ═══════════════════════════════════════════════
 // League cards (Golf Clash style) · Rival Cup Finals · Trophy Cabinet · Choose-how-to-play · Pass bar · Album ·
 // Sixes Weekend · win-streak flame · daily share · staged reveals. Everything here wraps the existing game.
@@ -676,7 +680,7 @@
     // first Final: tell them once
     if (window._finalJustReady != null) { const i = window._finalJustReady; window._finalJustReady = null; setTimeout(() => { try { showMessage(`⚔ THE ${LG[i].name} FINAL IS ON!`, '#ff8a65', 2800); snd('horn'); } catch (e) {} }, 1600); }
   }
-  setInterval(paintHome, 1200); setTimeout(paintHome, 300);
+  flickyPulse(paintHome, 1200); setTimeout(paintHome, 300);
   window.v2PaintHome = paintHome;
 
   // nothing else pops up during a big moment (Finals, unlocks, packs)
@@ -1038,7 +1042,7 @@
   if (typeof _u === 'function') window.updateMenuHUD = function () { const r = _u.apply(this, arguments); refresh(); return r; };
   new MutationObserver(refresh).observe(ov, { attributes: true, attributeFilter: ['class'] });
   ['homeRoadTxt', 'homeLeagueName', 'inboxBadge'].forEach(id => { const e = $(id); if (e) new MutationObserver(refresh).observe(e, { childList: true, characterData: true, subtree: true, attributes: true }); });
-  setInterval(refresh, 4000); refresh();
+  flickyPulse(refresh, 4000); refresh();
 })();
 
 
@@ -1526,7 +1530,7 @@
   const css2 = document.createElement('style'); css2.textContent = `body.ooOn #startBtn{margin-left:96px!important;width:calc(100% - 96px)!important;max-width:none!important}`; document.head.appendChild(css2);
   tile.addEventListener('click', e => { e.stopPropagation(); tapS(); openScr(); });
   { const _u = window.updateMenuHUD; if (typeof _u === 'function') window.updateMenuHUD = function () { const r = _u.apply(this, arguments); try { paintTile(); } catch (e) {} return r; }; }
-  setInterval(() => { try { const ov = $('overlay'); if (ov && !ov.classList.contains('hidden')) paintTile(); } catch (e) {} }, 15000);
+  flickyPulse(() => { try { const ov = $('overlay'); if (ov && !ov.classList.contains('hidden')) paintTile(); } catch (e) {} }, 15000);
   addEventListener('resize', () => { try { paintTile(); } catch (e) {} });
   setTimeout(() => { try { paintTile(); } catch (e) {} }, 800);
 
@@ -1587,7 +1591,7 @@
     const me = strip.querySelector('.me'); me.textContent = r; me.style.left = px(r) + 'px';
     strip.classList.add('on');
   }
-  setInterval(paintStrip, 250);
+  flickyPulse(paintStrip, 250);
 
   // ── result ──
   const res = document.createElement('div'); res.id = 'ooRes'; document.body.appendChild(res);
@@ -2378,7 +2382,7 @@
     tu.querySelector('[data-p3tuclaim]').onclick = () => { claimPassTier(tier, false); if (p.premium) claimPassTier(tier, true); tu.classList.remove('show'); try { playUiTap(); } catch (e) {} };
     const o = tu.querySelector('[data-p3tuopen]'); if (o) o.onclick = () => { tu.classList.remove('show'); render(); document.getElementById('passPanel').classList.add('show'); }; }
   const _add = window.addPassXP; if (typeof _add === 'function') window.addPassXP = function () { const b = passTier(); const r = _add.apply(this, arguments); const a = passTier(); if (a > b) window._p3tierUp = a; return r; };
-  setInterval(() => { try { const tier = window._p3tierUp; if (!tier) return; const ov = document.getElementById('overlay'); if (!ov || ov.classList.contains('hidden') || typeof state !== 'undefined' && state === 'playing') return;
+  flickyPulse(() => { try { const tier = window._p3tierUp; if (!tier) return; const ov = document.getElementById('overlay'); if (!ov || ov.classList.contains('hidden') || typeof state !== 'undefined' && state === 'playing') return;
       if (document.querySelector('#resultScreen.show, #duelRes.show, #netsEnd.show, #ooRes.show, .v2o.show')) return; window._p3tierUp = null; showTierUp(tier); } catch (e) {} }, 1500);
   window.p3ShowTierUp = showTierUp;
 })();
@@ -2399,7 +2403,7 @@
     const upd = () => { try { if (typeof featureOn === 'function' && !featureOn('pass')) { b.style.display = 'none'; return; } b.style.display = '';
       const c = GAME_CONFIG.season.pass, p = passState(), t = passTier(), f = t >= c.tiers ? 1 : (p.xp - t * c.xpPerTier) / c.xpPerTier, n = passClaimable();
       b.querySelector('.xb i').style.width = Math.round(f * 100) + '%'; const tg = b.querySelector('.tg'); tg.textContent = n ? 'CLAIM' : 'T' + t; tg.classList.toggle('g', !!n); } catch (e) {} };
-    upd(); setInterval(upd, 2000); }
+    upd(); flickyPulse(upd, 2000); }
   add();
 })();
 
@@ -2752,7 +2756,7 @@
 (function ftueRail() {
   const st = document.createElement('style'); st.textContent = `body.noCompete #hv2R{display:none!important}`; document.head.appendChild(st);
   const upd = () => { try { document.body.classList.toggle('noCompete', !featureOn('compete')); } catch (e) {} };
-  upd(); setInterval(upd, 1500);
+  upd(); flickyPulse(upd, 1500);
 })();
 
 // ── FTUE timing (Nov 30, research-led): locked-mode peek cards on Modes; the "challenge your mates" prompt after a new
@@ -2763,10 +2767,23 @@
   .evPeek i{flex:none;width:74px;height:50px;border-radius:10px;background:center/cover;filter:grayscale(.4) brightness(.8)}
   .evPeek span{flex:1;display:flex;flex-direction:column;font-family:'Lilita One',sans-serif;color:#fff;font-size:16px;text-align:left}.evPeek small{font:700 11px system-ui,sans-serif;color:#9fb3e0}
   .evPeek em{font-style:normal;font:12px 'Lilita One',sans-serif;color:#FFC93A;white-space:nowrap}
-  #matesAsk{top:calc(max(var(--insT,0px),6px) + 54px)!important;bottom:auto!important;transform:translate(-50%,-180%)!important}
-  #matesAsk.show{transform:translate(-50%,0)!important}`;
+  #matesAsk{top:calc(max(var(--insT,0px),6px) + 2px)!important;bottom:auto!important;width:calc(100% - 16px)!important;max-width:420px;transform:translate(-50%,-14px)!important;opacity:0;visibility:hidden;
+    transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .2s,visibility 0s .3s!important;display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:0!important;padding:7px 8px 7px 12px!important;border-radius:16px!important}
+  #matesAsk.show{transform:translate(-50%,0)!important;opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .2s!important}
+  #matesAsk b{grid-column:1;font-size:17px!important;line-height:1.05}#matesAsk span{grid-column:1;font-size:12px!important;line-height:1.25!important}
+  #matesAsk div{grid-column:2;grid-row:1/3;margin:0!important;gap:6px!important}#matesAsk .maWa{flex:none!important;padding:0 12px;height:38px!important;font-size:14px!important}#matesAsk .maX{width:38px!important;height:38px!important}`;
   document.head.appendChild(st);
+  // Dec 1 (Joe): the slim mates card sits over the coin bar only, and goes the moment the player taps anything else
+  document.addEventListener('pointerdown', e => { const el = document.getElementById('matesAsk'); if (el && !el.contains(e.target)) { el.classList.remove('show'); setTimeout(() => el.remove(), 350); } }, true);
 })();
+
+// Dec 1 (Joe): pop-ups that arrive a few seconds after a match (mates code, mates ask, socials nudge) only show if the
+// player is still on the result or Home — never over One Over, Modes, the Cup or any other screen they've moved to.
+window.calmSpot = function () {
+  try { if (document.querySelector('#bagConfirmOv.show, #offerPop.show, #p3pop.show, #p3rv.show, #wkRes.show')) return false;
+    let h = document.elementFromPoint(innerWidth / 2, innerHeight / 2); while (h && h.parentElement && h.parentElement !== document.body) h = h.parentElement;
+    return !!h && ['overlay', 'resultScreen', 'meRes', 'duelRes'].includes(h.id); } catch (e) { return true; } };
+setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mates[k]; if (typeof f !== 'function') return; Mates[k] = function () { if (!window.calmSpot()) return; return f.apply(this, arguments); }; }); } catch (e) {} }, 0);
 (function () { const st = document.createElement('style'); st.textContent = `.bagConfirmCard{position:relative}.bagConfirmCard .bcX{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:10px;border:2px solid #050A14;background:linear-gradient(#ff6a5a,#d42a1e);color:#fff;font:17px 'Lilita One',sans-serif;box-shadow:0 2px 0 #050A14;z-index:2}.bagConfirmCard:has(.bcX) .bagConfirmQ{padding:0 34px}`; document.head.appendChild(st); })();
 
 // ── Psychology pass (Dec 1, Joe): one clear next step everywhere a new player stalls.
@@ -2812,7 +2829,7 @@
       if (nb) { if (!line) { line = document.createElement('span'); line.id = 'npBeat'; (document.getElementById('homePlayBtns') || btn.parentElement).appendChild(line); }
         let tgt = 34; try { tgt = leagueTarget(THEMED_LEAGUES[selectedLeagueIdx()]); } catch (e) {} line.innerHTML = `NEXT MATCH · <b>BEAT ${tgt}</b>`; }
       else if (line) line.remove(); } catch (e) {} };
-  tick(); setInterval(tick, 1200);
+  tick(); flickyPulse(tick, 1200);
   // result
   const rsTick = () => { try { const rs = document.getElementById('resultScreen'); if (!rs) return; const vis = rs.classList.contains('rs-visible');
       const pa = document.getElementById('rs-playAgainBtn'); document.body.classList.toggle('npRes', !!vis); if (!vis || !pa) return; rs.classList.add('npOne'); const mb = document.getElementById('rs-menuBtn'); if (mb) { mb.classList.add('np'); mb.setAttribute('aria-label', 'Back'); }
@@ -2822,7 +2839,7 @@
       if ((career.matchesPlayed || 0) <= 2 && !document.getElementById('npInvite')) { const b = document.createElement('button'); b.id = 'npInvite'; b.textContent = 'Invite a mate · you both get a bag ›';
         const row = pa.parentElement; row.appendChild(b); b.onclick = e => { e.stopPropagation(); try { Mates.render(); document.getElementById('matesPanel').classList.add('show'); } catch (er) {} }; }
       if ((career.matchesPlayed || 0) > 2) { const b = document.getElementById('npInvite'); if (b) b.remove(); } } catch (e) {} };
-  setInterval(rsTick, 300);
+  flickyPulse(rsTick, 300);
   // first-ball finger
   const hand = document.createElement('div'); hand.id = 'npHand'; hand.innerHTML = '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M26 30V10a5 5 0 0 1 10 0v16l12 3c4 1 6 4 5 8l-3 16c-1 4-4 7-8 7H30c-3 0-5-1-7-4L13 40c-2-3-1-6 2-7 2-1 5 0 6 2l5 6z" fill="#fff" stroke="#050A14" stroke-width="3" stroke-linejoin="round"/></svg><i></i>';
   document.body.appendChild(hand); const trail = document.createElement('div'); trail.id = 'npTrail'; document.body.appendChild(trail);
@@ -2832,7 +2849,7 @@
   const pop = document.createElement('div'); pop.id = 'npNice'; pop.textContent = 'NICE!'; document.body.appendChild(pop);
   let firstHit = false, explained = false, lastWord = null;
   const zonePx = () => { const cv = document.querySelector('canvas'); const r = cv.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + (PITCH_BOTTOM() - 30) / H * r.height }; };
-  setInterval(() => { try {
+  flickyPulse(() => { try {
       if ((career.matchesPlayed || 0) > 0 && !hand.classList.contains('on') && !tip.classList.contains('on')) return;   // Dec 1: idle after the first match
       const firstMatch = (career.matchesPlayed || 0) === 0 && window.chase && window.chase.mode === 'league';
       const log = (window.chase && window.chase.log) || [], n = log.length, missed2 = n >= 2 && [log[n - 1], log[n - 2]].every(v => v === 'W' || v === 0);
@@ -2883,7 +2900,7 @@
   const w = document.createElement('div'); w.id = 'gapW'; document.body.appendChild(w);
   const nice = document.createElement('div'); nice.id = 'gapNice'; nice.textContent = 'THROUGH THE GAP!'; document.body.appendChild(nice);
   let drawnFor = -1, shown = false;
-  setInterval(() => { try {
+  flickyPulse(() => { try {
       if (!window._gapBall && !w.classList.contains('on')) { shown = false; return; }
       const cv = document.querySelector('canvas'), rc = cv.getBoundingClientRect(), sx = rc.width / W, sy = rc.height / H;
       const bx = rc.left + rc.width / 2, by = rc.top + (PITCH_BOTTOM() - 30) * sy;
@@ -2922,7 +2939,7 @@
     if (first) { window._modeScene = 'ta_mcg'; try { return _r.apply(this, arguments); } finally { window._modeScene = null; } }
     return _r.apply(this, arguments); };
   // after the exhibition: point them at where the real climb starts
-  setInterval(() => { try { if (!window._showcase || (career.matchesPlayed || 0) !== 1) return; const rs = document.getElementById('resultScreen'); if (!rs || !rs.classList.contains('rs-visible')) return;
+  flickyPulse(() => { try { if (!window._showcase || (career.matchesPlayed || 0) !== 1) return; const rs = document.getElementById('resultScreen'); if (!rs || !rs.classList.contains('rs-visible')) return;
       if (document.getElementById('scJourney')) return; const b = document.createElement('div'); b.id = 'scJourney';
       b.innerHTML = '<b>EXHIBITION OVER!</b><span>Now your career starts in the gully. Win to climb the leagues</span>';
       rs.appendChild(b); setTimeout(() => { b.classList.add('off'); setTimeout(() => b.remove(), 600); }, 4200); } catch (e) {} }, 400);
@@ -2935,7 +2952,7 @@
 (function analyticsV22() {
   const once = (k, data) => { try { const s = SAVE.section('funnel'); if (s[k]) return; s[k] = Date.now(); SAVE.save(); track('funnel_' + k, Object.assign({ m: career.matchesPlayed || 0, s: (SAVE.section('match').sessions || 0) }, data || {})); } catch (e) {} };
   window.funnelOnce = once;
-  setInterval(() => { try { const n = career.matchesPlayed || 0; [1, 2, 3, 5, 10, 20, 50].forEach(k => { if (n >= k) once('match' + k + '_end', { won: window._lastWon ? 1 : 0 }); }); } catch (e) {} }, 2000);
+  flickyPulse(() => { try { const n = career.matchesPlayed || 0; [1, 2, 3, 5, 10, 20, 50].forEach(k => { if (n >= k) once('match' + k + '_end', { won: window._lastWon ? 1 : 0 }); }); } catch (e) {} }, 2000);
   once('first_open');
   // milestone funnel from existing events
   const _t = window.track;
@@ -2963,7 +2980,7 @@
   hookI();
   // first-match coaching: first swipe timing, gap lesson, leaving mid-match
   let lastTW = null, firstSwipeDone = false;
-  setInterval(() => { try { if ((career.matchesPlayed || 0) > 0) return; const tw = window._timingWord; if (!tw || tw === lastTW) return; lastTW = tw;
+  flickyPulse(() => { try { if ((career.matchesPlayed || 0) > 0) return; const tw = window._timingWord; if (!tw || tw === lastTW) return; lastTW = tw;
       const n = ((window.chase && window.chase.log) || []).length;
       if (!firstSwipeDone) { firstSwipeDone = true; once('first_swipe', { word: tw.text }); }
       if (window._gapBall) setTimeout(() => { const a = shotHistory[shotHistory.length - 1]; once('gap_lesson', { hit_gap: a != null && a > 64 && a < 130 ? 1 : 0, angle: Math.round(a || 0) }); }, 300);
@@ -2989,3 +3006,69 @@
   const _rp = window.renderPass; if (typeof _rp === 'function') window.renderPass = function () { try { const pp = document.getElementById('passPanel'); if (!(pp && pp.classList.contains('show'))) track('pass_open', { tier: passTier(), premium: passState().premium ? 1 : 0 }); once('first_pass_open'); } catch (e) {} return _rp.apply(this, arguments); };
 })();
 (function () { const st = document.createElement('style'); st.textContent = `.sgRoad{display:block;margin-top:8px;padding:3px 12px;border-radius:10px;background:rgba(255,201,58,.14);border:1.5px solid rgba(255,201,58,.6);color:#FFC93A;font:12px 'Lilita One',sans-serif;letter-spacing:.06em}`; document.head.appendChild(st); })();
+
+// Dec 1 (Joe, sweep 5 + 6): full-screen Modes and Settings scroll under a soft strip at the top (nothing shows behind
+// the Dynamic Island) and fade out above the home bar at the bottom (nothing sits in the swipe-up zone).
+(function islandStrips() {
+  const st = document.createElement('style'); st.textContent = `
+  #competePanel.fs::before,#settingsPanel.fs::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--hdrTop,8px) + 6px);background:linear-gradient(#10275a 75%,rgba(16,39,90,0));z-index:5;pointer-events:none}
+  #competePanel.fs::after,#settingsPanel.fs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(rgba(1,22,44,0),#01162C 55%);z-index:5;pointer-events:none}
+  #competePanel.fs .sheet,#settingsPanel.fs .sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}`;
+  document.head.appendChild(st);
+})();
+
+// Dec 1 (Joe, sweep 2): gold/info messages never get cut off. A message too wide for the phone first gets smaller
+// text, then wraps onto two centred lines.
+(function fitMessages() {
+  const st = document.createElement('style'); st.textContent = `
+  #fxLayer .fxToast.fxSm{font-size:15px;letter-spacing:.02em}
+  #fxLayer .fxToast.fxWrap{white-space:normal;text-overflow:clip;text-align:center;line-height:1.15;padding-top:7px;padding-bottom:7px;border-radius:18px}
+  #fxLayer .fxPill.fxSm{font-size:18px}#fxLayer .fxPill.fxWrap{white-space:normal;text-align:center;line-height:1.1;max-width:calc(100vw - 32px);box-sizing:border-box}`;
+  document.head.appendChild(st);
+  const over = el => el.classList.contains('fxPill') ? el.scrollWidth > innerWidth - 28 : el.scrollWidth > el.clientWidth + 1;
+  function fit() { try { document.querySelectorAll('#fxLayer .fxToast:not([data-fit]), #fxLayer .fxPill:not([data-fit])').forEach(el => { el.dataset.fit = 1;
+    if (!over(el)) return; el.classList.add('fxSm'); if (over(el)) el.classList.add('fxWrap'); }); } catch (e) {} }
+  const _sm = window.showMessage; if (typeof _sm === 'function') window.showMessage = function () { const r = _sm.apply(this, arguments); fit(); return r; };
+})();
+
+// Dec 1 (Joe, sweep 3): compact layout for short phones (iPhone SE and similar, under 700px tall). Bigger phones are untouched.
+// Result: the cup steps aside so the score isn't covered. Duel / One Over / Tournament / Endless: tighter art and rows so
+// every button fits on screen.
+(function shortPhones() {
+  const st = document.createElement('style'); st.textContent = `@media (max-height:700px){
+  #resultScreen.r2.cupWin .r2cup{display:none!important}
+  #resultScreen.r2.cupWin #r2HeroR{top:calc(max(var(--insT,0px),6px) + 62px)!important}
+  #resultScreen.r2 #r2HeroR #r2Ribbon{font-size:34px!important;padding:2px 12px!important}
+  #resultScreen.r2 #r2HeroR #r2Runs{font-size:64px!important}
+  #resultScreen.r2 #r2StatLine{display:none}
+  #resultScreen.r2 #r2Prog{display:none}
+  #resultScreen.r2 .r2Rew{height:86px!important}#resultScreen.r2 .r2Rew .hIco{width:34px!important;height:34px!important}
+  #resultScreen.r2 .r2Rew img#r2BagImg{width:54px!important;height:42px!important}#resultScreen.r2 .r2Rew b{font-size:22px!important}
+  #duelRes{padding-top:calc(var(--insT,0px) + 6px)!important;gap:8px!important}
+  .dr2Hero{height:200px!important}
+  .drCard{gap:7px!important;padding:12px 10px 10px!important}
+  .drTile{padding:5px 4px 6px!important}.drTile img{height:40px!important}.drTile .hIco{width:36px!important;height:36px!important;margin:1px 0!important}.drTile b{font-size:19px!important}
+  .drChatW{display:none!important}
+  #ooScr .ooRow{height:40px}#ooScr .ooRow img{width:46px;height:34px}#ooScr .ooRow .nm{height:32px;font-size:16px}#ooScr .ooRow .rn{height:34px;font-size:19px}
+  #ooScr .ooLad{gap:5px}
+  #ooScr .ooBtns,#ooRes .ooBtns{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+  #ooScr .ooBtn,#ooRes .ooBtn{height:60px}
+  #ooScr .ooFoot{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);font-size:12px}
+  #ooRes .ooNxt{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+  #meRes .hero{height:140px!important}#meRes .hero canvas{height:150px!important}#meRes .hero .spot{height:170px}
+  #meRes .sc{padding-bottom:10px!important}#meRes .sc .n{font-size:54px!important}
+  #meRes .nx{padding:6px 10px!important;margin-top:6px!important}#meRes .nx .l img{height:26px}
+  #meRes .bd{flex:1 1 auto;min-height:112px;overflow-y:auto!important}
+  #meRes .bt{padding-top:8px!important}#meRes .bt .shb{height:46px!important;margin-bottom:8px!important}#meRes .bt button.ag{height:52px!important}
+  }`;
+  document.head.appendChild(st);
+})();
+
+// Dec 1: a Home message never follows the player onto another screen (e.g. "Free bag waiting" over One Over).
+(function toastStaysPut() {
+  const where = () => { try { let h = document.elementFromPoint(innerWidth / 2, innerHeight / 2); while (h && h.parentElement && h.parentElement !== document.body) h = h.parentElement; return h && h.id === 'fxLayer' ? '' : (h && h.id) || ''; } catch (e) { return ''; } };
+  const _sm = window.showMessage; if (typeof _sm === 'function') window.showMessage = function () { const r = _sm.apply(this, arguments);
+    try { const w = where(); document.querySelectorAll('#fxLayer .fxToast:not([data-scr])').forEach(t => t.dataset.scr = w || '?'); } catch (e) {} return r; };
+  flickyPulse(() => { const ts = document.querySelectorAll('#fxLayer .fxToast[data-scr]'); if (!ts.length) return; const w = where(); if (!w) return;
+    ts.forEach(t => { if (t.dataset.scr !== '?' && t.dataset.scr !== w) t.remove(); }); }, 300);
+})();
