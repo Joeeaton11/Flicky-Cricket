@@ -2826,8 +2826,8 @@
   #npHand.on{display:block;animation:npSwipe 1.1s cubic-bezier(.3,.1,.3,1) infinite}
   @keyframes npSwipe{0%{transform:translate(-14px,40px) rotate(-12deg);opacity:0}15%{opacity:1}70%{transform:translate(26px,-70px) rotate(-12deg);opacity:1}100%{transform:translate(33px,-90px) rotate(-12deg);opacity:0}}
   #npHand i{position:absolute;left:24px;top:-2px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 12px #fff}
-  #npTrail{position:fixed;left:50%;top:60%;z-index:59;width:24px;height:170px;margin:4px 0 0 32px;border-radius:12px 12px 50% 50%;pointer-events:none;display:none;transform-origin:50% 0;
-    background:linear-gradient(to bottom,#fff 0,#fff6c8 10%,#ffc93a 30%,rgba(255,110,40,.85) 55%,rgba(220,40,30,.4) 80%,rgba(220,40,30,0));box-shadow:0 0 14px 4px rgba(255,190,60,.8);filter:blur(.6px)}
+  #npTrail{position:fixed;left:50%;top:60%;z-index:59;width:14px;height:130px;margin:4px 0 0 38px;border-radius:6px 6px 50% 50%/6px 6px 100% 100%;pointer-events:none;display:none;transform-origin:50% 0;
+    background:linear-gradient(to bottom,rgba(255,255,255,.95),rgba(255,246,200,.8) 35%,rgba(255,214,120,.35) 70%,rgba(255,214,120,0));box-shadow:0 0 8px 1px rgba(255,240,190,.55);filter:blur(.8px)}
   #npTrail.on{display:block;animation:npTrail 1.1s cubic-bezier(.3,.1,.3,1) infinite}
   @keyframes npTrail{0%{transform:translate(-14px,40px) rotate(20deg) scaleY(0);opacity:0}15%{opacity:1}70%{transform:translate(26px,-70px) rotate(20deg) scaleY(1);opacity:1}100%{transform:translate(33px,-90px) rotate(20deg) scaleY(.6);opacity:0}}
   #npRing{position:fixed;z-index:58;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid #fff;pointer-events:none;display:none;box-shadow:0 0 14px rgba(255,214,90,.9)}
