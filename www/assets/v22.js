@@ -2825,7 +2825,11 @@
   #npHand{position:fixed;left:50%;top:60%;z-index:60;width:64px;height:64px;margin-left:12px;pointer-events:none;display:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
   #npHand.on{display:block;animation:npSwipe 1.1s cubic-bezier(.3,.1,.3,1) infinite}
   @keyframes npSwipe{0%{transform:translateY(40px);opacity:0}15%{opacity:1}70%{transform:translateY(-70px);opacity:1}100%{transform:translateY(-90px);opacity:0}}
-  #npHand i{position:absolute;left:24px;top:-2px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 12px #fff}`;
+  #npHand i{position:absolute;left:24px;top:-2px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 12px #fff}
+  #npTrail{position:fixed;left:50%;top:60%;z-index:59;width:24px;height:170px;margin:4px 0 0 32px;border-radius:12px 12px 50% 50%;pointer-events:none;display:none;transform-origin:50% 0;
+    background:linear-gradient(to bottom,#fff 0,#fff6c8 10%,#ffc93a 30%,rgba(255,110,40,.85) 55%,rgba(220,40,30,.4) 80%,rgba(220,40,30,0));box-shadow:0 0 14px 4px rgba(255,190,60,.8);filter:blur(.6px)}
+  #npTrail.on{display:block;animation:npTrail 1.1s cubic-bezier(.3,.1,.3,1) infinite}
+  @keyframes npTrail{0%{transform:translateY(40px) scaleY(0);opacity:0}15%{opacity:1}70%{transform:translateY(-70px) scaleY(1);opacity:1}100%{transform:translateY(-90px) scaleY(.6);opacity:0}}`;
   document.head.appendChild(st);
   const newbie = () => (career.matchesPlayed || 0) < 3;
   // home
@@ -2847,6 +2851,6 @@
   setInterval(rsTick, 300);
   // first-ball finger
   const hand = document.createElement('div'); hand.id = 'npHand'; hand.innerHTML = '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M26 30V10a5 5 0 0 1 10 0v16l12 3c4 1 6 4 5 8l-3 16c-1 4-4 7-8 7H30c-3 0-5-1-7-4L13 40c-2-3-1-6 2-7 2-1 5 0 6 2l5 6z" fill="#fff" stroke="#050A14" stroke-width="3" stroke-linejoin="round"/></svg><i></i>';
-  document.body.appendChild(hand);
-  setInterval(() => { try { const on = typeof tutorialActive !== 'undefined' && tutorialActive && (state === 'ballcoming' || state === 'ready') && /SWIPE/.test(tutorialPrompt || ''); hand.classList.toggle('on', !!on); } catch (e) {} }, 120);
+  document.body.appendChild(hand); const trail = document.createElement('div'); trail.id = 'npTrail'; document.body.appendChild(trail);
+  setInterval(() => { try { const on = typeof tutorialActive !== 'undefined' && tutorialActive && (state === 'ballcoming' || state === 'ready') && /SWIPE/.test(tutorialPrompt || ''); hand.classList.toggle('on', !!on); trail.classList.toggle('on', !!on); } catch (e) {} }, 120);
 })();
