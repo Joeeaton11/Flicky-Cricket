@@ -4682,7 +4682,7 @@ function analyticsPurchase(item, value) { try { const FA = window.Capacitor && w
   const s = SAVE.section('match');
   if (!s.installedAt) s.installedAt = Date.now();
   s.sessions = (s.sessions || 0) + 1; SAVE.save();
-  try { const sh = SAVE.section('shop'); if (!sh.starterUntil && s.sessions >= 3 && (career.matchesPlayed || 0) >= 4) { sh.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; SAVE.save(); } } catch (e) {}   // Nov 30 (research: sessions 3-5): from session 3 once they've played 4 matches
+  try { const sh = SAVE.section('shop'); if (!sh.starterUntil && s.sessions >= 2 && (career.matchesPlayed || 0) >= 3) { sh.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; SAVE.save(); } } catch (e) {}   // Nov 30 (research: sessions 3-5): from session 3 once they've played 4 matches
   track('session_start', { daysSinceInstall: Math.floor((Date.now() - s.installedAt) / 864e5), payer: (SAVE.data.purchases || []).length > 0, session: s.sessions, migratedKeys: SAVE.data.migratedKeys || 0 });
 })();
 
@@ -9032,7 +9032,7 @@ const THEMED_LEAGUES = [
     sceneKey: 'te_dusk',
     name: "FLOODLIT SERIES",
     subtitle: "Night Cricket · 7 Grounds · Random Draw",
-    unlock: 8, targetFloor: 27, difficulty: 1.07, entry: 175,
+    unlock: 5, targetFloor: 27, difficulty: 1.07, entry: 175,   // Nov 30 sim: first promotion sooner (was 8)
     winTrophy: 1, lossTrophy: 0, winCoins: 230, lossCoins: 0, winChest: 'bronze',
     accentColor: '#e8914a', accentColor2: '#a05a10', textColor: '#ffd088',
     drawArt(ctx, W, H) {
@@ -11959,15 +11959,16 @@ function bagConfirm(cost, question, onYes, opts) {
   let ov = document.getElementById('bagConfirmOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'bagConfirmOv'; document.body.appendChild(ov); }
   const tc = opts.bag && CHEST_TYPES[opts.bag] ? CHEST_TYPES[opts.bag].color : '#a748f0';
-  ov.innerHTML = '<div class="bagConfirmCard bc2" role="dialog" aria-label="Confirm gem spend" style="--tc:' + tc + '">' +
+  ov.innerHTML = '<div class="bagConfirmCard bc2" role="dialog" aria-label="Confirm gem spend" style="--tc:' + tc + '">' + (opts.onNo ? '<button class="bcX" aria-label="Close">✕</button>' : '') +
     (opts.bag ? '<div class="bc2Stage"><canvas width="240" height="180"></canvas>' + (opts.left ? '<span class="bc2Left">' + opts.left + ' LEFT</span>' : '') + '</div>' : '') +
     '<div class="bagConfirmQ">' + question + '</div>' +
     '<div class="bagConfirmBtns"><button class="bcNo">' + (opts.no || 'CANCEL') + '</button><button class="bcYes"><span>' + (opts.yes || 'SPEND') + '</span>' + (opts.noCost ? '' : '<i class="hIco hi-gem"></i>' + cost) + '</button></div></div>';
   if (opts.bag) drawChestArt(ov.querySelector('canvas'), opts.bag, 1, false);
   const close = () => ov.classList.remove('show');
   ov.onclick = e => { if (e.target === ov) close(); };
-  ov.querySelector('.bcNo').onclick = () => { playUiTap(); close(); };
+  ov.querySelector('.bcNo').onclick = () => { playUiTap(); close(); if (opts.onNo) setTimeout(opts.onNo, 150); };
   ov.querySelector('.bcYes').onclick = () => { playUiTap(); close(); onYes(); };
+  { const x = ov.querySelector('.bcX'); if (x) x.onclick = () => { playUiTap(); close(); }; }
   requestAnimationFrame(() => ov.classList.add('show'));
 }
 
@@ -21740,7 +21741,7 @@ function buyOffer() {
 function offerTriggers(d) {   // called from endGame
   const s = shopState();
   // UX pass (Oct 30): the first loss is the moment it helps — not straight after the first win
-  if (!d.won && !s.starterUntil && (career.matchesPlayed || 0) >= 4 && (SAVE.section('match').sessions || 0) >= 3) { s.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; }
+  if (!d.won && !s.starterUntil && (career.matchesPlayed || 0) >= 3 && (SAVE.section('match').sessions || 0) >= 2) { s.starterUntil = Date.now() + GAME_CONFIG.shop.offers.starter.hours * 3600e3; }
   if (d.newLeague != null && d.newLeague >= 2) { s.leagueUntil = Date.now() + GAME_CONFIG.shop.offers.leagueUnlock.hours * 3600e3; s.leagueIdx = d.newLeague; s.leagueBought = 0; }
   SAVE.save();
 }
@@ -23443,6 +23444,9 @@ function playMode(kind) {
   if (free) { go(); return; }
   if (cost.gems && gems < cost.gems) { showMessage('Not enough gems!', '#ff6b6b', 1500); return; }
   if (cost.coins && career.coins < cost.coins) { showMessage('Not enough coins!', '#ff6b6b', 1500); return; }
+  { const ad = SAVE.section('adGo'); if ((kind === 'tourney' || kind === 'endless') && ad[kind] !== todayKey() && !(SAVE.data && (SAVE.data.purchases || []).length)) {   // Nov 30: one free extra go a day for a video
+      bagConfirm(0, `Watch a video for another ${kind === 'tourney' ? 'tournament go' : 'Endless innings'}? (once a day)`, () => { showRewardedVideo(() => { ad[kind] = todayKey(); SAVE.save(); track('rewarded_extra_go', { mode: kind }); go(); }, () => {}); },
+        { yes: '▶ WATCH VIDEO', no: `PAY ${cost.gems ? cost.gems + ' GEMS' : (cost.coins || 0).toLocaleString() + ' COINS'}`, noCost: true, onNo: () => bagConfirm(cost.gems || cost.coins, `Another ${kind === 'tourney' ? 'tournament entry' : 'Endless ticket'}?`, () => { if (cost.gems) { gems -= cost.gems; saveEquipmentState(); } else { career.coins -= cost.coins; saveCareerStats(); } go(); }) }); return; } }
   bagConfirm(cost.gems || cost.coins, `Another ${kind === 'tourney' ? 'tournament entry' : kind === 'endless' ? 'Endless ticket' : 'challenge attempt'}?`, () => {
     if (cost.gems) { gems -= cost.gems; saveEquipmentState(); } else { career.coins -= cost.coins; saveCareerStats(); }
     go();
@@ -24301,8 +24305,8 @@ function renderCompeteV2() {
   sh.innerHTML = `<div class="evTop"><button class="evBack" id="competeClose" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>EVENTS</b>
       <span class="lgPill"><i class="hIco hi-coin"></i><span>${career.coins.toLocaleString()}</span></span><span class="lgPill"><i class="hIco hi-gem"></i><span>${gems.toLocaleString()}</span></span></div>
     <div class="sh3 bgA evV4">${chips}<div class="evCarousel">${posters.join('') || ''}</div><div class="evPips">${keys.map(() => '<i></i>').join('')}</div>
-    ${on ? '' : (() => { const left = Math.max(1, 4 - (career.matchesPlayed || 0)); const pk = (img, nm, sub) => `<div class="evPeek"><i style="background-image:url(${img})"></i><span><b>${nm}</b><small>${sub}</small></span><em>🔒 ${left} MATCH${left === 1 ? '' : 'ES'}</em></div>`;
-      return `<div class="evLocked">Unlocks after 4 matches <b>${Math.min(4, career.matchesPlayed || 0)} / 4</b></div>${pk('assets/ui/ev_duels.webp', 'DUELS', 'Head to head · win trophies')}${pk('assets/ui/ev_cup.webp', 'FLICKY CUP', '32 players · weekend knockout')}${pk('assets/ui/ev_weekly.webp', 'WEEKLY TOURNAMENT', 'Score attack · win bags')}`; })()}${seasonStrip}</div>`;
+    ${on ? '' : (() => { const left = Math.max(1, 2 - (career.matchesPlayed || 0)); const pk = (img, nm, sub) => `<div class="evPeek"><i style="background-image:url(${img})"></i><span><b>${nm}</b><small>${sub}</small></span><em>🔒 ${left} MATCH${left === 1 ? '' : 'ES'}</em></div>`;
+      return `<div class="evLocked">Unlocks after 2 matches <b>${Math.min(2, career.matchesPlayed || 0)} / 2</b></div>${pk('assets/ui/ev_duels.webp', 'DUELS', 'Head to head · win trophies')}${pk('assets/ui/ev_cup.webp', 'FLICKY CUP', '32 players · weekend knockout')}${pk('assets/ui/ev_weekly.webp', 'WEEKLY TOURNAMENT', 'Score attack · win bags')}`; })()}${seasonStrip}</div>`;
   sh.querySelectorAll('canvas[data-lgart]').forEach(cv => paintLeagueStill(cv, +cv.dataset.lgart));
   { const pc = sh.querySelector('#evPassPl'); if (pc) paintPlayerTo(pc, Object.assign({}, curLook(), { shirt: 'pass' + passSeasonKey().replace('-', '') })); }
   const car = sh.querySelector('.evCarousel');
@@ -24328,7 +24332,7 @@ document.addEventListener('click', e => {
   const m = t.closest('[data-mode]'); if (m) { playMode(m.dataset.mode); return; }
   const ev = t.closest('[data-ev]'); if (ev) { if (ev.dataset.ev === 'claim') { const l = eventClaim(); if (l) showMessage('+ ' + l.join(' · '), '#FFC93A', 2600); renderCompete(); } else buyEventBundle(); return; }
 }, true);
-FEATURE_UNLOCKS.compete = { when: () => (career.matchesPlayed || 0) >= 4, msg: 'EVENTS UNLOCKED!' };
+FEATURE_UNLOCKS.compete = { when: () => (career.matchesPlayed || 0) >= 2, msg: 'NEW! DUELS, THE CUP & TOURNAMENTS' };   // Nov 30 sim: was 4, over half never got there
 
 
 // ---------- NOTIFICATIONS (app build with @capacitor/local-notifications; the browser just keeps the plan) ----------

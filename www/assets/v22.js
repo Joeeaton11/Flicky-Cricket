@@ -2801,3 +2801,4 @@
   #matesAsk.show{transform:translate(-50%,0)!important}`;
   document.head.appendChild(st);
 })();
+(function () { const st = document.createElement('style'); st.textContent = `.bagConfirmCard{position:relative}.bagConfirmCard .bcX{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:10px;border:2px solid #050A14;background:linear-gradient(#ff6a5a,#d42a1e);color:#fff;font:17px 'Lilita One',sans-serif;box-shadow:0 2px 0 #050A14;z-index:2}.bagConfirmCard:has(.bcX) .bagConfirmQ{padding:0 34px}`; document.head.appendChild(st); })();
