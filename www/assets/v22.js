@@ -748,9 +748,9 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
         <div class="v2pgnav"><button data-album="prev" ${alPage <= 1 ? 'disabled' : ''}>‹</button><div class="mid"><img class="alBadge" alt="${esc(LG[alPage].name)}" src="assets/ui/badges/lb${alPage}.webp"><small>PAGE ${alPage} / ${LG.length - 1}${alPage > hi ? ' · 🔒 LOCKED' : ''}</small></div><button data-album="next" ${alPage >= LG.length - 1 ? 'disabled' : ''}>›</button></div>
         <div class="v2alb">${pg.map((s, k) => stickerHTML(s, a.have[s.id] || 0, a.have[s.id] && !(a.seen || {})[s.id] ? 'slap' : '', k)).join('')}</div></div>
       <div class="alRew${done && !claimed ? ' ready' : ''}${claimed ? ' got' : ''}"><div class="t"><b>${claimed ? 'PAGE COMPLETE ✓' : 'FINISH THE PAGE'}</b><span class="bar"><i style="width:${have / pg.length * 100}%"></i><em>${have} / ${pg.length}</em></span></div>
-        <div class="pz"><img alt="" src="${ART.bag('gold')}"><span>+</span><span class="g"><img alt="" src="${ART.gem || ART.gemS}"><em>${gemsR}</em></span></div>
+        <div class="pz"><img alt="" src="${ART.bag('gold')}"><span>+</span><span class="g"><img alt="" src="${ART.gem || ART.gemS}"><em>${gemsR}</em></span><span>+</span><img class="pzPk" alt="" src="assets/ui/art/pack_mini_blue.webp"></div>
         ${done && !claimed ? `<button class="v2go gold alClaim" data-claimpage="${alPage}">CLAIM</button>` : ''}</div>
-      <button class="alSwap${canSwap ? ' on' : ''}" ${canSwap ? `data-swap="${alPage}"` : 'disabled'}><span class="ic">⇄</span><span class="tx">SWAP 5 DUPLICATES<small>${dupes} / 5 · FOR A STICKER YOU NEED</small></span></button></div>`;
+      <button class="alSwap${canSwap ? ' on' : ''}" ${canSwap ? `data-swap="${alPage}"` : 'disabled'}><span class="ic"><img alt="" src="assets/ui/art/pack_mini_gold.webp"></span><span class="tx">SWAP 5 DUPLICATES<small>${dupes} / 5 · FOR A STICKER YOU NEED</small></span></button></div>`;
     { a.seen = a.seen || {}; let n = 0; o.querySelectorAll('.stk3.slap').forEach(el => { el.style.animationDelay = (0.25 + n++ * 0.18) + 's'; }); pg.forEach(s2 => { if (a.have[s2.id]) a.seen[s2.id] = 1; }); save(); if (n) setTimeout(() => { try { snd('sparkle'); } catch (e) {} }, 300); }
     o.classList.add('show'); trk('album_open', { page: alPage });
     requestAnimationFrame(() => { try { const bk = o.querySelector('.alBook'), cp = o.querySelector('.alCup'), d = {"1":[233,399],"2":[246,408],"3":[202,426],"4":[171,432],"5":[232,400],"6":[205,399],"7":[175,414],"8":[197,429],"9":[192,415],"10":[280,399],"11":[222,444],"12":[233,405],"13":[211,440],"14":[234,405],"15":[219,399],"16":[287,399],"17":[231,404],"18":[204,417],"19":[195,398],"20":[213,399],"21":[209,415],"22":[229,394],"23":[207,399],"24":[218,411],"25":[203,416],"26":[226,408],"27":[195,402]}[alPage] || [220, 405]; if (!bk || !cp) return; const k = bk.clientWidth / 768; cp.style.width = (d[0] * k) + 'px'; cp.style.top = (74 + d[1] * k) + 'px'; cp.style.transform = 'translate(-50%,-100%)'; } catch (e) {} });
@@ -789,11 +789,13 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
       for (let k = 0; k < 26; k++) h += `<img class="pkCf" alt="" src="${PK('pk_conf' + (k % 13))}" style="left:${Math.random() * 96}%;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;animation-delay:${(Math.random() * .6).toFixed(2)}s;animation-duration:${(1.8 + Math.random() * 1.2).toFixed(2)}s">`;
       sc.insertAdjacentHTML('beforeend', `<div class="pkCfL">${h}</div>`); setTimeout(() => { const l = o.querySelector('.pkCfL'); if (l) l.remove(); }, 3600); };
     if (got.length < 2 || title === 'SWAPPED IN') { summary(); o.classList.add('show'); return; }
-    const gold = /GOLD/.test(String(title)), body = `assets/ui/art/${gold ? 'pack_gold' : 'pack_blue'}.webp`;   // the blue pack has the logo painted on (Dec 2)
+    const T_ = String(title || ''), gold = /GOLD|FINISHER/.test(T_), myth = /MYTHIC/.test(T_), surp = /SURPRISE/.test(T_);
+    const body = `assets/ui/art/${myth ? 'pack_v_mythic' : surp ? 'pack_v_red' : gold ? 'pack_gold' : 'pack_blue'}.webp`;   // blue and gold have the logo painted on (Dec 2)
+    if (myth && window._mythPending) { const m = window._mythPending; window._mythPending = null; got = [{ id: 'myth_' + m.id, name: m.name, img: m.img, kind: 'k', gold: 1, isNew: true }].concat(got); }
     let i = -1, phase = 'pack', busy = false, ripAt = 0;
     const card = x => `<div class="pkCard${x.gold ? ' gold' : ''}"><div class="pkFlip"><div class="pkF">${stickerHTML(x, 1, '')}${x.gold ? '<i class="pkShine"></i>' : ''}<b class="tagn${x.isNew ? '' : ' sw'}">${x.isNew ? 'NEW!' : 'SWAP'}</b></div><img class="pkB" alt="" src="${PK('pk_back')}"></div></div>`;
-    o.innerHTML = `<div class="scr pkStage" style="--acc:${acc}"><div class="pfTag">${esc(title || 'STICKER PACK')}</div>
-      <div class="pkArena"><div class="pkBig"><div class="pkGap"></div><img class="pkBody" alt="" draggable="false" src="${body}">${gold ? '<img class="pkLogo" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp">' : ''}<img class="pkTopB" alt="" draggable="false" src="${body}"><img class="pkTopA" alt="" draggable="false" src="${body}"><img class="pkWhole" alt="" draggable="false" src="${body}">${gold ? '<img class="pkLogo pkLogoW" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp">' : ''}</div></div>
+    o.innerHTML = `<div class="scr pkStage" style="--acc:${acc}">${/ALBUM IS OPEN/.test(T_) ? '<img class="pkAlb" alt="" src="assets/ui/art/album_open.webp">' : ''}<div class="pfTag">${esc(title || 'STICKER PACK')}</div>
+      <div class="pkArena"><div class="pkBig"><div class="pkGap"></div><img class="pkBody" alt="" draggable="false" src="${body}">${(myth || surp) ? '<img class="pkLogo" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp">' : ''}<img class="pkTopB" alt="" draggable="false" src="${body}"><img class="pkTopA" alt="" draggable="false" src="${body}"><img class="pkWhole" alt="" draggable="false" src="${body}">${(myth || surp) ? '<img class="pkLogo pkLogoW" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp">' : ''}</div></div>
       <div class="pkName">${got.length} STICKERS</div><div class="pkHint">SWIPE ACROSS THE TOP TO RIP IT OPEN</div><button class="pkSkip">SKIP ›</button></div>`;
     o.classList.add('show');
     const st = () => o.querySelector('.pkStage'), q = c => o.querySelector(c);
@@ -3201,7 +3203,7 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   #ooScr .ooArt,#ooRes .ooArt,#ooScr .ooArt.sp,#ooRes .ooArt.sp{background-image:url(${A('oo_bg')})!important;background-position:center top!important}
   #ooScr .ooArt:after,#ooRes .ooArt:after{background:linear-gradient(rgba(6,14,34,.05) 0,rgba(6,14,34,.2) 30%,rgba(8,20,48,.55) 55%,rgba(5,13,32,.85) 100%)!important}
   .ooTop .lg img{width:34px!important;height:34px!important;object-fit:contain}
-  .albPill i{width:34px!important;height:34px!important;margin:-6px 0 -6px -4px;background:url(${A('album_v_blue')}) center/contain no-repeat!important}.albPill i:before,.albPill i:after{display:none!important}
+  .albPill i{width:34px!important;height:34px!important;margin:-6px 0 -6px -4px;background:var(--albIco,url(${A('album_v_blue')})) center/contain no-repeat!important}.albPill i:before,.albPill i:after{display:none!important}
   .spImg{position:relative;width:100%;height:100%;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))}
   .spImg>img.pk{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(-6deg)}
   .spImg>img.bd{position:absolute;left:6%;top:24%;width:88%;height:44%;filter:drop-shadow(0 2px 0 #050A14) drop-shadow(0 0 3px rgba(255,255,255,.6));object-fit:contain;transform:rotate(-6deg)}
@@ -3211,7 +3213,7 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   const _m = window.kbMythicSoon; if (typeof _m === 'function') window.kbMythicSoon = slot => _m(slot).replace(/--kbFrame:[^;"]*/, `--kbFrame:url(${A('myth_frame')})`).replace('<i class="sil" style="', `<i class="sil" style="--mi:url(${A('myth_' + slot)});`);
   // sticker packs: painted foil pack (gold for the gold/finale pack, blue otherwise) with the league badge on the front
   if (typeof window.stickerPackSVG === 'function') window.stickerPackSVG = (c1, c2, band, badge) => { const gold = /ffd34d|ffc93a|gold/i.test(String(c1)) || /NEW ONE|GOLD/i.test(String(band));
-    return `<div class="spImg"><img class="pk" alt="" src="${A(gold ? 'pack_gold' : 'pack_blue')}">${gold ? `<img class="bd" alt="Flicky Cricket" src="assets/ui/ui_1003_54394be0.webp">${band ? `<b>${band}</b>` : ''}` : ''}</div>`; };
+    return `<div class="spImg"><img class="pk" alt="" src="${A(gold ? 'pack_gold' : 'pack_blue')}"></div>`; };
   // Cup VS arena: the face-off before a Cup match uses its own purple-gold arena
   const cupVs = () => { const el = document.querySelector('#duelVs.cupVs'); if (el && !/cup_vs/.test(el.style.backgroundImage))
     el.style.backgroundImage = `linear-gradient(rgba(5,10,20,.15) 0%,rgba(5,10,20,0) 30%,rgba(5,10,20,.2) 62%,rgba(5,10,20,.85) 88%),url(${A('cup_vs')})`; };
@@ -3235,7 +3237,7 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   // 1. Pass road: free tiers 8 and 20 give a pack; premium 12 gives 3 gold packs, premium 26 gives 5
   const on = () => { try { return (career.matchesPlayed || 0) >= 10; } catch (e) { return false; } };
   const _pr = window.passReward; if (typeof _pr === 'function') window.passReward = function (tier, premium) {
-    if (on()) { if (!premium && (tier === 8 || tier === 20)) return { pack: 1, img: A('pack_v_blue') };
+    if (on()) { if (!premium && (tier === 8 || tier === 20)) return { pack: 1, img: A('pack_mini_blue') };
       if (premium && tier === 12) return { pack: 3, img: A('pack_multi3') };
       if (premium && tier === 26) return { pack: 5, img: A('pack_multi5') }; }
     return _pr.apply(this, arguments); };
@@ -3284,7 +3286,10 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   const unowned = () => M.map(m => m[1]).filter(it => !(itemLevels[it.id] > 0));
   const award = (it, why) => { itemLevels[it.id] = 1; itemCards[it.id] = 0; try { saveEquipmentState(); } catch (e) {}
     try { showMessage(`MYTHIC! ${it.name}`, '#c46aff', 3200); hapticBig(); track('mythic_drop', { id: it.id, why }); } catch (e) {} };
-  window.mythicAward = why => { const u = unowned(); if (!u.length) return null; const it = u[Math.floor(Math.random() * u.length)]; award(it, why); return it; };
+  window.mythicAward = why => { const u = unowned(); if (!u.length) return null; const it = u[Math.floor(Math.random() * u.length)];
+    if (why === 'album') { itemLevels[it.id] = 1; itemCards[it.id] = 0; try { saveEquipmentState(); track('mythic_drop', { id: it.id, why }); } catch (e) {}   // revealed inside the page's MYTHIC PACK
+      const slot = (M.find(m => m[1].id === it.id) || [''])[0]; window._mythPending = { id: it.id, name: it.name, img: A('myth_' + slot) }; return it; }
+    award(it, why); return it; };
   // platinum bags: 3% chance
   const _oc = window.openChestRewards; if (typeof _oc === 'function') window.openChestRewards = function (type) { const r = _oc.apply(this, arguments);
     try { if (String(type).toLowerCase() === 'platinum' && Math.random() < 0.03) { const it = window.mythicAward('platinum'); if (it && r && r.cards) r.cards.unshift({ id: it.id, rarity: 'legendary', isNew: true, mythic: true }); } } catch (e) {}
@@ -3346,11 +3351,7 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   #v2pack .pkWhole,#v2pack .pkLogoW{transition:opacity .05s}
   #v2pack .pkBig.torn .pkWhole,#v2pack .pkBig.torn .pkLogoW{opacity:0}
   #v2pack .pkBig .pkLogo{inset:auto;left:8%;top:30%;width:84%;height:36%;filter:drop-shadow(0 2px 0 #050A14)!important}
-  #v2pack .pkBig .pkStrip{inset:auto;left:-4%;top:-8%;width:108%;height:auto;animation:pkStripFly .8s cubic-bezier(.3,.6,.4,1) forwards;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
-  @keyframes pkStripFly{from{transform:none;opacity:1}to{transform:translate(70%,-160%) rotate(38deg);opacity:0}}
   @keyframes pkWob{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) scale(1.03)}}
-  #v2pack .pkBit{position:absolute;width:34px;height:auto;margin:-17px 0 0 -17px;pointer-events:none;z-index:5;animation:pkBit 1s cubic-bezier(.2,.6,.4,1) forwards}
-  @keyframes pkBit{to{transform:translate(var(--dx),calc(var(--dy) + 220px)) rotate(var(--r));opacity:0}}
   #v2pack .pkCard{position:absolute;width:min(260px,64vw);aspect-ratio:.8;perspective:900px;z-index:1;transform:translateY(70%) scale(.8);opacity:0;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .2s}
   #v2pack .pkCard.rise{transform:translateY(-58%) scale(.78);opacity:1;z-index:1;transition:transform .5s cubic-bezier(.3,.8,.4,1)}
   #v2pack .pkCard.up{transform:none;opacity:1;z-index:3}
@@ -3380,3 +3381,15 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   #v2pack .pkCf{position:absolute;top:-30px;width:22px;height:auto;animation:pkCf 2.4s linear forwards}
   @keyframes pkCf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
   `; document.head.appendChild(st); }
+
+// Dec 2 (Joe): homes for the spare pack/album art — album stack on the Bags album button once 3+ pages are done,
+// little pack on the page reward, gold mini pack on the swap button, open album on the first free pack.
+(function packArtHomes() {
+  const st = document.createElement('style'); st.textContent = `
+  #v2album .pz .pzPk{width:30px;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+  #v2album .alSwap .ic img{width:26px;height:auto;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+  #v2pack .pkAlb{width:min(150px,40vw);height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));margin-bottom:-4px}`;
+  document.head.appendChild(st);
+  flickyPulse(() => { let n = 0; try { n = +(SAVE.getItem('flickyPagesDone') || 0); } catch (e) {}
+    const v = n >= 3 ? 'url(assets/ui/art/album_stack.webp)' : ''; if (document.documentElement.style.getPropertyValue('--albIco') !== v) document.documentElement.style.setProperty('--albIco', v); }, 2000);
+})();
