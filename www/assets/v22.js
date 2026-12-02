@@ -771,18 +771,76 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     if (need) return; const s = miss.find(x => !x.gold) || miss[0]; a.have[s.id] = 1; save(); snd('card'); trk('album_swap', { page: li }); showPack([Object.assign({ isNew: true }, s)], 'SWAPPED IN'); }
   function albumClaim(li) { const a = A(); if (a.claimed[li]) return; a.claimed[li] = Date.now(); save(); const lbl = grantReward({ bag: 'gold', gems: 40 + li * 5 }); snd('levelup'); try { showMessage('PAGE COMPLETE! ' + lbl, '#FFC93A', 2600); } catch (e) {} trk('album_page', { page: li }); openAlbum(li); }
   function showPack(got, title) {
+    // Dec 2 (Joe): pack opening with feel. On the clubhouse table: swipe across the top of the pack to rip the foil
+    // (or just tap), the torn strip comes away cleanly, then each sticker slides out face down and flips over, big, one at
+    // a time (NEW!/SWAP, its name, gold ones shimmer). Then the album page, with confetti. SKIP jumps to the page.
     if (!got || !got.length) return; const o = ov('v2pack'), a = A(), li = got[0].li || selectedLeagueIdx(), pg = page(li), acc = LG[li].accentColor || '#2457D6';
     const have = pg.filter(x => a.have[x.id]).length, left = pg.length - have, ids = got.filter(x => (x.li || li) === li).map(x => x.id), nNew = got.filter(x => x.isNew).length;
-    o.innerHTML = `<div class="scr pfScr" style="justify-content:center;--acc:${acc}"><div class="pfGlow"></div>
+    const PK = n => `assets/ui/pack/${n}.webp`;
+    const summary = () => { o.innerHTML = `<div class="scr pfScr pkSum" style="justify-content:center;--acc:${acc}"><div class="pfGlow"></div>
       <div class="pfTag">${esc(title || 'STICKER PACK')}</div><h2 class="pfH">${got.length} STICKER${got.length > 1 ? 'S' : ''}!</h2>
       <div class="pkFan">${got.map((s, k) => `<div class="pkOne" style="--d:${k * .12}s;--r:${(k - (got.length - 1) / 2) * 7}deg">${stickerHTML(s, 1, 'pfFly')}<b class="tagn${s.isNew ? '' : ' sw'}">${s.isNew ? 'NEW!' : 'SWAP'}</b></div>`).join('')}</div>
       <div class="pfPage" style="--pg:url(assets/ui/leagues/lg_${li}_bg.webp)"><div class="pfHd"><img alt="" src="assets/ui/badges/lb${li}.webp"></div>
         <div class="pfGrid">${pg.map((x, k) => a.have[x.id] ? `<i class="pfSlot ${ids.includes(x.id) ? 'land' : 'got'}${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : `<i class="pfSlot miss${x.gold ? ' g' : ''}"><em>${k + 1}</em></i>`).join('')}</div></div>
       <div class="pkLine">${left ? `<b>${left} TO GO</b> ON YOUR ${esc(String(LG[li].name).toUpperCase())} PAGE` : '<b>PAGE COMPLETE!</b> CLAIM IT IN YOUR ALBUM'}${nNew < got.length ? ` · ${got.length - nNew} SWAP${got.length - nNew > 1 ? 'S' : ''}` : ''}</div>
       <button class="v2go gold pfGo" data-v2back="result">CONTINUE</button><button class="pfLater" data-album="open">VIEW ALBUM ›</button>
-      <button class="pfX" data-v2back="result" aria-label="Close">✕</button></div>`;
-    o.classList.add('show'); snd('sparkle');
+      <button class="pfX" data-v2back="result" aria-label="Close">✕</button></div>`; snd('sparkle'); confetti(); };
+    const confetti = () => { const sc = o.querySelector('.scr'); if (!sc) return; let h = '';
+      for (let k = 0; k < 26; k++) h += `<img class="pkCf" alt="" src="${PK('pk_conf' + (k % 13))}" style="left:${Math.random() * 96}%;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;animation-delay:${(Math.random() * .6).toFixed(2)}s;animation-duration:${(1.8 + Math.random() * 1.2).toFixed(2)}s">`;
+      sc.insertAdjacentHTML('beforeend', `<div class="pkCfL">${h}</div>`); setTimeout(() => { const l = o.querySelector('.pkCfL'); if (l) l.remove(); }, 3600); };
+    if (got.length < 2 || title === 'SWAPPED IN') { summary(); o.classList.add('show'); return; }
+    const body = `assets/ui/art/${/GOLD/.test(String(title)) ? 'pack_gold' : 'pack_blue'}.webp`;
+    let i = -1, phase = 'pack', busy = false, ripAt = 0;
+    const card = x => `<div class="pkCard${x.gold ? ' gold' : ''}"><div class="pkFlip"><div class="pkF">${stickerHTML(x, 1, '')}${x.gold ? '<i class="pkShine"></i>' : ''}<b class="tagn${x.isNew ? '' : ' sw'}">${x.isNew ? 'NEW!' : 'SWAP'}</b></div><img class="pkB" alt="" src="${PK('pk_back')}"></div></div>`;
+    o.innerHTML = `<div class="scr pkStage" style="--acc:${acc}"><div class="pfTag">${esc(title || 'STICKER PACK')}</div>
+      <div class="pkArena"><div class="pkBig"><div class="pkGap"></div><img class="pkBody" alt="" draggable="false" src="${body}"><img class="pkLogo" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp"><img class="pkTopB" alt="" draggable="false" src="${body}"><img class="pkTopA" alt="" draggable="false" src="${body}"><img class="pkWhole" alt="" draggable="false" src="${body}"><img class="pkLogo pkLogoW" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp"></div></div>
+      <div class="pkName">${got.length} STICKERS</div><div class="pkHint">SWIPE ACROSS THE TOP TO RIP IT OPEN</div><button class="pkSkip">SKIP ›</button></div>`;
+    o.classList.add('show');
+    const st = () => o.querySelector('.pkStage'), q = c => o.querySelector(c);
+    // the tear: the crimped top strip comes away along the zig-zag seam, starting where the finger starts. The torn part
+    // swings UP around the point the tear has reached; the rest stays attached until the tear reaches the far side.
+    // a fresh, irregular tear line for every pack: wanders a little along its length, with small uneven nicks
+    const T = []; { let x = 0, w = Math.random() * 6.28; while (x < 100) { const base = 14.6 + Math.sin(x / 17 + w) * 1.1 + Math.sin(x / 6.3 + w * 2) * .45;
+      T.push([x, base + (Math.random() - .5) * 1.8]); x += .9 + Math.random() * 2.6; } T.push([100, 14.6 + (Math.random() - .5) * 1.6]); }
+    const yAt = x => { let k = 0; while (k < T.length - 2 && T[k + 1][0] < x) k++; const [x0, y0] = T[k], [x1, y1] = T[k + 1]; return y0 + (y1 - y0) * ((x - x0) / Math.max(.001, x1 - x0)); };
+    const topPoly = (x0, x1) => { const pts = [`${x0}% -40%`, `${x1}% -40%`, `${x1}% ${yAt(x1)}%`]; for (let k = T.length - 1; k >= 0; k--) if (T[k][0] > x0 && T[k][0] < x1) pts.push(`${T[k][0]}% ${T[k][1]}%`); pts.push(`${x0}% ${yAt(x0)}%`); return `polygon(${pts.join(',')})`; };
+    { const big = q('.pkBig'), bodyEl = q('.pkBody'), B = q('.pkTopB'), gap = q('.pkGap'), edge = q('.pkEdge polyline');
+      if (bodyEl) bodyEl.style.clipPath = `polygon(${T.map(([x, y]) => `${x}% ${y}%`).join(',')},100% 100%,0 100%)`;
+      if (B) B.style.clipPath = topPoly(0, 100);
+      if (gap) gap.style.clipPath = 'polygon(0 0,0 0,0 0)';
+    }
+    let dir = 1, prog = 0;
+    const tear = pr => { prog = pr; const A = q('.pkTopA'), B = q('.pkTopB'); if (!A) return; const bg = q('.pkBig'); if (bg) bg.classList.toggle('torn', pr > 0.005); const X = pr * 100, lo = dir > 0 ? 0 : 100 - X, hi = dir > 0 ? X : 100, piv = dir > 0 ? X : 100 - X;
+      A.style.clipPath = topPoly(lo, hi); B.style.clipPath = dir > 0 ? topPoly(X, 100) : topPoly(0, 100 - X);
+      A.style.transformOrigin = `${piv}% ${yAt(piv)}%`; const gp = q('.pkGap'); if (gp) gp.style.clipPath = hi - lo < .5 ? 'polygon(0 0,0 0,0 0)' : `polygon(${Math.max(3, lo)}% 7%,${Math.min(97, hi)}% 7%,${T.filter(t => t[0] > Math.max(3, lo) && t[0] < Math.min(97, hi)).reverse().map(([x, y]) => `${x}% ${y + .4}%`).join(',') || `${Math.min(97, hi)}% ${yAt(hi)}%`},${Math.max(3, lo)}% ${yAt(lo)}%)`; A.style.transform = `translateY(${-pr * 3}%) rotate(${dir * (3 + 26 * pr)}deg)`; };
+    const deal = () => { i++; if (i >= got.length) { phase = 'done'; return summary(); } const x = got[i], ar = q('.pkArena'); if (!ar) return;
+      const old = ar.querySelector('.pkCard'); if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 420); }
+      ar.insertAdjacentHTML('beforeend', card(x)); const c = ar.lastElementChild, first = i === 0;
+      if (first) { requestAnimationFrame(() => c.classList.add('rise')); setTimeout(() => { const big = q('.pkBig'); if (big) big.classList.add('drop'); c.classList.add('up'); }, 380); }
+      else requestAnimationFrame(() => c.classList.add('up'));
+      setTimeout(() => { c.classList.add('flip'); snd(x.gold ? 'levelup' : 'card'); const nm = q('.pkName'), h = q('.pkHint'), tg = q('.pfTag');
+        if (tg) tg.textContent = `${i + 1} / ${got.length}`; if (nm) nm.textContent = ''; if (h) h.textContent = '';
+        setTimeout(() => { if (nm) nm.textContent = String(x.name || '').toUpperCase(); if (h) h.textContent = i + 1 < got.length ? 'TAP FOR NEXT' : 'TAP TO SEE YOUR PAGE'; busy = false; }, 320); }, first ? 820 : 520); };
+    const rip = () => { if (phase !== 'pack') return; phase = 'cards'; busy = true; ripAt = Date.now() - 400; const A = q('.pkTopA'), B = q('.pkTopB'); if (!A) return;
+      tear(1); B.style.visibility = 'hidden'; snd('chest'); const nm = q('.pkName'), h = q('.pkHint'); if (nm) nm.textContent = ''; if (h) h.textContent = '';
+      requestAnimationFrame(() => { A.style.transition = 'transform .32s cubic-bezier(.3,.7,.4,1),opacity .3s .08s'; A.style.transform = `translate(${dir * 18}%,-70%) rotate(${dir * 48}deg)`; A.style.opacity = '0'; });
+      setTimeout(deal, 140); };
+    const autoTear = () => { busy = true; dir = 1; const t0 = performance.now(), D = 200; const f = t => { const k = Math.min(1, (t - t0) / D); tear(k * k * (3 - 2 * k)); if (k < 1) requestAnimationFrame(f); else { busy = false; rip(); } }; requestAnimationFrame(f); };
+    let sx = null, dragged = false;
+    o.onpointerdown = e => { if (phase !== 'pack' || busy || e.target.closest('.pkSkip')) return; sx = e.clientX; dragged = false; try { o.setPointerCapture(e.pointerId); } catch (er) {} };
+    o.ondragstart = e => e.preventDefault();
+    o.onpointermove = e => { if (sx == null || phase !== 'pack') return; const big = q('.pkBig'); if (!big) return; const r = big.getBoundingClientRect(), dx = e.clientX - sx;
+      if (Math.abs(dx) > 10) dragged = true; if (!dragged) return; if (prog === 0) dir = dx > 0 ? 1 : -1;
+      const reach = dir > 0 ? (e.clientX - r.left) / r.width : (r.right - e.clientX) / r.width; tear(Math.max(prog, Math.min(1, reach * 1.35)));
+      if (prog >= .97) { sx = null; rip(); } };
+    o.onpointerup = () => { if (sx == null) return; sx = null; if (phase !== 'pack') return; if (prog > .35) { busy = true; const p0 = prog, t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 90); tear(p0 + (1 - p0) * k); if (k < 1) requestAnimationFrame(f); else { busy = false; rip(); } }; requestAnimationFrame(f); }
+      else if (prog > 0) { const p0 = prog, t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 200); tear(p0 * (1 - k)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } };
+    o.onclick = e => { if (!st()) return; e.stopPropagation(); if (dragged) { dragged = false; return; } if (busy || Date.now() - ripAt < 900) return;
+      if (e.target.closest('.pkSkip')) { phase = 'done'; o.onclick = o.onpointerdown = o.onpointermove = o.onpointerup = o.ondragstart = null; return summary(); }
+      if (phase === 'pack') { if (prog < .05) autoTear(); return; }
+      if (phase === 'cards') { busy = true; deal(); if (phase === 'done') o.onclick = o.onpointerdown = o.onpointermove = o.onpointerup = null; } };
   }
+
   { const st = document.createElement('style'); st.textContent = `
   #v2pack .pkFan{display:flex;justify-content:center;gap:4px;width:min(320px,86vw);margin-top:14px}
   #v2pack .pkOne{position:relative;flex:0 1 30%;max-width:104px;transform:rotate(var(--r))}
@@ -3271,3 +3329,54 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   };
   try { paintLeagueStill = window.paintLeagueStill; } catch (e) {}
 })();
+
+// Dec 2 (Joe): pack opening — rip, flip, confetti (see showPack)
+{ const st = document.createElement('style'); st.textContent = `
+  #v2pack .pkStage,#v2pack .pkSum{background:linear-gradient(rgba(5,10,20,.25),rgba(5,10,20,.05) 30%,rgba(5,10,20,.45)),url(assets/ui/pack/pk_table.webp) center/cover!important}
+  #v2pack .pkStage{position:absolute!important;inset:0;height:auto!important;justify-content:center!important;gap:10px;cursor:pointer;user-select:none;touch-action:none;overflow:hidden!important}
+  #v2pack .pkSum{position:absolute!important;inset:0;height:auto!important;overflow:hidden!important}
+  #v2pack .pkStage .pfTag{margin-bottom:6px}
+  #v2pack .pkArena{position:relative;width:100%;height:min(430px,56vh);display:flex;align-items:center;justify-content:center}
+  #v2pack .pkBig{position:absolute;width:min(270px,64vw);aspect-ratio:255/360;z-index:2;transition:transform .55s cubic-bezier(.5,0,.8,.4),opacity .55s}
+  #v2pack .pkBig.drop{animation:none;transform:translateY(120%) rotate(6deg);opacity:0}
+  #v2pack .pkBig img{pointer-events:none;-webkit-user-drag:none;user-select:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(0,0,0,.45))}
+  #v2pack .pkTopA,#v2pack .pkTopB{filter:none!important;will-change:transform}
+  #v2pack .pkTopA{clip-path:polygon(0 0,0 0,0 0);filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))!important}
+  #v2pack .pkGap{position:absolute;inset:0;background:linear-gradient(rgba(8,18,42,0) 7%,rgba(8,18,42,.8) 12%,#081228 16%)}
+  #v2pack .pkWhole,#v2pack .pkLogoW{transition:opacity .05s}
+  #v2pack .pkBig.torn .pkWhole,#v2pack .pkBig.torn .pkLogoW{opacity:0}
+  #v2pack .pkBig .pkLogo{inset:auto;left:8%;top:30%;width:84%;height:36%;filter:drop-shadow(0 2px 0 #050A14)!important}
+  #v2pack .pkBig .pkStrip{inset:auto;left:-4%;top:-8%;width:108%;height:auto;animation:pkStripFly .8s cubic-bezier(.3,.6,.4,1) forwards;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
+  @keyframes pkStripFly{from{transform:none;opacity:1}to{transform:translate(70%,-160%) rotate(38deg);opacity:0}}
+  @keyframes pkWob{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) scale(1.03)}}
+  #v2pack .pkBit{position:absolute;width:34px;height:auto;margin:-17px 0 0 -17px;pointer-events:none;z-index:5;animation:pkBit 1s cubic-bezier(.2,.6,.4,1) forwards}
+  @keyframes pkBit{to{transform:translate(var(--dx),calc(var(--dy) + 220px)) rotate(var(--r));opacity:0}}
+  #v2pack .pkCard{position:absolute;width:min(260px,64vw);aspect-ratio:.8;perspective:900px;z-index:1;transform:translateY(70%) scale(.8);opacity:0;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .2s}
+  #v2pack .pkCard.rise{transform:translateY(-58%) scale(.78);opacity:1;z-index:1;transition:transform .5s cubic-bezier(.3,.8,.4,1)}
+  #v2pack .pkCard.up{transform:none;opacity:1;z-index:3}
+  #v2pack .pkCard.out{transform:translateX(-140%) rotate(-16deg)!important;opacity:0;transition:transform .4s ease-in,opacity .4s}
+  #v2pack .pkFlip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.2,.5,1)}
+  #v2pack .pkCard.flip .pkFlip{transform:rotateY(180deg)}
+  #v2pack .pkF,#v2pack .pkB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  #v2pack .pkB{width:100%;height:100%;object-fit:fill;border-radius:18px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
+  #v2pack .pkF{transform:rotateY(180deg)}
+  #v2pack .pkF .stk3{width:100%;height:100%;aspect-ratio:auto;border:8px solid #fff;border-radius:18px;box-shadow:0 16px 28px rgba(0,0,0,.5)}
+  #v2pack .pkCard.gold .pkF .stk3{border-color:#ffd24a}
+  #v2pack .pkF .stk3.k{background-color:color-mix(in srgb,var(--acc) 55%,#fff)!important;background-size:72%!important;background-repeat:no-repeat!important}
+  #v2pack .pkShine{position:absolute;inset:8px;border-radius:12px;overflow:hidden;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,rgba(255,230,140,.35) 52%,transparent 66%) -200% 0/250% 100% no-repeat;animation:pkShine 1.8s ease-in-out .6s infinite}
+  @keyframes pkShine{to{background-position:200% 0}}
+  #v2pack .pkF .tagn{position:absolute;top:-14px;left:50%;z-index:3;padding:3px 14px;white-space:nowrap;font:18px 'Lilita One',sans-serif;color:#fff;transform:translateX(-50%) rotate(4deg);border-radius:12px;background:#e0352b;border:3px solid #050A14;box-shadow:0 3px 0 #050A14}
+  #v2pack .pkF .tagn.sw{background:#3b82f6}
+  #v2pack .pkName{min-height:32px;font:28px 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 #050A14,0 0 10px rgba(0,0,0,.6);text-align:center;line-height:1.05;padding:0 20px}
+  #v2pack .pkHint{min-height:20px;font:16px 'Lilita One',sans-serif;color:#fff;letter-spacing:.08em;text-shadow:0 2px 0 #050A14;animation:pkBl 1.2s ease-in-out infinite}
+  @keyframes pkBl{50%{opacity:.5}}
+  #v2pack .pkSkip{position:absolute!important;top:calc(max(var(--insT,0px),6px) + 8px);right:14px;z-index:6;background:rgba(5,10,20,.6);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:6px 14px;font:15px 'Lilita One',sans-serif;letter-spacing:.04em}
+  #v2pack .pkSum .pkFan{width:min(370px,94vw);margin-top:18px}
+  #v2pack .pkSum .pkOne{max-width:120px}
+  #v2pack .pkSum .pfPage{width:min(390px,92vw,calc((100dvh - 400px) * .86))}
+  #v2pack .pkSum{justify-content:center!important}
+  #v2pack .pkSum .pfTag,#v2pack .pkSum .pkLine{text-shadow:0 2px 0 #050A14}
+  #v2pack .pkCfL{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+  #v2pack .pkCf{position:absolute;top:-30px;width:22px;height:auto;animation:pkCf 2.4s linear forwards}
+  @keyframes pkCf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+  `; document.head.appendChild(st); }
