@@ -2281,7 +2281,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     const inOf = xp => Math.min(c.tiers, Math.floor(xp / c.xpPerTier)) >= c.tiers ? c.xpPerTier : Math.round(xp % c.xpPerTier);
     const fillW = posOf(seen), inTier = inOf(seen);
     const days = passDaysLeft();
-    const deal = p.premium ? '' : `<button class="p3deal2" data-p3pop="buy">${CAP}<span class="tx"><b>PREMIUM PASS</b><small>${PASS_MONTH_NAMES[m].slice(0, 3)} kit · platinum bag · 600 gems · 4 perks</small></span><span class="pr">${storePrice('pass_premium', c.premium)}</span></button>`;
+    const deal = p.premium ? '' : `<button class="p3deal2" data-p3pop="buy">${CAP}<span class="tx"><b>PREMIUM PASS</b><small>${PASS_MONTH_NAMES[m].slice(0, 3)} kit · platinum bag · 600 gems</small></span><span class="pr">${storePrice('pass_premium', c.premium)}</span></button>`;
     // tasks: this week's missions as dots
     let tasks = []; try { const ms = missionsState(); tasks = [...ms.weekly.map(x => ({ x, d: _mDef(x.id), xp: c.xp.weeklyMission })), ...ms.daily.map(x => ({ x, d: _mDef(x.id), xp: c.xp.dailyMission }))].filter(o => o.d); } catch (e) {}
     const tDone = tasks.filter(o => o.x.claimed).length, tReady = tasks.filter(o => !o.x.claimed && o.x.p >= o.d.goal).length;
@@ -3071,4 +3071,62 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
     try { const w = where(); document.querySelectorAll('#fxLayer .fxToast:not([data-scr])').forEach(t => t.dataset.scr = w || '?'); } catch (e) {} return r; };
   flickyPulse(() => { const ts = document.querySelectorAll('#fxLayer .fxToast[data-scr]'); if (!ts.length) return; const w = where(); if (!w) return;
     ts.forEach(t => { if (t.dataset.scr !== '?' && t.dataset.scr !== w) t.remove(); }); }, 300);
+})();
+
+// Dec 2 (Joe): Pass skin — painted mowed-outfield background, wicket-strip road (loops), tier balls (gold/red/grey),
+// tick, XP pill, back button, task icons. Reward boxes, cap, tier-30 pin, premium bar, bank and tasks panel stay the game's own UI.
+(function passSkin() {
+  const U = n => `url(assets/ui/pass/${n}.webp)`;
+  const st = document.createElement('style'); st.textContent = `
+  #passPanel .p3bg{background:${U('grass')} center/cover no-repeat,#3f7d2c!important;filter:none!important;transform:none!important;inset:0!important}
+  #passPanel .p3road{background:transparent!important;border-color:transparent!important}
+  #passPanel .p3lane{background:none!important}
+  #passPanel .p3c.pt{transform:translateY(-24px)}#passPanel .p3c.ft{transform:translateY(14px)}
+  #passPanel .p3card{width:100px!important}#passPanel .p3c.ms .p3card{width:100px!important;margin:0!important}
+  #passPanel .p3deal2 .tx small{display:none!important}#passPanel .p3deal2 .tx b{font-size:22px!important}#passPanel.p3 .p3deal2 .tx b{font-size:22px!important}
+  #passPanel .p3.v4{padding-top:calc(max(var(--insT,0px),6px))!important}
+  @media (max-height:760px){#passPanel.p3 .p3task{margin-bottom:0!important}#passPanel .p3lane,#passPanel .p3pin{zoom:.88}#passPanel.p3 .p3c.pt{transform:translateY(-4px)}#passPanel.p3 .p3deal2 .tx small{font-size:10.5px!important}#passPanel.p3 .p3deal2 .tx b{font-size:18px!important}#passPanel .p3deal2 small{font-size:10px}#passPanel .p3task{padding:6px 12px 8px!important}#passPanel .p3task .dt .ring{max-width:36px}}
+  #passPanel .p3strip{background:${U('wicket')} 0 50%/auto 100% repeat-x!important;border:0!important;height:62px!important;margin-top:-31px!important;box-shadow:0 6px 10px rgba(0,0,0,.25)!important}
+  #passPanel .p3strip::before{content:'';position:absolute;left:0;right:0;top:4px;bottom:4px;pointer-events:none;z-index:1;background:repeating-linear-gradient(90deg,rgba(255,255,255,.9) 0 4px,transparent 4px 118px)}
+  #passPanel .p3strip i{background:linear-gradient(#9cf06a,#4fc43a 55%,#2f9a26)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18),0 0 12px rgba(140,255,110,.7)!important;border-right:3px solid #fff!important}
+  /* tier balls */
+  #passPanel .p3ball{background:${U('ball_grey')} center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff;text-shadow:0 2px 0 #050A14,0 0 3px #050A14}
+  #passPanel .p3ball.on{background-image:${U('ball_gold')}!important;color:#4a2a0c;text-shadow:0 1px 0 #fff6c0}
+  #passPanel .p3ball.now{background-image:${U('ball_red')}!important}
+  /* reward tiles */
+  #passPanel .p3tick{font-size:0!important;background:${U('tick')} center/58% auto no-repeat!important;text-shadow:none!important}
+  /* road bits */
+  /* header + panels */
+  #passPanel .p3cap{background:${U('cap')} center/contain no-repeat!important}#passPanel .p3cap svg{visibility:hidden}
+  #passPanel .p3deal2{position:relative;overflow:visible!important;padding-left:92px!important}#passPanel .p3deal2 .tx small{display:block;font-size:12.5px!important;line-height:1.15;white-space:nowrap}#passPanel .p3deal2 .tx b{font-size:20px!important}@media (max-height:760px){#passPanel .p3deal2 .p3cap{width:88px!important;height:76px!important;transform:translateY(-50%) rotate(-12deg)!important;left:-12px!important}#passPanel .p3deal2{padding-left:94px!important}}
+  #passPanel .p3deal2 .p3cap{position:absolute!important;left:-16px!important;top:50%!important;right:auto!important;width:104px!important;height:90px!important;transform:translateY(-50%) rotate(-12deg)!important;margin:0!important;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))!important;z-index:2}
+  #passPanel .p3rib{display:none!important}#passPanel .p3strip i s{display:none!important}
+  #passPanel .p3ball{z-index:2}
+  #passPanel .p3col:has(.p3c.ms)::after{content:'';position:absolute;left:50%;top:50%;width:32px;height:54px;margin:-62px 0 0 -16px;background:${U('stumps')} center bottom/contain no-repeat;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+  #passPanel .p3pin{display:none!important}
+  #passPanel .p3end{display:none!important}
+  #passPanel .p3task{margin-bottom:18px!important}
+  #passPanel .p3claim{font-family:'Lilita One',sans-serif!important;color:#fff6df!important;-webkit-text-stroke:6px #0b0f24!important;paint-order:stroke fill;text-shadow:0 3px 0 #0b0f24!important;transform:translateY(-50%)!important}
+  #passPanel .p3task{background:linear-gradient(#243a78,#14224a)!important;border:3px solid #0b0f24!important;box-shadow:inset 0 0 0 3px #d9a63a,inset 0 0 0 5px #0b0f24,inset 0 8px 0 5px rgba(255,255,255,.08),0 4px 0 #050A14!important;color:#fff!important;padding:10px 14px 12px!important}
+  #passPanel .p3task .hd,#passPanel .p3task .hd *{color:#fff}#passPanel .p3task .hd em{color:#ffd34d}
+  #passPanel .p3task .dt b{color:#ffd34d!important;-webkit-text-stroke:2px #0b0f24;paint-order:stroke fill}
+  #passPanel .p3task .dt .ring{background:conic-gradient(#1fa64a var(--p),#0b0f24 0)!important}
+  #passPanel .p3task .dt .ic.pskin{background-color:transparent!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+  #passPanel .p3task .dt .ic.pskin img{display:none}`;
+  document.head.appendChild(st);
+  // task icons: swap the game icon for the matching painted Pass icon
+  const MAP = [['icon_duel', 'ti_bats'], ['7cae0f596ea0', 'ti_trophy'], ['comet_ball', 'ti_ball'], ['ball', 'ti_ball'], ['d33fb6cc1e7a', 'ti_bag'], ['8e3391b73307', 'ti_bag'], ['bat', 'ti_bat']];
+  const skin = () => document.querySelectorAll('#passPanel .p3task .dt .ic:not(.pskin)').forEach(ic => { const im = ic.querySelector('img'); const src = im ? im.getAttribute('src') || '' : '';
+    let k = (MAP.find(m => src.includes(m[0])) || [])[1]; if (!k && ic.querySelector('em')) k = 'ti_star'; if (!k) return;
+    ic.classList.add('pskin'); ic.style.backgroundImage = U(k); const em = ic.querySelector('em'); if (em) em.style.visibility = 'hidden'; });
+  flickyPulse(skin, 250);
+})();
+
+// Dec 2: on short phones the road is zoomed down, so re-centre on the current tier after the Pass opens.
+(function passZoomCentre() {
+  const _r = window.renderPass; if (typeof _r !== 'function') return;
+  window.renderPass = function () { const keep = window._p3keep != null; const out = _r.apply(this, arguments);
+    if (!keep && matchMedia('(max-height:760px)').matches) setTimeout(() => { try { const road = document.querySelector('#passPanel .p3road'), b = road && road.querySelector('.p3ball.now');
+      if (b) { const rr = road.getBoundingClientRect(), br = b.getBoundingClientRect(); road.scrollLeft += (br.left + br.width / 2) - (rr.left + rr.width * 0.4); } } catch (e) {} }, 60);
+    return out; };
 })();
