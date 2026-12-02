@@ -782,18 +782,18 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
       <div class="pkFan">${got.map((s, k) => `<div class="pkOne" style="--d:${k * .12}s;--r:${(k - (got.length - 1) / 2) * 7}deg">${stickerHTML(s, 1, 'pfFly')}<b class="tagn${s.isNew ? '' : ' sw'}">${s.isNew ? 'NEW!' : 'SWAP'}</b></div>`).join('')}</div>
       <div class="pfPage" style="--pg:url(assets/ui/leagues/lg_${li}_bg.webp)"><div class="pfHd"><img alt="" src="assets/ui/badges/lb${li}.webp"></div>
         <div class="pfGrid">${pg.map((x, k) => a.have[x.id] ? `<i class="pfSlot ${ids.includes(x.id) ? 'land' : 'got'}${x.kind === 'g' ? '' : ' k'}" style="background-image:url(${x.img || ''})"></i>` : `<i class="pfSlot miss${x.gold ? ' g' : ''}"><em>${k + 1}</em></i>`).join('')}</div></div>
-      <div class="pkLine">${left ? `<b>${left} TO GO</b> ON YOUR ${esc(String(LG[li].name).toUpperCase())} PAGE` : '<b>PAGE COMPLETE!</b> CLAIM IT IN YOUR ALBUM'}${nNew < got.length ? ` · ${got.length - nNew} SWAP${got.length - nNew > 1 ? 'S' : ''}` : ''}</div>
+      <div class="pkLine">${left ? `<b>${left} TO GO</b> <span>ON YOUR</span> <span data-noi18n>${esc(String(LG[li].name).toUpperCase())}</span> <span>PAGE</span>` : '<b>PAGE COMPLETE!</b> CLAIM IT IN YOUR ALBUM'}${nNew < got.length ? ` · ${got.length - nNew} SWAP${got.length - nNew > 1 ? 'S' : ''}` : ''}</div>
       <button class="v2go gold pfGo" data-v2back="result">CONTINUE</button><button class="pfLater" data-album="open">VIEW ALBUM ›</button>
       <button class="pfX" data-v2back="result" aria-label="Close">✕</button></div>`; snd('sparkle'); confetti(); };
     const confetti = () => { const sc = o.querySelector('.scr'); if (!sc) return; let h = '';
       for (let k = 0; k < 26; k++) h += `<img class="pkCf" alt="" src="${PK('pk_conf' + (k % 13))}" style="left:${Math.random() * 96}%;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;animation-delay:${(Math.random() * .6).toFixed(2)}s;animation-duration:${(1.8 + Math.random() * 1.2).toFixed(2)}s">`;
       sc.insertAdjacentHTML('beforeend', `<div class="pkCfL">${h}</div>`); setTimeout(() => { const l = o.querySelector('.pkCfL'); if (l) l.remove(); }, 3600); };
     if (got.length < 2 || title === 'SWAPPED IN') { summary(); o.classList.add('show'); return; }
-    const body = `assets/ui/art/${/GOLD/.test(String(title)) ? 'pack_gold' : 'pack_blue'}.webp`;
+    const gold = /GOLD/.test(String(title)), body = `assets/ui/art/${gold ? 'pack_gold' : 'pack_blue'}.webp`;   // the blue pack has the logo painted on (Dec 2)
     let i = -1, phase = 'pack', busy = false, ripAt = 0;
     const card = x => `<div class="pkCard${x.gold ? ' gold' : ''}"><div class="pkFlip"><div class="pkF">${stickerHTML(x, 1, '')}${x.gold ? '<i class="pkShine"></i>' : ''}<b class="tagn${x.isNew ? '' : ' sw'}">${x.isNew ? 'NEW!' : 'SWAP'}</b></div><img class="pkB" alt="" src="${PK('pk_back')}"></div></div>`;
     o.innerHTML = `<div class="scr pkStage" style="--acc:${acc}"><div class="pfTag">${esc(title || 'STICKER PACK')}</div>
-      <div class="pkArena"><div class="pkBig"><div class="pkGap"></div><img class="pkBody" alt="" draggable="false" src="${body}"><img class="pkLogo" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp"><img class="pkTopB" alt="" draggable="false" src="${body}"><img class="pkTopA" alt="" draggable="false" src="${body}"><img class="pkWhole" alt="" draggable="false" src="${body}"><img class="pkLogo pkLogoW" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp"></div></div>
+      <div class="pkArena"><div class="pkBig"><div class="pkGap"></div><img class="pkBody" alt="" draggable="false" src="${body}">${gold ? '<img class="pkLogo" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp">' : ''}<img class="pkTopB" alt="" draggable="false" src="${body}"><img class="pkTopA" alt="" draggable="false" src="${body}"><img class="pkWhole" alt="" draggable="false" src="${body}">${gold ? '<img class="pkLogo pkLogoW" alt="" draggable="false" src="assets/ui/ui_1003_54394be0.webp">' : ''}</div></div>
       <div class="pkName">${got.length} STICKERS</div><div class="pkHint">SWIPE ACROSS THE TOP TO RIP IT OPEN</div><button class="pkSkip">SKIP ›</button></div>`;
     o.classList.add('show');
     const st = () => o.querySelector('.pkStage'), q = c => o.querySelector(c);
@@ -2096,7 +2096,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     const art = wrap(window.stickerPackSVG(acc, dk(acc, .55), '5 STICKERS', bd, 'a'));
     const artF = wrap(window.stickerPackSVG('#ffd34d', '#b8860b', 'NEW ONE', bd, 'f'));
     let h = wide({ attr: ' data-shelf="stkpack"', tint: '#2a62d6', art, name: 'STICKER PACK', sub: `${PACK.n} stickers · mostly ${lg.name}`, btn: `<i class="hIco hi-gem"></i>${PACK.gems}`, btnAttr: ' data-act="stkpack"' });
-    if (miss > 0 && miss <= 3) h += wide({ attr: ' data-shelf="stkfin"', tint: '#7b3fe4', art: artF, name: 'PAGE FINISHER', timer: `<b>${miss} TO GO</b> ON YOUR ${String(lg.name).toUpperCase()} PAGE`, mid: '<div class="pfGuar">GUARANTEED NEW STICKER</div>', sub: 'Gold sticker included in the draw', btn: `<i class="hIco hi-gem"></i>${FIN.gems}`, btnAttr: ' data-act="stkfin"' });
+    if (miss > 0 && miss <= 3) h += wide({ attr: ' data-shelf="stkfin"', tint: '#7b3fe4', art: artF, name: 'PAGE FINISHER', timer: `<b>${miss} TO GO</b> <span>ON YOUR</span> <span data-noi18n>${String(lg.name).toUpperCase()}</span> <span>PAGE</span>`, mid: '<div class="pfGuar">GUARANTEED NEW STICKER</div>', sub: 'Gold sticker included in the draw', btn: `<i class="hIco hi-gem"></i>${FIN.gems}`, btnAttr: ' data-act="stkfin"' });
     return h; };
   document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-act="stkpack"],[data-act="stkfin"]'); if (!b) return;
     e.stopImmediatePropagation(); e.preventDefault(); const fin = b.dataset.act === 'stkfin', cost = fin ? FIN.gems : PACK.gems;
@@ -3211,7 +3211,7 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   const _m = window.kbMythicSoon; if (typeof _m === 'function') window.kbMythicSoon = slot => _m(slot).replace(/--kbFrame:[^;"]*/, `--kbFrame:url(${A('myth_frame')})`).replace('<i class="sil" style="', `<i class="sil" style="--mi:url(${A('myth_' + slot)});`);
   // sticker packs: painted foil pack (gold for the gold/finale pack, blue otherwise) with the league badge on the front
   if (typeof window.stickerPackSVG === 'function') window.stickerPackSVG = (c1, c2, band, badge) => { const gold = /ffd34d|ffc93a|gold/i.test(String(c1)) || /NEW ONE|GOLD/i.test(String(band));
-    return `<div class="spImg"><img class="pk" alt="" src="${A(gold ? 'pack_gold' : 'pack_blue')}"><img class="bd" alt="Flicky Cricket" src="assets/ui/ui_1003_54394be0.webp">${band ? `<b>${band}</b>` : ''}</div>`; };
+    return `<div class="spImg"><img class="pk" alt="" src="${A(gold ? 'pack_gold' : 'pack_blue')}">${gold ? `<img class="bd" alt="Flicky Cricket" src="assets/ui/ui_1003_54394be0.webp">${band ? `<b>${band}</b>` : ''}` : ''}</div>`; };
   // Cup VS arena: the face-off before a Cup match uses its own purple-gold arena
   const cupVs = () => { const el = document.querySelector('#duelVs.cupVs'); if (el && !/cup_vs/.test(el.style.backgroundImage))
     el.style.backgroundImage = `linear-gradient(rgba(5,10,20,.15) 0%,rgba(5,10,20,0) 30%,rgba(5,10,20,.2) 62%,rgba(5,10,20,.85) 88%),url(${A('cup_vs')})`; };
