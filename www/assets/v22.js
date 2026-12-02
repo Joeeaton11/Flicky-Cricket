@@ -666,7 +666,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     // Album badge (from match 10)
     const showAl = !TEASER && m >= 10; alB.classList.toggle('on', showAl);
     if (showAl) { const a = A(), li = Math.max(1, selectedLeagueIdx()), pg = page(li), have = pg.filter(s => a.have[s.id]).length, nw = a.fresh || 0;
-      alB.innerHTML = `<span class="e">📒</span>ALBUM<br>${have} / ${pg.length}${nw ? `<small>+${nw} NEW</small>` : '<small>COLLECT</small>'}${nw ? `<span class="v2dot">${nw}</span>` : ''}`;
+      alB.innerHTML = `<span class="e"><img alt="" src="assets/ui/art/album.webp" style="width:1.6em;height:1.6em;object-fit:contain;vertical-align:middle"></span>ALBUM<br>${have} / ${pg.length}${nw ? `<small>+${nw} NEW</small>` : '<small>COLLECT</small>'}${nw ? `<span class="v2dot">${nw}</span>` : ''}`;
       if (!a.intro && !busyMoment()) { a.intro = 1; a.have = a.have || {}; save(); setTimeout(() => albumGift(), 900); } }
     layoutHome();
     // streak flame
@@ -758,7 +758,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
   window.openFlickyAlbum = openAlbum; window.v2AlbumPage = page;
   // Nov 29 (Joe): stickers you can buy, and a gold sticker on the Pass
   window.albumGive = function (kind, n) { const a = A(), li = Math.max(1, selectedLeagueIdx());
-    if (kind === 'pack') { const got = dropStickers(n || 5, li, 'shop'); setTimeout(() => showPack(got, 'STICKER PACK'), 200); return `${got.length} STICKERS`; }
+    if (kind === 'pack') { const got = dropStickers(n || 5, li, 'shop'); setTimeout(() => showPack(got, arguments[2] || 'STICKER PACK'), 200); return `${got.length} STICKERS`; }
     let want = kind === 'gold' ? page(li).filter(s => s.gold && !a.have[s.id]) : page(li).filter(s => !a.have[s.id]);
     if (!want.length && kind === 'gold') for (let L = 1; L <= Math.max(1, highestLeagueIdx()) && !want.length; L++) want = page(L).filter(s => s.gold && !a.have[s.id]);
     if (!want.length) { gems += 50; try { saveEquipmentState(); } catch (e) {} return '50 GEMS (PAGE ALREADY FULL)'; }
@@ -1546,7 +1546,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     else if (o.paid) btns = `<button class="ooBtn bl" data-oo="x">EXIT</button><button class="ooBtn g" data-oo="go">PLAY<small>${o.paid} LEFT</small></button>`;
     else btns = `<button class="ooBtn bl" data-oo="x" style="flex:.8">EXIT</button><button class="ooBtn g" data-oo="b1">1 OVER<small>${price('one_over_1', 0.99)}</small></button><button class="ooBtn g" data-oo="b6">6 OVERS<small>${price('one_over_6', 4.99)}</small></button>`;
     scr.innerHTML = `<div class="ooArt sp"></div>
-      <div class="ooTop" style="top:calc(${T()} + 6px)"><div class="lg"><img alt="" src="assets/ui/comet_ball.webp"><b>ONE OVER</b></div><span class="wk">WEEKEND · ENDS IN ${fmtL(left())}</span></div>
+      <div class="ooTop" style="top:calc(${T()} + 6px)"><div class="lg"><img alt="" src="assets/ui/art/oo_emblem.webp"><b>ONE OVER</b></div><span class="wk">WEEKEND · ENDS IN ${fmtL(left())}</span></div>
       <div class="ooCard" style="top:calc(${T()} + 96px);background-image:url(assets/themes/${ooGround().k}.webp);background-position:center 6%"><span class="ch" style="top:10px;bottom:auto"><span>6 BALLS</span><span>1 WICKET</span></span><span class="gn">${ooGround().n}</span></div>
       <div class="ooRib" style="top:calc(${T()} + 232px)">SCORE BIG FOR TOP PRIZES!</div>
       <div class="ooLad v2" style="top:calc(${T()} + 256px)">${ladder(o)}</div>
@@ -1618,7 +1618,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     const over = [0, 1, 2, 3, 4, 5].map(k => chip(lg2[k], k)).join('');
     const showBag = bag || (tier && tier.bag);
     res.innerHTML = `<div class="ooArt sp"></div>
-      <div class="ooTop" style="top:calc(${T()} + 6px)"><div class="lg"><img alt="" src="assets/ui/comet_ball.webp"><b>ONE OVER</b></div></div>
+      <div class="ooTop" style="top:calc(${T()} + 6px)"><div class="lg"><img alt="" src="assets/ui/art/oo_emblem.webp"><b>ONE OVER</b></div></div>
       <div class="ooRC" style="top:calc(${T()} + 104px)"><div class="ooRib${bag ? '' : ' dim'}">${title}</div>
         <div class="bagw${bag ? '' : ' none'}"><img alt="" src="${img(showBag || 'wooden')}"></div>
         <div class="rr">${r}<small> RUNS</small></div><div class="ol">THE OVER</div><div class="ooOver">${over}</div></div>
@@ -2256,8 +2256,8 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
   document.head.appendChild(st);
 
   const P = () => GAME_CONFIG.season.pass;
-  const art = r => { try { if (r.sticker) return `<img alt="" src="${r.img || ''}">`; if (r.cos) return `<canvas class="kitCrop" data-kitcrop="${r.kind === 'trim' ? 'trim' : 'shirt'}" data-shirt="${'pass' + passSeasonKey().replace('-', '')}"></canvas>`; return t3RewardArt(r); } catch (e) { return ''; } };
-  const label = r => r.sticker ? 'GOLD STICKER' : r.cos ? (r.kind === 'trim' ? 'GOLD TRIM' : 'MONTH KIT') : r.bag ? `${bagNm(r.bag)} BAG` : r.gems ? `${r.gems} GEMS` : r.coins ? `${r.coins.toLocaleString()} COINS` : r.booster ? `×${r.boosterCount || 1} ${BOOSTER_INFO[r.booster] ? BOOSTER_INFO[r.booster].short : 'BOOST'}` : '';
+  const art = r => { try { if (r.pack) return `<img alt="" src="${r.img}">`; if (r.sticker) return `<img alt="" src="${r.img || ''}">`; if (r.cos) return `<canvas class="kitCrop" data-kitcrop="${r.kind === 'trim' ? 'trim' : 'shirt'}" data-shirt="${'pass' + passSeasonKey().replace('-', '')}"></canvas>`; return t3RewardArt(r); } catch (e) { return ''; } };
+  const label = r => r.pack ? (r.pack > 1 ? `${r.pack} STICKER PACKS` : 'STICKER PACK') : r.sticker ? 'GOLD STICKER' : r.cos ? (r.kind === 'trim' ? 'GOLD TRIM' : 'MONTH KIT') : r.bag ? `${bagNm(r.bag)} BAG` : r.gems ? `${r.gems} GEMS` : r.coins ? `${r.coins.toLocaleString()} COINS` : r.booster ? `×${r.boosterCount || 1} ${BOOSTER_INFO[r.booster] ? BOOSTER_INFO[r.booster].short : 'BOOST'}` : '';
   const matchesTo = () => { const p = passState(), c = P(), t = passTier(); if (t >= c.tiers) return 0; const need = (t + 1) * c.xpPerTier - p.xp; return Math.max(1, Math.round(need / ((c.xp.match + c.xp.win * 0.5) || 20))); };
   const W = 118, X0 = 68;
   function card(tier, prem, p, t, nxTier) {
@@ -2327,6 +2327,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
       let body = '';
       if (r.bag) { const ct = CHEST_TYPES[r.bag]; body = `<div class="fx"><span><i class="hIco hi-kit"></i>${ct.cards.min}–${ct.cards.max}<small>KIT CARDS</small></span><span><i class="hIco hi-coin"></i>${ct.coins.min}–${ct.coins.max}<small>COINS</small></span><span><i class="hIco hi-gem"></i>${ct.gems.min}–${ct.gems.max}<small>GEMS</small></span></div>`; }
       else if (r.cos) body = `<p>${r.kind === 'trim' ? 'Gold trim for this month\'s kit.' : 'This month\'s Pass kit, only available this season.'}</p>`;
+      else if (r.pack) body = `<p>${r.pack > 1 ? r.pack + ' sticker packs' : 'A sticker pack'} for your album · 5 stickers each.</p>`;
       else if (r.sticker) body = '<p>A gold sticker for your album.</p>';
       else if (r.booster) { const bi = BOOSTER_INFO[r.booster]; body = `<p>${bi ? bi.desc : 'A random booster'} · use it before a match.</p>`; }
       else if (r.gems) body = '<p>Spend gems in the shop on bags, sticker packs and more.</p>';
@@ -3129,4 +3130,144 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
     if (!keep && matchMedia('(max-height:760px)').matches) setTimeout(() => { try { const road = document.querySelector('#passPanel .p3road'), b = road && road.querySelector('.p3ball.now');
       if (b) { const rr = road.getBoundingClientRect(), br = b.getBoundingClientRect(); road.scrollLeft += (br.left + br.width / 2) - (rr.left + rr.width * 0.4); } } catch (e) {} }, 60);
     return out; };
+})();
+
+// Dec 2 (Joe, art pass): painted mythic kit teasers, sticker packs, album icon, One Over emblem + ground, Cup VS arena.
+(function artPassDec2() {
+  const A = n => `assets/ui/art/${n}.webp`;
+  const st = document.createElement('style'); st.textContent = `
+  .kbMyth .sil{-webkit-mask:none!important;mask:none!important;background:var(--mi) center/contain no-repeat!important;filter:brightness(.55) saturate(.8) drop-shadow(0 0 8px rgba(200,120,255,.6))}
+  .kbMyth .q{top:32%}
+  .kbItem.kbMyth{border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 0 8px rgba(200,90,255,.5))!important}
+  .kbMyth .in{background:none!important;inset:12% 17% 11%!important}.kbMyth .in b{font-size:10px!important;letter-spacing:0!important}.kbMyth .in small{font-size:8px!important;letter-spacing:0!important}
+  #ooScr .ooArt,#ooRes .ooArt,#ooScr .ooArt.sp,#ooRes .ooArt.sp{background-image:url(${A('oo_bg')})!important;background-position:center top!important}
+  #ooScr .ooArt:after,#ooRes .ooArt:after{background:linear-gradient(rgba(6,14,34,.05) 0,rgba(6,14,34,.2) 30%,rgba(8,20,48,.55) 55%,rgba(5,13,32,.85) 100%)!important}
+  .ooTop .lg img{width:34px!important;height:34px!important;object-fit:contain}
+  .albPill i{width:34px!important;height:34px!important;margin:-6px 0 -6px -4px;background:url(${A('album_v_blue')}) center/contain no-repeat!important}.albPill i:before,.albPill i:after{display:none!important}
+  .spImg{position:relative;width:100%;height:100%;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))}
+  .spImg>img.pk{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(-6deg)}
+  .spImg>img.bd{position:absolute;left:6%;top:24%;width:88%;height:44%;filter:drop-shadow(0 2px 0 #050A14) drop-shadow(0 0 3px rgba(255,255,255,.6));object-fit:contain;transform:rotate(-6deg)}
+  .spImg>b{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:400 11px 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:3px #050A14;paint-order:stroke fill;transform:rotate(-6deg)}`;
+  document.head.appendChild(st);
+  // mythic teaser: show the painted mythic piece for that slot, darkened, behind the "?"
+  const _m = window.kbMythicSoon; if (typeof _m === 'function') window.kbMythicSoon = slot => _m(slot).replace(/--kbFrame:[^;"]*/, `--kbFrame:url(${A('myth_frame')})`).replace('<i class="sil" style="', `<i class="sil" style="--mi:url(${A('myth_' + slot)});`);
+  // sticker packs: painted foil pack (gold for the gold/finale pack, blue otherwise) with the league badge on the front
+  if (typeof window.stickerPackSVG === 'function') window.stickerPackSVG = (c1, c2, band, badge) => { const gold = /ffd34d|ffc93a|gold/i.test(String(c1)) || /NEW ONE|GOLD/i.test(String(band));
+    return `<div class="spImg"><img class="pk" alt="" src="${A(gold ? 'pack_gold' : 'pack_blue')}"><img class="bd" alt="Flicky Cricket" src="assets/ui/ui_1003_54394be0.webp">${band ? `<b>${band}</b>` : ''}</div>`; };
+  // Cup VS arena: the face-off before a Cup match uses its own purple-gold arena
+  const cupVs = () => { const el = document.querySelector('#duelVs.cupVs'); if (el && !/cup_vs/.test(el.style.backgroundImage))
+    el.style.backgroundImage = `linear-gradient(rgba(5,10,20,.15) 0%,rgba(5,10,20,0) 30%,rgba(5,10,20,.2) 62%,rgba(5,10,20,.85) 88%),url(${A('cup_vs')})`; };
+  flickyPulse(cupVs, 250);
+})();
+
+// Dec 2 (Joe): sticker packs as rewards — Pass road, shop bundles, album page bonus, and a rare surprise pack after a win.
+(function packRewards() {
+  const A = n => `assets/ui/art/${n}.webp`, PER = 5;
+  // several packs open one after another (5 stickers each), not all at once
+  let queue = 0, qTitle = '', qTot = 0;
+  const openOne = () => { if (queue <= 0 || !window.albumGive) return; const n = qTot - queue + 1; queue--; window.albumGive('pack', PER, qTitle.replace('#', n)); };
+  const give = (packs, title) => { if (!window.albumGive) return ''; queue = packs; qTot = packs; qTitle = packs > 1 ? `PACK # OF ${packs}` : (title || 'STICKER PACK'); if (packs > 1) qTitle = `${title || 'STICKER PACKS'} · ` + qTitle; openOne(); return `${packs * PER} STICKERS`; };
+  document.addEventListener('click', e => { if (queue > 0 && e.target && e.target.closest && e.target.closest('#v2pack [data-v2back], #v2pack .v2x, #v2pack [aria-label="Close"]')) setTimeout(openOne, 450); }, true);
+  // reward type { pack: n, img }
+  const _gr = window.grantReward; if (typeof _gr === 'function') window.grantReward = function (r) {
+    if (r && r.pack) { const rest = Object.assign({}, r); ['pack', 'img', 'title'].forEach(k => delete rest[k]); const l1 = give(r.pack, r.title || (r.pack > 1 ? `${r.pack} STICKER PACKS` : 'STICKER PACK'));
+      const l2 = Object.keys(rest).length ? _gr.call(this, rest) : ''; return [l1, l2].filter(Boolean).join(' + '); }
+    return _gr.apply(this, arguments); };
+  const _rl = window.rewardLabel; if (typeof _rl === 'function') window.rewardLabel = function (r) { if (r && r.pack) return r.pack > 1 ? `${r.pack} STICKER PACKS` : 'STICKER PACK'; return _rl.apply(this, arguments); };
+  // 1. Pass road: free tiers 8 and 20 give a pack; premium 12 gives 3 gold packs, premium 26 gives 5
+  const on = () => { try { return (career.matchesPlayed || 0) >= 10; } catch (e) { return false; } };
+  const _pr = window.passReward; if (typeof _pr === 'function') window.passReward = function (tier, premium) {
+    if (on()) { if (!premium && (tier === 8 || tier === 20)) return { pack: 1, img: A('pack_v_blue') };
+      if (premium && tier === 12) return { pack: 3, img: A('pack_multi3') };
+      if (premium && tier === 26) return { pack: 5, img: A('pack_multi5') }; }
+    return _pr.apply(this, arguments); };
+  // 2. Shop bundles under the single pack: 3 for 160, 5 for 250, 10 for 450 gems
+  const B = [{ n: 3, gems: 160, img: 'pack_multi3', name: '3 STICKER PACKS', tag: 'SAVE 11%' }, { n: 5, gems: 250, img: 'pack_multi5', name: '5 STICKER PACKS', tag: 'SAVE 17%' }, { n: 10, gems: 450, img: 'pack_box10', name: 'BOX OF 10 PACKS', tag: 'BEST VALUE' }];
+  const st = document.createElement('style'); st.textContent = `.pkBun{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 10px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#1c3466,#122450);box-shadow:0 4px 0 #050A14;font-family:'Lilita One',sans-serif;color:#fff}
+  .pkBun img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}.pkBun .t{flex:1;min-width:0}.pkBun .t b{display:block;font-size:16px;font-weight:400}.pkBun .t small{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:7px;background:#FFC93A;color:#4a2a0c;font-size:11px}
+  .pkBun button .hIco{width:22px!important;height:22px!important;display:inline-block!important}.pkBun button{flex:none;height:44px;padding:0 14px;border-radius:12px;border:3px solid #050A14;background:linear-gradient(#7CE07C,#23912a);color:#fff;font:18px 'Lilita One',sans-serif;box-shadow:0 3px 0 #050A14;display:flex;align-items:center;gap:4px}`;
+  document.head.appendChild(st);
+  const paint = () => { const one = document.querySelector('[data-shelf="stkpack"]'); if (!one || one.parentElement.querySelector('.pkBun')) return;
+    one.insertAdjacentHTML('afterend', B.map((b, i) => `<div class="pkBun"><img alt="" src="${A(b.img)}"><span class="t"><b>${b.name}</b><small>${b.tag}</small></span><button data-pkbun="${i}"><i class="hIco hi-gem"></i>${b.gems}</button></div>`).join('')); };
+  flickyPulse(paint, 300);
+  document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-pkbun]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault();
+    const o = B[+b.dataset.pkbun]; if (gems < o.gems) { showMessage('Not enough gems!', '#ff6b6b', 1500); return; }
+    gems -= o.gems; try { saveEquipmentState(); updateMenuHUD(); updateEquipTopBar(); } catch (er) {} give(o.n, o.name);
+    try { track('offer_bought', { offer: 'sticker_bundle_' + o.n, price: o.gems, currency: 'gems' }); } catch (er) {} }, true);
+  // 3. Album page complete: a bonus mythic pack on top of the gold bag + gems
+  document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-pfclaim]'); if (!b) return;
+    setTimeout(() => { give(1, 'PAGE COMPLETE · MYTHIC PACK'); }, 2200); }, true);
+  // 4. Surprise pack: after a win, a 6% chance of a free pack (at most once a day, from match 10)
+  const _sr = window.showResultScreen; if (typeof _sr === 'function') window.showResultScreen = function () { const out = _sr.apply(this, arguments);
+    try { const won = /WON|WIN/i.test((document.getElementById('resultScreen') || {}).textContent || ''); const today = new Date().toDateString(), d = { day: (SAVE.getItem && SAVE.getItem('flickyStkSurprise')) || '' };
+      if (on() && won && d.day !== today && Math.random() < 0.06) { d.day = today; try { SAVE.setItem('flickyStkSurprise', today); } catch (e) {} setTimeout(() => { if (window.calmSpot && !window.calmSpot()) return; give(1, 'SURPRISE! FREE STICKER PACK'); try { track('sticker_surprise'); } catch (e) {} }, 3500); } } catch (e) {}
+    return out; };
+})();
+
+// Dec 2 (Joe): MYTHIC kit — one per slot, above the best legendary. Not for sale: a rare drop from platinum bags (3%),
+// and every 3rd completed album page awards the next one. Painted frame + art in assets/ui/art.
+(function mythicKit() {
+  if (typeof EQUIPMENT === 'undefined') return;
+  const A = n => `assets/ui/art/${n}.webp`;
+  const M = [
+    ['bat', { id: 'bat_mythic', name: 'THE SUPERNOVA', stats: { power: 94, timing: 88, control: 84 }, gains: [{ power: 3, timing: 3, control: 3 }, { power: 3, timing: 4, control: 3 }, { power: 4, timing: 3, control: 3 }], color: '#c46aff', desc: 'Born in a dying star. Every hit lights up the sky.' }],
+    ['gloves', { id: 'gloves_mythic', name: 'STARCATCHERS', stats: { grip: 90, cushion: 86 }, gains: [{ grip: 3, cushion: 3 }, { grip: 3, cushion: 4 }, { grip: 4, cushion: 3 }], color: '#6ac8ff', desc: 'They could catch a falling star. The bat never slips.' }],
+    ['pads', { id: 'pads_mythic', name: 'THE ECLIPSE', stats: { footwork: 86, protection: 92 }, gains: [{ footwork: 3, protection: 3 }, { footwork: 4, protection: 3 }, { footwork: 3, protection: 4 }], color: '#7b3fe4', desc: 'Blots out the bowling. Nothing gets past.' }],
+    ['helmet', { id: 'helmet_mythic', name: 'THE ORACLE', stats: { composure: 94, vision: 86 }, gains: [{ composure: 3, vision: 3 }, { composure: 3, vision: 4 }, { composure: 4, vision: 3 }], color: '#ff6ad5', desc: 'Sees the ball before it leaves the hand.' }],
+    ['shoes', { id: 'shoes_mythic', name: 'THE STARDUST', stats: { agility: 92, stability: 88 }, gains: [{ agility: 3, stability: 3 }, { agility: 4, stability: 3 }, { agility: 3, stability: 4 }], color: '#ffd24a', desc: 'Leaves a trail of light between the creases.' }]];
+  const IDS = M.map(m => m[1].id);
+  M.forEach(([slot, it]) => { if (EQUIPMENT[slot].some(x => x.id === it.id)) return;
+    EQUIPMENT[slot].push(Object.assign({ emoji: '🌌', rarity: 'legendary', mythic: true, gemOnly: true, gemPrice: 0, cardsToLevel: [25, 55, 100] }, it));
+    try { EQUIP_ART[it.id] = A('myth_' + slot); } catch (e) {} try { if (typeof EQUIP_EMBLEM !== 'undefined') EQUIP_EMBLEM[it.id] = A('myth_' + slot); } catch (e) {} });
+  const st = document.createElement('style'); st.textContent = M.map(([slot, it]) => `.ka-${it.id},.em-${it.id}{background-image:url(${A('myth_' + slot)})}`).join('\n') + '\n' +
+    IDS.map(id => `.kbItem:has(.ka-${id}),.kbRvCard:has(.ka-${id})`).join(',') + `{--kbFrame:url(${A('myth_frame')})!important;--pl:12.4%!important;--pt:10.6%!important;--pb:10.7%!important;filter:drop-shadow(0 0 6px rgba(200,110,255,.55))}\n` + IDS.map(id=>`.kb.v3 .kbItem.lk:has(.ka-${id})::after`).join(',') + `{background:rgba(6,10,22,.38)!important}` + IDS.map(id=>`.kb.v3 .kbItem.lk:has(.ka-${id})::before`).join(',') + `{opacity:.45!important}\n.kbArt.locked[class*="_mythic"]{filter:brightness(.8) saturate(.75)!important;opacity:1!important}`;
+  document.head.appendChild(st);
+  window.kbMythicSoon = () => '';   // the real mythic cards replace the teaser
+  const unowned = () => M.map(m => m[1]).filter(it => !(itemLevels[it.id] > 0));
+  const award = (it, why) => { itemLevels[it.id] = 1; itemCards[it.id] = 0; try { saveEquipmentState(); } catch (e) {}
+    try { showMessage(`MYTHIC! ${it.name}`, '#c46aff', 3200); hapticBig(); track('mythic_drop', { id: it.id, why }); } catch (e) {} };
+  window.mythicAward = why => { const u = unowned(); if (!u.length) return null; const it = u[Math.floor(Math.random() * u.length)]; award(it, why); return it; };
+  // platinum bags: 3% chance
+  const _oc = window.openChestRewards; if (typeof _oc === 'function') window.openChestRewards = function (type) { const r = _oc.apply(this, arguments);
+    try { if (String(type).toLowerCase() === 'platinum' && Math.random() < 0.03) { const it = window.mythicAward('platinum'); if (it && r && r.cards) r.cards.unshift({ id: it.id, rarity: 'legendary', isNew: true, mythic: true }); } } catch (e) {}
+    return r; };
+  // album: every 3rd completed page claim
+  document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-pfclaim]'); if (!b) return;
+    setTimeout(() => { try { const n = +(SAVE.getItem('flickyPagesDone') || 0) + 1; SAVE.setItem('flickyPagesDone', String(n)); if (n % 3 === 0) window.mythicAward('album'); } catch (er) {} }, 300); }, true);
+})();
+
+// Dec 2 (Joe): "Free bag waiting" showed over Modes. Home only counts as on screen when no full-screen panel
+// (Modes, Pass, Shop, any other *Panel/*Screen) covers it, and the bag message re-checks at the moment it shows.
+(function homeReallyOnly() {
+  const _h = window.onHomeOnly; if (typeof _h !== 'function') return;
+  const covered = () => { try { return [...document.querySelectorAll('body > [id$="Panel"], body > [id$="Screen"], #overlay [id$="Panel"]')].some(e => {
+      if (e.classList.contains('hidden')) return false; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false;
+      const r = e.getBoundingClientRect(); return r.width >= innerWidth * .8 && r.height >= innerHeight * .6 && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; }); } catch (e) { return false; } };
+  window.onHomeOnly = function () { return _h.apply(this, arguments) && !covered(); };
+  try { onHomeOnly = window.onHomeOnly; } catch (e) {}
+  const _sm = window.showMessage; if (typeof _sm === 'function') {
+    window.showMessage = function (t) { if (/FREE BAG WAITING/i.test(String(t)) && !window.onHomeOnly()) return; return _sm.apply(this, arguments); };
+    try { showMessage = window.showMessage; } catch (e) {} }
+})();
+
+// Dec 2 (Joe): Modes cards (tournament, Endless, Daily, Duels, Cup) draw the league's painted master scene — the league
+// picture extended, no plinth or trophy (assets/ui/scenes/master_N.webp, 2048 square) — cut at the card's real shape,
+// a quarter of the way down (sea and shore in view). Card canvases are never stretched: they fill with object-fit:cover.
+(function modesMasterScenes() {
+  const st = document.createElement('style');
+  st.textContent = '.evHero canvas[data-lgart]{left:0!important;top:0!important;width:100%!important;height:100%!important;min-width:0!important;transform:none!important;object-fit:cover}';
+  document.head.appendChild(st);
+  const cache = {}, Y = .25;
+  const src = idx => { try { const L = THEMED_LEAGUES[idx], P = L && PAINTED_LEAGUE[L.name], m = P && /lg_(\d+)_bg/.exec(P.bg); return m ? `assets/ui/scenes/master_${m[1]}.webp` : ''; } catch (e) { return ''; } };
+  const img = s => cache[s] || (cache[s] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = s; }));
+  const _p = window.paintLeagueStill; if (typeof _p !== 'function') return;
+  window.paintLeagueStill = function (cv, idx) {
+    const s = src(idx); if (!s || !cv) return _p.apply(this, arguments);
+    img(s).then(im => { if (!im) return _p(cv, idx);
+      const r = cv.getBoundingClientRect(), ratio = r.width > 10 && r.height > 10 ? r.width / r.height : 2.52;
+      const W = 1240, H = Math.round(W / ratio); cv.width = W; cv.height = H;
+      const sh = im.width / ratio, y0 = Math.max(0, Math.min(im.height - sh, im.height * Y));
+      cv.getContext('2d').drawImage(im, 0, y0, im.width, sh, 0, 0, W, H); });
+  };
+  try { paintLeagueStill = window.paintLeagueStill; } catch (e) {}
 })();
