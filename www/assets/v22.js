@@ -3418,3 +3418,26 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   };
   try { showMilestonePause = window.showMilestonePause; } catch (e) {}
 })();
+
+(function dec6BackTidy() {
+  // Dec 6 (Joe): the results "<" sat low-left in a heavy dropped ring; centre it and match the header pills
+  const st = document.createElement('style'); st.textContent = `
+  #resultScreen.npOne #rs-menuBtn{position:fixed!important;text-indent:0!important;border:3px solid #050A14!important;background:linear-gradient(#3a63ad,#13284f)!important;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 2px 0 rgba(140,180,255,.35)!important}
+  #resultScreen.npOne #rs-menuBtn::after{content:''!important;position:absolute!important;left:50%!important;top:50%!important;width:11px!important;height:11px!important;margin:0!important;border:0!important;border-left:3.5px solid #fff!important;border-bottom:3.5px solid #fff!important;border-radius:1px;box-sizing:content-box;transform:translate(-30%,-50%) rotate(45deg)!important;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.5))}`;
+  document.head.appendChild(st);
+})();
+
+(function dec6KeyboardScroll() {
+  // Dec 6 (Joe): typing a name opened the iOS keyboard, which pushed the whole page up and left it there,
+  // showing the parked results screen in the bottom half. Hide the parked screen and put the page back when the keyboard closes.
+  const st = document.createElement('style'); st.textContent = `
+  #resultScreen:not(.rs-visible){visibility:hidden;transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+  #resultScreen.rs-visible{visibility:visible}`;
+  document.head.appendChild(st);
+  const reset = () => { try { if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+    const se = document.scrollingElement || document.documentElement; if (se.scrollTop) se.scrollTop = 0; if (document.body.scrollTop) document.body.scrollTop = 0; } catch (e) {} };
+  const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName); };
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) reset(); }, 60), true);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!typing()) setTimeout(reset, 60); });
+  window.addEventListener('scroll', () => { if (!typing()) reset(); }, { passive: true });
+})();
