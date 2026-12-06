@@ -447,7 +447,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     const isCur = open && !won && i === cur, short = open && !ready && (career.coins || 0) < (lg.entry || 0);
     let tags = '';
     if (nx && ready) tags += `<div class="v2rv"><div class="v2face" data-face="${i}"></div><span>FINAL vs<b>${esc(R.n)}</b></span></div>`;
-    if (ready) tags += `<div class="v2rib fin">⚔ FINAL READY</div>`;
+    // Dec 6 (Joe): the FINAL READY ribbon stuck out of the card over the rival chip; the bar, chip and button already say it
     if (won) tags += `<div class="v2stamp">CHAMPIONS</div>`;
     let foot = '';
     if (!open) { const prevPending = i === hi + 1 && LG[hi + 1] && !finalWon(hi);
@@ -3278,8 +3278,8 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   const IDS = M.map(m => m[1].id);
   M.forEach(([slot, it]) => { if (EQUIPMENT[slot].some(x => x.id === it.id)) return;
     EQUIPMENT[slot].push(Object.assign({ emoji: '🌌', rarity: 'legendary', mythic: true, gemOnly: true, gemPrice: 0, cardsToLevel: [25, 55, 100] }, it));
-    try { EQUIP_ART[it.id] = A('myth_' + slot); } catch (e) {} try { if (typeof EQUIP_EMBLEM !== 'undefined') EQUIP_EMBLEM[it.id] = A('myth_' + slot); } catch (e) {} });
-  const st = document.createElement('style'); st.textContent = M.map(([slot, it]) => `.ka-${it.id},.em-${it.id}{background-image:url(${A('myth_' + slot)})}`).join('\n') + '\n' +
+    try { EQUIP_ART[it.id] = A('myth_' + slot); } catch (e) {} try { if (typeof EQUIP_EMBLEM !== 'undefined') EQUIP_EMBLEM[it.id] = A('myth_em_' + slot); } catch (e) {} });   /* Dec 6: proper card icons */
+  const st = document.createElement('style'); st.textContent = M.map(([slot, it]) => `.ka-${it.id}{background-image:url(${A('myth_' + slot)})}.em-${it.id}{background-image:url(${A('myth_em_' + slot)})}`).join('\n') + '\n' +
     IDS.map(id => `.kbItem:has(.ka-${id}),.kbRvCard:has(.ka-${id})`).join(',') + `{--kbFrame:url(${A('myth_frame')})!important;--pl:12.4%!important;--pt:10.6%!important;--pb:10.7%!important;filter:drop-shadow(0 0 6px rgba(200,110,255,.55))}\n` + IDS.map(id=>`.kb.v3 .kbItem.lk:has(.ka-${id})::after`).join(',') + `{background:rgba(6,10,22,.38)!important}` + IDS.map(id=>`.kb.v3 .kbItem.lk:has(.ka-${id})::before`).join(',') + `{opacity:.45!important}\n.kbArt.locked[class*="_mythic"]{filter:brightness(.8) saturate(.75)!important;opacity:1!important}`;
   document.head.appendChild(st);
   window.kbMythicSoon = () => '';   // the real mythic cards replace the teaser
@@ -3392,4 +3392,29 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   document.head.appendChild(st);
   flickyPulse(() => { let n = 0; try { n = +(SAVE.getItem('flickyPagesDone') || 0); } catch (e) {}
     const v = n >= 3 ? 'url(assets/ui/art/album_stack.webp)' : ''; if (document.documentElement.style.getPropertyValue('--albIco') !== v) document.documentElement.style.setProperty('--albIco', v); }, 2000);
+})();
+
+// Dec 6 (Joe, on his phone): four fixes.
+(function dec6Fixes() {
+  const st = document.createElement('style'); st.textContent = `
+  html,body{overscroll-behavior:none}
+  #equipContent,#clubPanel .sheet{overscroll-behavior:contain}
+  #clubPanel .sheet{padding-bottom:calc(var(--navH,94px) + 22px)!important}
+  #msHead{font-size:22px!important;letter-spacing:.06em!important;gap:8px}
+  #msTitle{white-space:nowrap;min-width:0}
+  #msRecord{flex:none;white-space:nowrap}`;
+  document.head.appendChild(st);
+  // the milestone card said KEEP BATTING on the ball that ended the innings, then the match just stopped
+  const _ms = window.showMilestonePause; if (typeof _ms !== 'function') return;
+  window.showMilestonePause = function (score, onContinue) {
+    const r = _ms.apply(this, arguments);
+    let end = '', c = window.chase;
+    try { if (c && c.mode !== 'nets' && c.mode !== 'endless' && c.mode !== 'duel') {
+      if (c.mode !== 'tourney' && runs >= c.target) end = 'won'; else if (c.used >= c.balls) end = 'last'; } } catch (e) {}
+    const go = document.getElementById('msGo'), ln = document.getElementById('msLine'), T = s => (window.FlickyLang ? FlickyLang.tr(s) : s);
+    if (go) go.textContent = T(end ? 'SEE RESULT' : 'KEEP BATTING');
+    if (end && ln) ln.textContent = T(end === 'won' ? 'And that wins it!' : 'That was the last ball.');
+    return r;
+  };
+  try { showMilestonePause = window.showMilestonePause; } catch (e) {}
 })();
