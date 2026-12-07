@@ -437,7 +437,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     let pct = 0, lbl = '', cls = '';
     if (won) { pct = 100; lbl = '✓ COMPLETE'; cls = 'done'; }
     else if (ready) { pct = 100; lbl = 'FINAL READY'; cls = 'fin'; }
-    else if (open && nx) { pct = Math.max(0, Math.min(1, (trophyState.count - lg.unlock) / Math.max(1, nx.unlock - lg.unlock))) * 100; lbl = `${trophyState.count} / ${nx.unlock}`; }
+    else if (open && nx) { pct = Math.max(0, Math.min(1, (trophyState.count - lg.unlock) / Math.max(1, nx.unlock - lg.unlock))) * 100; lbl = `${Math.min(trophyState.count, nx.unlock)} / ${nx.unlock}`; }   /* Dec 7 sweep: never show more than the target */
     else if (nx) { lbl = `0 / ${nx.unlock}`; } else lbl = 'TOP LEAGUE';
     const R = rival(i), fr = finalReward(i), wins = nx && open && !won && !ready ? Math.ceil(Math.max(0, nx.unlock - trophyState.count) / (wT + 1)) : 0;
     let body = `<div class="v2stk"><div class="w">WIN<b>+${won || ready ? 0 : wT}🏆</b></div><div class="v2bar ${cls}"><i style="width:${pct}%"></i><span>${lbl}</span></div><div class="l">LOSS<b>${lossT ? '−' + lossT : '0'}🏆</b></div></div>
@@ -1341,7 +1341,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
           setTimeout(() => { f.remove(); if (i === n - 1) { const r = $('r2Road'); r.classList.add('bump'); setTimeout(() => r.classList.remove('bump'), 260); try { playTone({ freq: 1100, duration: .08, volume: .08 }); } catch (e) {} } }, 800 + i * 80); }
       } catch (e) {} }, 2300);
       // loss coin label
-      if (d && !d.beatTarget && d.entryPaid) { $('r2CoinsSub').textContent = d.coinsEarned ? `ENTRY · ${d.coinsEarned.toLocaleString()} BACK` : 'ENTRY'; }
+      if (d && !d.beatTarget && d.entryPaid) { $('r2CoinsSub').textContent = d.coinsEarned >= d.entryPaid ? 'ENTRY REFUNDED' : d.coinsEarned ? `ENTRY · ${d.coinsEarned.toLocaleString()} BACK` : 'ENTRY'; }   // Dec 7 sweep: "+0 · ENTRY · 75 BACK" read oddly
       // league panel in place of the trophy road
       const road = $('r2Road');
       if (road) {
@@ -2261,6 +2261,23 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
   #p3rv .am{font-size:44px;text-shadow:0 4px 0 #050A14;animation:p3rvT .4s .25s ease-out both}
   #p3rv .go{margin-top:28px;width:220px;height:62px;border-radius:16px;border:3px solid #050A14;background:linear-gradient(#5fd35f,#23912a);box-shadow:0 5px 0 #050A14;color:#fff;font:24px 'Lilita One'}
   #p3rv .sk{margin-top:12px;background:none;border:0;color:#cfe0ff;font:14px 'Lilita One'}
+  #p3rv.isBag .it{height:240px;margin-top:22px;animation:p3rvDrop .6s cubic-bezier(.3,0,.5,1) both,p3rvB 2.4s 1s ease-in-out infinite}
+  #p3rv.isBag .it img{max-height:230px;max-width:290px;filter:drop-shadow(0 8px 0 rgba(5,10,20,.55))}
+  #p3rv.isBag .rvPl{width:230px;height:30px;margin-top:-30px;border:0;background:radial-gradient(ellipse,rgba(5,10,20,.65),rgba(5,10,20,.25) 55%,rgba(0,0,0,0) 72%);box-shadow:none;animation:p3rvSh .6s cubic-bezier(.3,0,.5,1) both}
+  #p3rv.isBag .gl{animation:p3rvGl .5s .45s ease-out both}
+  #p3rv .rvTo{display:flex;align-items:center;gap:8px;margin-top:16px;padding:7px 14px 7px 8px;border-radius:999px;border:2.5px solid #050A14;background:linear-gradient(#24427a,#142a52);box-shadow:0 3px 0 #050A14;font-size:15px;letter-spacing:.05em;animation:p3rvT .4s .55s ease-out both}
+  #p3rv .rvTo .bIcon{width:30px;height:30px;flex:none}
+  #p3rv.fly .in > *:not(.go),#p3rv.fly .gl{opacity:0;transition:opacity .2s}#p3rv.fly .it{visibility:hidden}
+  #p3rv.gone{transition:opacity .25s;opacity:0}
+  body.rvNav #bottomNav{display:grid!important;z-index:9850;pointer-events:none;animation:rvNavUp .3s cubic-bezier(.2,1.2,.4,1) both}
+  @keyframes rvNavUp{0%{transform:translateY(110%)}100%{transform:none}}
+  #p3rv.isBag .bg{bottom:0}
+  .rvFly{position:fixed;z-index:9900;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+  .navBtn.rvBump .navTile{animation:rvBump .55s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes rvBump{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+  @keyframes p3rvDrop{0%{transform:translateY(-150%) scale(.9);opacity:0}55%{transform:translateY(0) scale(1.06,.9);opacity:1}72%{transform:translateY(-14px) scale(.97,1.04)}100%{transform:none}}
+  @keyframes p3rvSh{0%{transform:scale(.3);opacity:0}55%{transform:scale(1.1);opacity:1}100%{transform:none}}
+  @keyframes p3rvGl{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
   @keyframes p3rvP{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
   @keyframes p3rvB{50%{transform:translateY(-8px)}}
   @keyframes p3rvT{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
@@ -2408,15 +2425,25 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
   // full-screen reward reveal (soft glow, no rays)
   const rv = document.createElement('div'); rv.id = 'p3rv'; document.body.appendChild(rv);
   let rq = [], ri = 0;
-  function showRv() { const r = rq[ri]; if (!r) { rv.classList.remove('show'); if (rvDone) { const d = rvDone; rvDone = null; d(); } return; }
+  function showRv() { const r = rq[ri]; if (!r) { rv.classList.remove('show'); setTimeout(() => { if (!rv.classList.contains('show') || rv.classList.contains('fly')) document.body.classList.remove('rvNav'); }, 400); if (rvDone) { const d = rvDone; rvDone = null; d(); } return; }
     const big = r.gems || r.coins ? (r.gems ? `${r.gems.toLocaleString()}` : `${r.coins.toLocaleString()}`) : r.boosterCount ? `×${r.boosterCount}` : '';
     rv.innerHTML = `<div class="bg" style="background-image:url(${rvBg || bgArt()})"></div><div class="gl"></div><div class="in"><small>${rvHead ? rvHead + (rq.length > 1 ? ` · ${ri + 1} OF ${rq.length}` : '') : rq.length > 1 ? `REWARD ${ri + 1} OF ${rq.length}` : 'FLICKY PASS'}</small><h2>${label(r).replace(/^[\d,]+ |^×\d+ /, '')}</h2><div class="it">${art(r)}</div><span class="rvPl"></span>${big ? `<div class="am">${big}</div>` : ''}
       <button class="go">${ri < rq.length - 1 ? 'NEXT' : 'CONTINUE'}</button>${rq.length > 2 && ri < rq.length - 1 ? '<button class="sk">Skip all</button>' : ''}</div>`;
     try { rv.querySelectorAll('canvas[data-kitcrop]').forEach(paintKitCrop); } catch (e) {}
-    rv.classList.remove('show'); void rv.offsetWidth; rv.classList.add('show'); try { playAchievementChime(); } catch (e) {} }
+    rv.classList.toggle('isBag', !!r.bag); document.body.classList.remove('rvNav'); rv.classList.remove('show', 'fly', 'gone'); void rv.offsetWidth; rv.classList.add('show'); try { playAchievementChime(); } catch (e) {} if (r.bag) setTimeout(() => { try { hapticBig(); } catch (e) {} }, 380); }
   let rvHead = '', rvBg = '', rvDone = null;
   function reveal(list, head, bg, done) { rq = list.filter(Boolean); ri = 0; rvHead = head || ''; rvBg = bg || ''; rvDone = done || null; showRv(); }
-  rv.addEventListener('click', e => { if (e.target.closest('.sk')) { rv.classList.remove('show'); if (rvDone) { const d = rvDone; rvDone = null; d(); } return; } if (e.target.closest('.go')) { ri++; showRv(); } });
+  rv.addEventListener('click', e => { if (e.target.closest('.sk')) { rv.classList.remove('show'); document.body.classList.remove('rvNav'); if (rvDone) { const d = rvDone; rvDone = null; d(); } return; } if (e.target.closest('.go')) { if (rv.classList.contains('fly')) return; const r = rq[ri]; if (r && r.bag && flyToBags(() => { ri++; showRv(); })) return; ri++; showRv(); } });
+  // Dec 7 (Joe): "it wasn't obvious where it went" - the bag shrinks into the BAGS button, which bumps
+  function flyToBags(next) { try { const im = rv.querySelector('.it img'), nb = document.getElementById('chestsMenuBtn'); if (!im || !nb) return false;
+      const wasNav = document.body.classList.contains('rvNav'); document.body.classList.add('rvNav'); const a = im.getBoundingClientRect(), nt = nb.querySelector('.navTile') || nb, b0 = nt.getBoundingClientRect(), nav = document.getElementById('bottomNav'), b = { left: b0.left, width: b0.width, height: b0.height, top: b0.top - (nav ? nav.getBoundingClientRect().top - (innerHeight - nav.offsetHeight) : 0) }; if (!wasNav) document.body.classList.remove('rvNav'); if (!b.width) return false;
+      const f = im.cloneNode(); f.className = 'rvFly'; Object.assign(f.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }); document.body.appendChild(f);
+      rv.classList.add('fly'); document.body.classList.add('rvNav'); try { playUiTap(); } catch (e) {}   /* Dec 7 (Joe): on Continue the menu bar pops up and the bag drops into BAGS */
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = Math.max(.12, b.width / a.width * .8);
+      f.animate([{ transform: 'none' }, { transform: `translate(${dx * .35}px,${dy * .2 - 60}px) scale(.7) rotate(-8deg)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(6deg)`, opacity: 1 }],
+        { duration: 620, delay: 180, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' }).onfinish = () => { f.remove(); rv.classList.add('gone'); setTimeout(() => { next(); if (!rv.classList.contains('show') || !rv.classList.contains('isBag')) document.body.classList.remove('rvNav'); }, 260);
+        nb.classList.remove('rvBump'); void nb.offsetWidth; nb.classList.add('rvBump'); try { hapticTap(); playUiTap(); } catch (e) {} setTimeout(() => nb.classList.remove('rvBump'), 600); };
+      return true; } catch (e) { return false; } }
   window.p3Reveal = reveal;
   const bgArt = () => { let n = 1; try { n = Math.max(1, Math.min(20, currentLeagueIdx() + 1)); } catch (e) {} return `assets/ui/leagues/lg_${n}_tall.webp`; };
   const TASK_ICO = { six: 'ball', four: 'ball', boundary: 'ball', nets_ball: 'ball', perfect: 'ball', win: 'trophy', win_clean: 'trophy', win_spare: 'trophy', streak3: 'trophy', play: 'duel', runs: 'bat', runs30: 'bat', runs50: 'bat', upgrade: 'kit', bag: 'bag', booster: 'boost', star: 'star' };
@@ -2731,8 +2758,9 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     return _pay.apply(this, arguments); };
   // ---------- division badge
   const DVC = ['#c8834a', '#c9d3e6', '#FFC93A', '#5aa8ff', '#c77dff'];
-  window.divBadge = (d, size) => { d = Math.max(0, Math.min(4, d | 0)); const z = size || 22, nm = TDIVS[d].name;
-    return `<i class="dvB" title="${nm}" style="width:${z}px;height:${Math.round(z * 1.15)}px"><svg viewBox="0 0 20 23" width="${z}" height="${Math.round(z * 1.15)}"><path d="M10 1 L19 4 V11 C19 17 14.5 20.5 10 22 C5.5 20.5 1 17 1 11 V4 Z" fill="${DVC[d]}" stroke="#050A14" stroke-width="1.8"/><path d="M10 3.5 L16.5 5.6 V11 C16.5 15.6 13.2 18.4 10 19.6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><text x="10" y="15" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="10" fill="#14203a">${nm[0]}</text></svg></i>`; };
+  const DIV_ART = ['club', 'county', 'state', 'intl', 'legends'];   // Dec 7 (Joe): glossy crests replace the flat letter shield
+  window.divBadge = (d, size) => { d = Math.max(0, Math.min(4, d | 0)); const z = Math.round((size || 22) * 1.2), nm = TDIVS[d].name;
+    return `<i class="dvB" title="${nm}" style="width:${z}px;height:${z}px"><img alt="${nm}" src="assets/ui/art/div_${DIV_ART[d]}.webp" width="${z}" height="${z}" style="width:100%;height:100%;object-fit:contain;display:block"></i>`; };
   const st = document.createElement('style'); st.textContent = `
   .dvB{display:inline-grid;place-items:center;vertical-align:middle;flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
   #wkRes{position:fixed;inset:0;z-index:9750;display:none;font-family:'Lilita One',sans-serif;color:#fff;text-align:center}
@@ -2768,9 +2796,9 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
     try { res.forEach(x => { if (x.kind === 't') { h.weeks++; if (x.rank === 1) h.wins++; if (x.rank <= 10) h.top10++; } else if (x.rank === 1) h.eWins++; }); if (mv && mv.move > 0) h.promos++; h.bestDiv = Math.max(h.bestDiv, tdivState().d); SAVE.save(); } catch (er) {}
     const tw = t ? tourneyWeek(li, t.wk) : null, art = tw ? `assets/ui/leagues/lg_${leagueOfScene(tw.scene)}_tall.webp` : `assets/ui/leagues/lg_${li}_tall.webp`;
     const dvFrom = mv ? mv.from : (t && t.div != null ? t.div : tdivState().d), dvTo = mv ? mv.to : dvFrom;
-    const mvHTML = mv && mv.move ? `<div class="mv">${divBadge(dvFrom, 54)}<span class="ar${mv.move < 0 ? ' dn' : ''}">${mv.move > 0 ? '▶' : '▶'}</span><span class="to">${divBadge(dvTo, 76)}</span></div>
+    const mvHTML = mv && mv.move ? `<div class="mv">${divBadge(dvFrom, 62)}<span class="ar${mv.move < 0 ? ' dn' : ''}">${mv.move > 0 ? '▶' : '▶'}</span><span class="to">${divBadge(dvTo, 96)}</span></div>
       <div class="mvT ${mv.move > 0 ? 'up' : 'dn'}">${mv.move > 0 ? `PROMOTED TO ${TDIVS[dvTo].name}!` : `DOWN TO ${TDIVS[dvTo].name}`}<small>${mv.move > 0 ? 'Bigger prizes this week' : mv.played ? 'Finish in the top 10 to go back up' : "You didn't play last week · top 10 go back up"}</small></div>`
-      : `<div class="mv"><span class="to">${divBadge(dvTo, 70)}</span></div><div class="mvT">STAYING IN ${TDIVS[dvTo].name}<small>Top 10 go up next Monday</small></div>`;
+      : `<div class="mv"><span class="to">${divBadge(dvTo, 96)}</span></div><div class="mvT">STAYING IN ${TDIVS[dvTo].name}<small>Top 10 go up next Monday</small></div>`;
     const rows = [t ? `<div class="rw"><img alt="" src="${CHEST_IMG_SRC[t.rew.bag] || CHEST_IMG_SRC.bronze}"><span>TOURNAMENT · <b>#${t.rank}</b></span>${rwL(t.rew)}</div>` : '', e ? `<div class="rw"><img alt="" src="${CHEST_IMG_SRC[e.rew.bag] || CHEST_IMG_SRC.bronze}"><span>ENDLESS · <b>#${e.rank}</b></span>${rwL(e.rew)}</div>` : ''].join('');
     wk.innerHTML = `<div class="bg" style="background-image:url(${art})"></div><div class="in"><small class="k">LAST WEEK'S RESULTS</small><h2>${tw ? tw.name : 'WEEKLY RESULTS'}</h2><div class="tn">${TDIVS[dvFrom].name} DIVISION</div>
       ${t ? `<div class="pos"><em>#</em>${t.rank}</div><div class="sub">${t.best} runs${t.balls ? ` (${t.balls} balls)` : ''} · in your group of 100</div>` : '<div class="pos" style="font-size:40px">DIDN\'T PLAY</div>'}
@@ -2915,7 +2943,8 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
       const firstMatch = (career.matchesPlayed || 0) === 0 && window.chase && window.chase.mode === 'league';
       const log = (window.chase && window.chase.log) || [], n = log.length, missed2 = n >= 2 && [log[n - 1], log[n - 2]].every(v => v === 'W' || v === 0);
       const approaching = (state === 'ballcoming' && ball && ball.z >= (ball.zoneCenter || .92) - 0.3) || (typeof tutorialActive !== 'undefined' && tutorialActive && /SWIPE/.test(tutorialPrompt || ''));
-      const coach = firstMatch && approaching && (n < 2 || missed2);
+      const inMenus = (() => { const ov = document.getElementById('overlay'), bn = document.getElementById('bottomNav'); return (ov && !ov.classList.contains('hidden')) || (bn && !bn.classList.contains('hidden')) || !!document.querySelector('#gameOverScreen.show, #resultScreen.rs-visible, #pauseMenu.show'); })();   // Dec 7 sweep: the swipe hand showed over menus after quitting the first match
+      const coach = firstMatch && approaching && !inMenus && (n < 2 || missed2);
       const z = zonePx(), hx = window._gapBall ? 12 : 52; hand.style.left = (z.x + hx) + 'px'; hand.style.top = (z.y - 22) + 'px'; hand.style.marginLeft = '0'; trail.style.left = (z.x + hx + 20) + 'px'; trail.style.top = (z.y - 18) + 'px'; trail.style.marginLeft = '0'; trail.style.marginTop = '0';
       ring.style.left = z.x + 'px'; ring.style.top = z.y + 'px';
       hand.classList.toggle('on', !!coach); trail.classList.toggle('on', !!coach); ring.classList.remove('on'); window._npZonePulse = !!(firstMatch && n < 3);
@@ -3437,7 +3466,47 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   const reset = () => { try { if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
     const se = document.scrollingElement || document.documentElement; if (se.scrollTop) se.scrollTop = 0; if (document.body.scrollTop) document.body.scrollTop = 0; } catch (e) {} };
   const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName); };
-  document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) reset(); }, 60), true);
+  document.addEventListener('focusout', () => [60, 250, 600, 1200].forEach(t => setTimeout(() => { if (!typing()) reset(); }, t)), true);   // Dec 7: retry while the keyboard animates away
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!typing()) setTimeout(reset, 60); });
+  if (window.visualViewport) window.visualViewport.addEventListener('scroll', () => { if (!typing()) setTimeout(reset, 60); });
+  document.addEventListener('click', () => { if (!typing() && (window.scrollY || (document.scrollingElement || {}).scrollTop)) reset(); }, true);
   window.addEventListener('scroll', () => { if (!typing()) reset(); }, { passive: true });
+})();
+
+
+(function dec7NarrowHeaders() {
+  // Dec 7 sweep: on 375-wide phones (SE, mini) the gem pill in the Locker / Player header ran off the right edge with big balances
+  const st = document.createElement('style'); st.textContent = `
+  @media (max-width:400px){#plPills,#equipTopBar{gap:6px!important;padding-left:2px!important}#plPills .lgPill,#equipTopBar .lgPill,#equipCoinBalance,#equipGemBalance{padding:0 8px 0 27px!important;font-size:15px!important}}`;
+  document.head.appendChild(st);
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K';
+  const squeeze = el => { if (innerWidth > 400 || !el) return; const tn = [...el.childNodes].reverse().find(n => n.nodeType === 3 && /\d/.test(n.textContent)); if (!tn) return;
+    const v = +tn.textContent.replace(/[^\d]/g, ''); if (v >= 10000) { const t = fmt(v); if (tn.textContent.trim() !== t) tn.textContent = t; } };
+  const ids = ['plCoinVal', 'plGemVal', 'equipCoinBalance', 'equipGemBalance'];
+  const mo = new MutationObserver(ms => ms.forEach(m => { const el = m.target.nodeType === 3 ? m.target.parentElement : m.target; const host = ids.map(i => document.getElementById(i)).find(h => h && (h === el || h.contains(el))); if (host) squeeze(host); }));
+  const hook = () => ids.forEach(i => { const el = document.getElementById(i); if (el && !el._sq) { el._sq = 1; mo.observe(el, { childList: true, characterData: true, subtree: true }); squeeze(el); } });
+  hook(); setTimeout(hook, 2000);
+})();
+
+(function dec7ShortPlayer() {
+  // Dec 7 sweep: on short phones the open options sheet covered the name tag and the dice sat on the tabs
+  const st = document.createElement('style'); st.textContent = `
+  @media (max-height:760px){#playerScreen:not(.mini):not(.create) #plTag{opacity:0;pointer-events:none}
+  #playerScreen:not(.mini):not(.create) #plRand{bottom:auto!important;top:8px!important;right:12px!important;width:46px!important;height:46px!important}}`;
+  document.head.appendChild(st);
+})();
+
+(function dec7MuteUnderMenu() {
+  // Dec 7 sweep: the old speaker button sat underneath the BAGS button; Settings has the sound switches
+  const st = document.createElement('style'); st.textContent = `body:has(#bottomNav:not(.hidden)) #muteBtn{display:none!important}body:has(#bottomNav:not(.hidden)) #matchMoment{display:none!important}.rdConf,.v2conf,.fxConf,.confetti,.bagFly,.rvFly,.r2trofly{pointer-events:none!important}body:not(.rvNav):has(#meRes.show) #bottomNav{display:none!important}`;
+  document.head.appendChild(st);
+})();
+
+(function dec7TapTargets() {
+  // Dec 7 sweep: a few controls were smaller than a fingertip (the league "i", RE-ROLL, sort and stat-help buttons, the sheet grabber)
+  const st = document.createElement('style'); st.textContent = `
+  .gcLink,.kbStatName,.kbSortB,.kbBest{position:relative}
+  .v2info2::after,.gcLink::after,.kbStatName::after,.kbSortB::after,.kbBest::after{content:'';position:absolute;inset:-9px}
+  #plGrab{position:relative}#plGrab::after{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-10px}`;
+  document.head.appendChild(st);
 })();

@@ -4439,7 +4439,12 @@ const SAVE = (function () {
     return out;
   }
   let data = null;
-  try { const raw = ls && ls.getItem(KEY); if (raw) data = JSON.parse(raw); } catch (e) { data = null; }
+  let raw0 = null;
+  try { raw0 = ls && ls.getItem(KEY); if (raw0) data = JSON.parse(raw0); } catch (e) { data = null; }
+  // Dec 7 sweep: never wipe a player because one save was unreadable - keep the bad copy and fall back to last launch's backup
+  if ((!data || typeof data !== 'object' || !data.kv) && raw0) { try { ls.setItem('fcSaveBad', raw0); } catch (e) {}
+    try { const b = ls.getItem('fcSaveBak'); const d = b && JSON.parse(b); if (d && typeof d === 'object' && d.kv) data = d; } catch (e) {} }
+  else if (data && data.kv && raw0) { try { ls.setItem('fcSaveBak', raw0); } catch (e) {} }   // one backup per launch (no 'flicky' prefix, so migration never sweeps it up)
   if (!data || typeof data !== 'object' || !data.kv) {            // first run on v2, or unreadable save
     data = fresh(); data.kv = legacyKeys(); data.migratedAt = Date.now();
     data.migratedKeys = Object.keys(data.kv).length;
@@ -4507,7 +4512,7 @@ const GAME_CONFIG = {
     luckyNextTier: 0.04,   // chance a bag also holds one card from the next (still locked) tier — "you got lucky!"
     // index = level reached. Cards grow with the level, same ladder for every rarity (rarer cards only drop in later
     // leagues, where bags are bigger). Coins are the blueprint's. Tune with the economy sim.
-    upgrade: { cards: [0, 0, 2, 3, 5, 7, 10, 14, 18, 24, 30], coins: [0, 0, 10, 40, 100, 250, 600, 1500, 3000, 6000, 12000] },
+    upgrade: { cards: [0, 0, 2, 3, 5, 7, 10, 14, 18, 24, 30], coins: [0, 0, 100, 150, 250, 450, 800, 1500, 3000, 6000, 12000] },   // Dec 6 (Joe): early levels were pocket change (common L2 was 5); L7+ unchanged
     // each tier costs more than the one below (×these on the ladders above), so you finish a tier before the next
     // one matters. Set with tools/sim_economy.js: free player maxes a common in ~2 weeks, the whole common tier in
     // ~4, a first rare in ~6–7 weeks; epics and legendaries are the long game (a spender gets epics in ~2 months).
@@ -4590,7 +4595,7 @@ const GAME_CONFIG = {
   // phone notifications (app build only): never more than 2 a day, nothing between 9 pm and 9 am (moved to 9 am)
   notify: { maxPerDay: 2, quietFrom: 21, quietTo: 9, reminderHour: 18, lapsedDays: [2, 5], eventStartHour: 10 },
   // settings screen links: fill in before release (empty = "coming with the app")
-  app: { version: '2.2', privacyUrl: 'https://flickycricket.com/privacy.html', termsUrl: 'https://flickycricket.com/terms.html', supportUrl: 'https://flickycricket.com/support.html', supportEmail: 'support@flickycricket.com' },
+  app: { version: '2.2.1', privacyUrl: 'https://flickycricket.com/privacy.html', termsUrl: 'https://flickycricket.com/terms.html', supportUrl: 'https://flickycricket.com/support.html', supportEmail: 'support@flickycricket.com' },
 };
 function _deepMerge(into, from) {
   for (const k in from) {
@@ -10670,7 +10675,7 @@ function plRenderTry() {
 function plCommit() { savePlayerLook(); renderPlayerScreen(); refreshPlayerArt(); plHop(); }
 document.querySelectorAll('#plTabs button').forEach(b => b.addEventListener('click', () => { playUiTap(); plTab = b.dataset.pt; plPreview = null; plSetMini(false); renderPlayerScreen(); }));
 document.getElementById('plGrab').addEventListener('click', () => { playUiTap(); plSetMini(!document.getElementById('playerScreen').classList.contains('mini')); });
-document.getElementById('plStage').addEventListener('click', () => { if (plMode === 'create') return; playUiTap(); plSetMini(!document.getElementById('playerScreen').classList.contains('mini')); plHop(); });
+document.getElementById('plStage').addEventListener('click', e => { if (plMode === 'create' || (e.target.closest && e.target.closest('#plRand'))) return;   /* Dec 7 (Joe): the dice sits on the stage, so it was flipping the sheet */ playUiTap(); plSetMini(!document.getElementById('playerScreen').classList.contains('mini')); plHop(); });
 (() => {   // swipe the panel down to admire the player, up to bring the options back
   const p = document.getElementById('plPanel'); let y0 = null;
   p.addEventListener('touchstart', e => { const t = e.touches[0]; const r = p.getBoundingClientRect(); y0 = (t.clientY - r.top < 110) ? t.clientY : null; }, { passive: true });
@@ -20592,7 +20597,7 @@ function chaseWicket(kind) {
   if (c.used >= c.balls) { setTimeout(() => { if (!extraOverOffer()) endGame(); }, 2000); return; }
   const left = c.wickets - c.wkLost;
   // Nov 8 (review): the OUT word gets the screen to itself, then the wicket card replaces it (they used to stack)
-  setTimeout(() => { if (window.chase !== c) return; popText = null; try { if (_fxBigEl) { _fxBigEl.remove(); _fxBigEl = null; } } catch (e) {} showMoment('wicket', { left, need: chaseNeed(), balls: chaseBallsLeft(), nets: c.mode === 'nets' }); }, 1650);
+  setTimeout(() => { if (window.chase !== c) return; popText = null; try { if (_fxBigEl) { _fxBigEl.remove(); _fxBigEl = null; } } catch (e) {} showMoment('wicket', { left, need: chaseNeed(), balls: chaseBallsLeft(), nets: c.mode === 'nets', noTarget: !(c.target > 0) || c.mode === 'endless' || c.mode === 'tourney' }); }, 1650);
   setTimeout(chaseNewBatter, 3200);
 }
 function chaseNewBatter() {
@@ -20784,7 +20789,7 @@ function showMoment(kind, d) {
           ? `<${tg} class="${c} msImg"${at}>${[...tx].map(n => `<img alt="${n}" src="${A.dir}d${n}.webp">`).join('')}<`   // the ground's own painted scoreboard digits
           : `<${tg} class="${c}"${at} data-t="${tx}">${tx}<`); }
   } else if (kind === 'wicket') {
-    html = d.nets ? '' : `<div class="mmCard" style="margin-top:20px"><span style="font-size:30px">${d.left} WICKET${d.left === 1 ? '' : 'S'} LEFT</span><span class="mmSub" style="font-size:24px">NEED ${d.need} OFF ${d.balls}</span></div>`;
+    html = d.nets ? '' : `<div class="mmCard" style="margin-top:20px"><span style="font-size:30px">${d.left} WICKET${d.left === 1 ? '' : 'S'} LEFT</span><span class="mmSub" style="font-size:24px">${d.noTarget ? `${d.balls} BALL${d.balls === 1 ? '' : 'S'} LEFT` : `NEED ${d.need} OFF ${d.balls}`}</span></div>`;   /* Dec 7 sweep: tournament/endless have no target - it said NEED 0 */
     ms = 1450;
   } else if (kind === 'won') {
     html = `<span class="mmBig" style="font-size:68px;color:#FFC93A">WON!</span><div class="mmCard"><span style="font-size:17px">${d.spare > 0 ? `WITH ${d.spare} BALL${d.spare === 1 ? '' : 'S'} TO SPARE` : 'OFF THE LAST BALL!'}</span></div>`;
@@ -21698,7 +21703,7 @@ function buyRealMoney(productId, price, grant) {
   if (!FlickyStore.ready || !sid || !FlickyStore.products[sid]) { showMessage(FlickyStore.plugin() ? 'Store not available · try again soon' : 'Purchases arrive with the app', '#7fd0ff', 2200); return false; }
   if (window._buying) return false; window._buying = true;
   track('purchase_start', { product: productId, store: sid });
-  FlickyStore.buy(sid).then(() => { window._buying = false; finish(false, true); })
+  FlickyStore.buy(sid).then(() => { window._buying = false; try { finish(false, true); } catch (er) { track('purchase_grant_error', { product: productId, msg: String(er && er.message || er).slice(0, 80) }); } })   /* Dec 7 sweep: a slip after a paid purchase must never show "you weren't charged" */
     .catch(e => { window._buying = false; const cancelled = e && (e.userCancelled || /cancel/i.test(String(e.message || e.code || '')));
       track(cancelled ? 'purchase_cancel' : 'purchase_fail', { product: productId, msg: String(e && (e.message || e.code) || '').slice(0, 80) });
       if (!cancelled) showMessage('Purchase didn\'t go through · you weren\'t charged', '#ff6b6b', 2600); });
@@ -24603,7 +24608,7 @@ function renderSettings() {
   const home = document.getElementById('overlay');
   if (home) { const pb = document.createElement('button'); pb.id = 'homeProfileBtn'; pb.setAttribute('aria-label', 'Profile and settings');
     pb.innerHTML = '<canvas width="60" height="60"></canvas><span id="homeProfileName">PLAYER</span>'; home.appendChild(pb);
-    const sb = document.getElementById('settingsBtn'); const place = () => { if (!sb) return; const cs = getComputedStyle(sb); pb.style.left = cs.left; pb.style.top = cs.top; };
+    const sb = document.getElementById('settingsBtn'); const place = () => { if (!sb) return; const cs = getComputedStyle(sb); pb.style.left = cs.left; pb.style.top = 'max(8px, var(--insT))'; };   /* Dec 7 sweep: follow the safe area live instead of copying a px value once */
     place(); setTimeout(place, 800);
     const face = () => { try { const src = document.getElementById('playerNavIco'), c = pb.querySelector('canvas'); if (src && c) { const g = c.getContext('2d'); g.clearRect(0, 0, 60, 60); g.drawImage(src, 0, 0, 60, 60); }
       const L = typeof curLook === 'function' ? curLook() : null; document.getElementById('homeProfileName').textContent = L ? `${L.flag || ''} ${(L.name || 'PLAYER')}`.trim() : 'PLAYER'; } catch (e) {} };
