@@ -1331,6 +1331,7 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
       // NEW BEST tag
       { const sc = $('r2ScoreTop'), old = document.querySelector('#resultScreen .r2best'); if (old) old.remove();
         if (d && d.isNewBest && sc) sc.insertAdjacentHTML('afterbegin', '<span class="r2best">NEW BEST!</span>'); }
+      if (d && d.isNewBest && d.beatTarget) { try { track('review_best_win', { runs: d.runs }); } catch (e) {} }   // Dec 7: review ask on a winning new best
       // trophies fly into the league panel
       if (d && d.trophyDelta > 0) setTimeout(() => { try {
         const a = $('r2Trophy'), b = document.querySelector('#r2Road.v22 .rrow .hIco'); if (!a || !b) return;
