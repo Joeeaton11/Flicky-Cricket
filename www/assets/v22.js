@@ -2481,11 +2481,11 @@ window.flickyPulse = window.flickyPulse || (function () { const jobs = []; setIn
   const st = document.createElement('style'); st.textContent = `
   #hv2L .hv2b.kit{display:none!important}
   .hv2b.pass .ic{background:radial-gradient(circle at 50% 35%,#ffe7a0,#f0a21a 70%)!important;display:grid;place-items:center;overflow:visible}
-  .hv2b.pass .ic svg{width:44px;height:31px;margin-top:-6px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+  .hv2b.pass .ic svg,.hv2b.pass .ic .pcap{width:50px;height:41px;margin-top:-6px;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
   .hv2b.pass .xb{position:absolute;left:5px;right:5px;bottom:5px;height:7px;border-radius:4px;background:rgba(5,10,20,.65);overflow:hidden}
   .hv2b.pass .xb i{display:block;height:100%;background:linear-gradient(#9cf06a,#2f9a26)}`;
   document.head.appendChild(st);
-  const CAPS = '<svg viewBox="0 0 48 34"><path d="M6 22 C6 8 16 3 26 3 C37 3 42 11 42 22 Z" fill="#ffd75a" stroke="#5a3300" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 22 H46 C46 27 40 30 30 30 H8 C5 30 4 27 4 22 Z" fill="#e0a01a" stroke="#5a3300" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 11 l1.4 3 3.2.4-2.4 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.2 3.2-.4z" fill="#fff6c8"/></svg>';
+  const CAPS = '<img class="pcap" alt="" src="assets/ui/pass/cap.webp">';   // Dec 8 (Joe): use the Pass's own golden cap art, not the old drawn one
   function add() { const L = document.getElementById('hv2L'); if (!L) return setTimeout(add, 500); if (L.querySelector('.pass')) return;
     const b = document.createElement('button'); b.className = 'hv2b pass'; b.innerHTML = `<span class="ic">${CAPS}<span class="xb"><i></i></span><span class="tg"></span></span>PASS`; L.appendChild(b);
     b.addEventListener('click', () => { try { hapticTap(); } catch (e) {} try { renderPass(); document.getElementById('passPanel').classList.add('show'); } catch (e) {} });
@@ -3510,4 +3510,20 @@ setTimeout(() => { try { ['maybeOfferCode', 'ask'].forEach(k => { const f = Mate
   .v2info2::after,.gcLink::after,.kbStatName::after,.kbSortB::after,.kbBest::after{content:'';position:absolute;inset:-9px}
   #plGrab{position:relative}#plGrab::after{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-10px}`;
   document.head.appendChild(st);
+})();
+
+(function dec8StreakTab() {
+  // Dec 8 (Joe): the WIN STREAK pill sat on top of the CUP button (the right rail came later). It now sits as a tab on the
+  // left side, under DAILY / INBOX / PASS, clear of the rails, the player and the next-match card.
+  const st = document.createElement('style'); st.textContent = `#v2flame.tab{right:auto!important;padding:4px 11px;font-size:13px;z-index:47;white-space:nowrap}`;
+  document.head.appendChild(st);
+  const place = () => { const f = document.getElementById('v2flame'), card = document.getElementById('homeLeagueCard'); if (!f || !card || !f.classList.contains('on')) return;
+    const host = f.offsetParent || f.parentElement; if (!host) return; const h = host.getBoundingClientRect(), c = card.getBoundingClientRect(); if (!c.width) return;
+    // under the left-hand buttons (DAILY / INBOX / PASS), on the grass beside the player; never into the card
+    let rb = 0; document.querySelectorAll('.hv2b').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && r.left < innerWidth / 2 && getComputedStyle(b).display !== 'none') rb = Math.max(rb, r.bottom + 18); });
+    const fh = f.offsetHeight || 26, y = Math.min(rb || (c.top - fh - 40), c.top - fh - 30);
+    f.classList.add('tab'); f.style.left = Math.round(12 - h.left + 2) + 'px'; f.style.top = Math.round(y - h.top) + 'px'; };
+  const f = document.getElementById('v2flame');
+  if (f) new MutationObserver(() => requestAnimationFrame(place)).observe(f, { attributes: true, attributeFilter: ['class'], childList: true });
+  addEventListener('resize', () => setTimeout(place, 50)); setInterval(() => { const x = document.getElementById('v2flame'); if (x && x.classList.contains('on')) place(); }, 1500);
 })();
