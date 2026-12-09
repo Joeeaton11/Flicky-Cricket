@@ -29,7 +29,13 @@ workflows:
       - name: Build number
         script: |
           cd ios/App
-          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1))
+          # Dec 9 (Joe): every upload gets a new, higher build number across ALL versions, so builds can be told apart
+          TF=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          AS=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          TF=${TF%%.*}; AS=${AS%%.*}; TF=${TF:-0}; AS=${AS:-0}
+          N=$(( TF > AS ? TF : AS )); N=$(( N < 305 ? 305 : N ))
+          echo "Latest TestFlight $TF, App Store $AS -> new build $((N + 1))"
+          agvtool new-version -all $((N + 1))
       - name: Build IPA
         script: |
           xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App || {
